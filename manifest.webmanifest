@@ -1,0 +1,19 @@
+{
+  "name": "金曜魔法记事本 Goldy Magic Notepad",
+  "short_name": "Goldy Notepad",
+  "description": "金曜魔法记事本 · Goldy Magic Notepad",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFDF8",
+  "theme_color": "#EDCA76",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
