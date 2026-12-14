@@ -1,0 +1,116 @@
+/* Goldy Apps 通用模板——表头、时间、导航栏
+ * 20261215-0842 request; source commit 31076263ee615f02befe15431ee10c737b29528f
+ * Scope: existing real header, time and main navigation. Never import marketing business styles.
+ */
+body[data-goldy-common-shell] #goldy-onboarding.goldy-header-controls{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;min-width:0;margin:0;padding:8px 10px;color:var(--gh-ink);background:var(--gh-bg);border-radius:0 0 12px 12px;letter-spacing:0;box-sizing:border-box;isolation:isolate}
+body[data-goldy-common-shell] #goldy-onboarding.goldy-header-controls::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at 14% 26%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 75% 80%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 85% 15%,#fff9 0 1px,transparent 2px),linear-gradient(115deg,transparent 22%,#fff5 41%,transparent 56%);z-index:-1}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-row{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;min-width:0;width:100%}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-logo{width:31px!important;height:31px!important;min-width:31px;flex:none;object-fit:contain!important;margin:0!important;border-radius:7px;box-shadow:none;display:block}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-brand{font-size:1rem;line-height:1.2;font-weight:650;white-space:nowrap;flex:1;min-width:0;letter-spacing:0;color:inherit}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-icons{display:flex;align-items:center;gap:1px;flex:none}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-icons button{display:grid;place-items:center;width:32px;height:40px;min-width:0;padding:0;margin:0;border:0;border-radius:6px;background:none;box-shadow:none;color:inherit}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-icons button svg{width:16px;height:16px;stroke-width:1.5;stroke:currentColor;fill:none}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-icons button:disabled{opacity:.45;cursor:default}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-languages{display:flex;justify-content:flex-end;gap:5px;align-items:center}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-languages button{box-sizing:border-box;width:61px;height:22px;min-width:61px;min-height:22px;margin:0;padding:0;border:1px solid var(--gh-border);border-radius:5px;background:var(--gh-soft);color:var(--gh-ink);font-size:11px;font-weight:500;line-height:1;display:grid;place-items:center;text-align:center;white-space:nowrap;box-shadow:none}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-languages button[aria-pressed=true]{background:linear-gradient(135deg,var(--gh-soft),var(--gh-selected),var(--gh-soft));border-color:#fff;color:var(--gh-ink);opacity:1}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-icons .goldy-target{outline:2px solid var(--gh-ink);background:var(--gh-soft)}
+
+/* GA-HEADER: marketing Chinese compact geometry from pinned source; one geometry for both languages. Load last. */
+body[data-goldy-common-shell] #goldy-onboarding.goldy-header-controls{
+ display:grid!important;grid-template-columns:46.5px minmax(0,1fr) min(126px,38%)!important;
+ grid-template-rows:28px 23px!important;column-gap:5px!important;row-gap:3px!important;
+ padding:8px 9px!important;min-height:0!important;align-items:center;overflow:hidden;
+ background:var(--ga-gradient,var(--gh-bg));color:var(--gh-ink,var(--ga-ink));
+}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-row{display:contents!important}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-logo{grid-column:1;grid-row:1/3!important;align-self:center!important;margin:0!important;width:46.5px!important;height:46.5px!important;min-width:0!important}
+body[data-goldy-common-shell] #goldy-onboarding.goldy-header-controls .goldy-header-brand{grid-column:2;grid-row:1/3!important;align-self:center!important;text-align:left;min-width:0;white-space:nowrap;margin:0!important;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:var(--goldy-fit-title,16px)!important;font-weight:700!important;letter-spacing:0!important;line-height:1.2;text-shadow:none!important;-webkit-text-stroke:0!important;color:var(--gh-ink,var(--ga-ink))!important}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-icons{grid-row:1;grid-column:3;display:flex!important;justify-content:space-between!important;gap:0!important;padding:0!important;width:100%;align-self:center}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-icons button{width:30px!important;height:28px!important;min-height:0!important;display:grid;place-items:center;margin:0!important;padding:0!important;opacity:1}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-icons button:first-child{justify-items:start}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-icons button:last-child{justify-items:end}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-icons svg{width:20px!important;height:20px!important;stroke-width:1.7}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-icons button[aria-pressed=true]{background:var(--gh-soft);box-shadow:0 0 0 1px var(--gh-border)}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-languages{grid-column:3!important;grid-row:2!important;width:100%!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px!important;margin:0!important;padding:0!important;align-self:center!important}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-languages button{width:100%!important;height:23px!important;min-height:0!important;min-width:0!important;font-size:11px!important;font-weight:400!important;white-space:nowrap;padding:0!important;margin:0!important;background:#fff}
+body[data-goldy-common-shell] #goldy-onboarding .goldy-header-languages button[aria-pressed=true]{background:var(--ga-deep,var(--gh-selected))}
+@media(max-width:350px){body[data-goldy-common-shell] #goldy-onboarding.goldy-header-controls{grid-template-columns:38px minmax(0,1fr) 92px!important;padding:6px!important;column-gap:4px!important}body[data-goldy-common-shell] #goldy-onboarding .goldy-header-logo{width:38px!important;height:38px!important}}
+/* Existing English transparent scene is preserved; geometry/typography still shared. */
+body[data-goldy-common-shell][data-goldy-header-app="english"] #goldy-onboarding.goldy-header-controls{background:transparent!important;backdrop-filter:none!important;box-shadow:none!important}
+body[data-goldy-common-shell][data-goldy-header-app="english"] #goldy-onboarding.goldy-header-controls::before{display:none!important}
+
+/* GA-TIME: original source, verbatim */
+/* Shared compact date selector; per-app color tokens, independent semantic colors. */
+.gt-gold{--gt-ink:var(--ga-ink,#79521E);--gt-edge:var(--ga-edge,#DFC28A);--gt-soft:var(--ga-soft,#FFFAEF);--gt-selected:var(--ga-mid,#EDCA76);--gt-light:var(--ga-light,#FFF4D6);--gt-deep:var(--ga-deep,#C69A45)}
+.gt-pink{--gt-ink:var(--ga-ink,#934C6C);--gt-edge:var(--ga-edge,#E6B7CC);--gt-soft:var(--ga-soft,#FFF4F6);--gt-selected:var(--ga-mid,#E8A4C0);--gt-light:var(--ga-light,#FCE8EF);--gt-deep:var(--ga-deep,#D98BAE)}
+.gt-green{--gt-ink:var(--ga-ink,#286745);--gt-edge:var(--ga-edge,#B8D6BE);--gt-soft:var(--ga-soft,#F3FFF2);--gt-selected:var(--ga-mid,#9ED8AC);--gt-light:var(--ga-light,#E4F5E8);--gt-deep:var(--ga-deep,#569B6D)}
+.goldy-time{width:100%;min-width:0;display:grid;gap:5px;margin:8px 0;color:var(--gt-ink);font-variant-numeric:tabular-nums}
+.gt-modes,.gt-fields{display:grid;gap:3px;align-items:center;min-width:0}.gt-modes{grid-template-columns:repeat(6,minmax(0,1fr))}.gt-fields{grid-template-columns:15px minmax(0,1.45fr) minmax(0,.85fr) minmax(0,.85fr) minmax(0,1.55fr) minmax(0,1.2fr) 15px}
+.goldy-time button{box-sizing:border-box;min-width:0;width:100%;height:32px;display:flex;align-items:center;justify-content:center;margin:0;padding:0 1px;border:1px solid var(--gt-edge);border-radius:7px;background:#fff;color:var(--gt-ink);font:500 12px/1 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:none;letter-spacing:0;touch-action:manipulation}.goldy-time .gt-fields button{font-size:11px}.goldy-time .gt-arrow{border:0;background:transparent;font-size:22px}.goldy-time .gt-now{background:var(--gt-soft)}.goldy-time .gt-modes button[aria-pressed=true]{background:linear-gradient(135deg,var(--gt-light),var(--gt-selected),var(--gt-deep));border-color:var(--gt-edge)}.goldy-time button:focus-visible,.gt-dialog button:focus-visible,.gt-wheel:focus-visible{outline:2px solid var(--gt-ink);outline-offset:1px}
+.gt-dialog{box-sizing:border-box;width:min(90vw,310px);max-height:85dvh;overflow:auto;padding:12px;border:1px solid var(--gt-edge);border-radius:14px;background:white;color:var(--gt-ink);font-family:system-ui,-apple-system,sans-serif}.gt-dialog::backdrop{background:#15202055}.gt-dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.gt-dialog .gt-close{border:0;background:transparent;color:#b42336;font-size:25px;padding:0 5px;line-height:1}.gt-wheels{display:flex;justify-content:center;gap:12px}.gt-wheel-wrap{position:relative;flex:1;max-width:130px;min-width:0}.gt-wheel{height:180px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;padding:72px 0;box-sizing:border-box;touch-action:pan-y;position:relative}.gt-wheel::-webkit-scrollbar{display:none}.gt-wheel-wrap::after{content:'';position:absolute;top:72px;height:36px;left:0;right:0;border-top:1px solid var(--gt-edge);border-bottom:1px solid var(--gt-edge);pointer-events:none;border-radius:5px}.gt-dialog .gt-wheel-item{width:100%;display:block;height:36px;min-height:36px;box-sizing:border-box;scroll-snap-align:center;border:0;background:#fff;color:var(--gt-ink);padding:0;font-size:16px;font-weight:400;opacity:.65}.gt-dialog .gt-wheel-item[aria-selected=true]{font-weight:650;opacity:1;background:var(--gt-soft)}.gt-quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:8px}.gt-dialog .gt-quick button,.gt-dialog .gt-confirm{border:1px solid var(--gt-edge);background:var(--gt-soft);color:var(--gt-ink);padding:7px 0;border-radius:6px;font-size:13px}.gt-dialog .gt-confirm{width:100%;margin-top:8px;background:linear-gradient(135deg,var(--gt-light),var(--gt-selected))}.gt-summary-note{font-size:12px;color:var(--gt-ink,#934c6c);margin:4px 0 10px}.demo-detail{display:block;font-size:11px;color:var(--muted,#536b5c);line-height:1.3;overflow-wrap:anywhere}.feature .demo-detail{margin-top:2px}.goldy-time .gt-fields button.gt-time{width:100%;height:32px}
+/* 2026-12-13 confirmed larger text, same two rows. Container width, not viewport, determines font fit. */
+.goldy-time{container-type:inline-size}
+.goldy-time .gt-modes,.goldy-time .gt-fields{gap:3px}
+.goldy-time .gt-fields{grid-template-columns:15px minmax(0,1.45fr) minmax(0,.85fr) minmax(0,.85fr) minmax(0,1.55fr) minmax(0,1.2fr) 15px}
+.goldy-time .gt-modes button,.goldy-time .gt-fields button{height:34px;min-height:34px;font-weight:550;padding:0 1px;white-space:nowrap;line-height:1;letter-spacing:0}
+.goldy-time .gt-modes button{font-size:15px;font-size:clamp(12px,5.2cqw,15px)}
+.goldy-time .gt-fields button{font-size:14px;font-size:clamp(11px,4.9cqw,14px)}
+.goldy-time .gt-fields .gt-arrow{font-size:20px;padding:0;border:0;background:transparent}
+.goldy-time .gt-modes button[aria-pressed=true]{background:linear-gradient(135deg,var(--gt-light),var(--gt-selected),var(--gt-light))}
+.goldy-time .gt-modes .gt-now{background:linear-gradient(135deg,var(--gt-light),var(--gt-selected))}
+@container (max-width:270px){.goldy-time .gt-fields{gap:2px;grid-template-columns:15px minmax(0,1.45fr) minmax(0,.85fr) minmax(0,.85fr) minmax(0,1.55fr) minmax(0,1.2fr) 15px}}
+
+/* Latest confirmed: six modes/actions, seven date fields. Now is never aria-pressed. */
+.goldy-time .gt-modes{grid-template-columns:repeat(6,minmax(0,1fr))}
+.goldy-time .gt-fields{grid-template-columns:15px minmax(0,1.45fr) minmax(0,.85fr) minmax(0,.85fr) minmax(0,1.55fr) minmax(0,1.2fr) 15px}
+.goldy-time .gt-modes button{font-size:15px;font-size:clamp(11px,5.2cqw,15px)}
+.goldy-time[data-gt-lang=en] .gt-modes button{font-size:15px;font-size:clamp(10px,4.1cqw,15px)}
+.goldy-time .gt-fields button{font-size:14px;font-size:clamp(11px,4.9cqw,14px)}
+.goldy-time .gt-fields .gt-arrow{font-size:20px}
+.goldy-time .gt-fields button.gt-time{height:34px}
+.goldy-time .gt-modes button[aria-pressed=true],.goldy-time .gt-modes .gt-now,.gt-dialog .gt-confirm{background:var(--ga-selected,linear-gradient(135deg,var(--gt-light),var(--gt-selected),var(--gt-light)));box-shadow:var(--ga-glass-shadow,inset 0 1px 1px #fff)}
+.goldy-time .gt-fields button:not(.gt-arrow),.goldy-time .gt-modes button:not(.gt-now):not([aria-pressed=true]){background:var(--ga-white,white);box-shadow:inset 0 1px 1px #fff}
+
+/* Map the original time component to the application's existing theme. */
+body[data-goldy-common-shell] :is(.goldy-time,.gt-dialog){--gt-ink:var(--ga-ink,var(--gh-ink));--gt-edge:var(--ga-edge,var(--gh-border));--gt-soft:var(--ga-soft,var(--gh-soft));--gt-light:var(--ga-light,var(--gh-soft));--gt-selected:var(--ga-mid,var(--gh-selected));--gt-deep:var(--ga-deep,var(--gh-selected))}
+
+/* GA-NAV: actual marketing positioning + goldy-compact-nav.css geometry, generic selector. */
+body[data-goldy-common-shell] [data-goldy-main-nav]{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,var(--goldy-nav-max-width,1000px));z-index:9;padding:5px 5px calc(6px + env(safe-area-inset-bottom,0px))!important;display:flex!important;justify-content:space-around!important;gap:0!important;align-items:stretch!important;box-sizing:border-box;background:var(--ga-white,var(--gh-soft,#fffefa))!important;border-top:1px solid var(--ga-edge,var(--gh-border,#eae3d6))!important}
+body[data-goldy-common-shell] [data-goldy-main-nav][hidden]{display:none!important}
+body[data-goldy-common-shell] [data-goldy-main-nav]>:is(button,a){flex:1;min-width:0;width:auto;min-height:44px;display:grid!important;justify-items:center;align-content:center;gap:2px!important;font:400 12px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;white-space:nowrap;padding:5px!important;margin:0!important;color:#777!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:none!important;text-shadow:none!important;text-decoration:none}
+body[data-goldy-common-shell] [data-goldy-main-nav]>:is(button,a):is(.active,[aria-current="page"]){color:var(--ga-ink,var(--gh-ink))!important;font-weight:700!important;background:transparent!important;box-shadow:none!important;filter:none!important}
+body[data-goldy-common-shell] [data-goldy-main-nav] svg{width:23px!important;height:23px!important;stroke:currentColor!important;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block}
+body[data-goldy-common-shell] [data-goldy-main-nav] [data-goldy-nav-icon]{font-size:23px!important;line-height:23px!important;color:inherit!important}
+body[data-goldy-common-shell] [data-goldy-main-nav] [data-goldy-nav-label]{font-size:12px!important;line-height:1.45!important;font-weight:inherit!important;color:inherit!important}
+
+
+/* GA-PAGE-BG | 1号浅度 / Level 1. Separate page surface, never change component palette.
+   2026-12-13 approved reference: gold #FFFDF8. Other hues are derived, not locked.
+   Integration: map --goldy-theme-base to the CURRENT palette's solid representative color
+   if --ga-deep / --gh-selected are not already the active palette. 
+   Set data-goldy-active-theme="gold" only for the actual current gold theme.
+   Change/remove this attribute in the existing theme-switch handler.
+   Opt out of this page layer only for explicitly approved special scenes:
+   data-goldy-page-bg="preserve". Mark real page-surface wrappers (not cards/header/nav)
+   with data-goldy-page-surface; remove conflicting legacy page-background declarations. */
+body[data-goldy-common-shell] {
+  --goldy-page-bg: #fff;
+}
+@supports (color: color-mix(in srgb, white 96%, black 4%)) {
+  body[data-goldy-common-shell] {
+    --goldy-page-bg: color-mix(in srgb, #fff 96%, var(--goldy-theme-base, var(--ga-deep, var(--gh-selected, #fff))) 4%);
+  }
+}
+body[data-goldy-common-shell][data-goldy-active-theme="gold"] {
+  --goldy-page-bg: #FFFDF8;
+}
+/* Keep the canvas and normal page surface near white, without changing the header,
+   card, dialog, button, selected state, navigation or semantic-color variables. */
+html:has(> body[data-goldy-common-shell]:not([data-goldy-page-bg="preserve"])) {
+  background: transparent !important;
+}
+body[data-goldy-common-shell]:not([data-goldy-page-bg="preserve"]),
+body[data-goldy-common-shell]:not([data-goldy-page-bg="preserve"]) [data-goldy-page-surface] {
+  background: var(--goldy-page-bg) !important;
+}

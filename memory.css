@@ -1,0 +1,62 @@
+:root{
+  --ga-ink:#79521E; --ga-edge:#D6B368; --ga-soft:#FFFAEF;
+  --ga-light:#FFF4D6; --ga-mid:#EDCA76; --ga-deep:#C69A45;
+  --bg:#FFFDF8; --ink:#2E2618; --muted:#806C4C; --line:#ECE2CC; --red:#A83232;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+  min-height:100dvh;
+}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+
+/* ===== 主体 ===== */
+main{max-width:680px;margin:0 auto;padding:4px 12px calc(80px + env(safe-area-inset-bottom,0px))}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 3px #0000000a}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--ga-ink)}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+textarea{
+  width:100%;min-height:110px;resize:vertical;
+  border:1px solid #DED8CA;border-radius:12px;background:#fff;padding:12px 11px;
+  font-size:16px;line-height:1.5;
+}
+textarea:focus{outline:2px solid var(--ga-mid);outline-offset:1px}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 14px;font-size:14px}
+.btn.primary{background:linear-gradient(135deg,var(--ga-light),var(--ga-mid));border-color:var(--ga-edge);color:var(--ga-ink);font-weight:700}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--red)}
+
+/* ===== 备忘列表 ===== */
+.note-list{display:flex;flex-direction:column;gap:10px}
+.note{
+  border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff;
+  display:flex;flex-direction:column;gap:8px;
+}
+.note-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.note-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.note-time{font-size:12px;color:var(--muted)}
+.note-ops{display:flex;gap:6px}
+.note-ops button{border:1px solid var(--line);background:#fff;border-radius:9px;width:34px;height:32px;display:grid;place-items:center}
+.note-ops .edit{color:var(--ga-deep)}
+.note-ops .del{color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:30px 12px;font-size:14px}
+.empty .big{font-size:30px;display:block;margin-bottom:6px}
+
+@media(max-width:360px){
+  .card{padding:12px}
+}
+
+[hidden]{display:none!important}
+header {width:min(100%,680px);margin:0 auto;padding-top:env(safe-area-inset-top,0px)}
+body{--goldy-nav-max-width:680px}
+#memory-time{margin:0 0 8px}
+.note-list-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#clearDate{padding:2px 6px;font-size:12px;color:var(--ga-ink)}
+.note-text{margin:0}
+#goldy-release-version{color:var(--ga-ink);font-size:10px;text-align:center;margin:20px 0 0;background:transparent}
+body[data-goldy-common-shell] [data-goldy-main-nav]>button[aria-current="page"]{color:var(--ga-ink)!important}
+#goldy-coachmark[data-mkt-visual="settings"] .mkt-custom{padding:12px}

@@ -3,115 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#EDCA76">
-<title>金曜魔法记事本 · Goldy Magic Notepad</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="favicon.svg">
-<style>
-:root{
-  --ga-ink:#79521E; --ga-edge:#D6B368; --ga-soft:#FFFAEF;
-  --ga-light:#FFF4D6; --ga-mid:#EDCA76; --ga-deep:#C69A45;
-  --bg:#FFFDF8; --ink:#2E2618; --muted:#806C4C; --line:#ECE2CC; --red:#A83232;
-}
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{
-  background:var(--bg); color:var(--ink);
-  font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
-  min-height:100dvh;
-}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;touch-action:manipulation}
-
-/* ===== 品牌栏 ===== */
-header{
-  position:sticky; top:0; z-index:10;
-  background:linear-gradient(135deg,var(--ga-light) 0%,var(--ga-mid) 45%,#fff 70%,var(--ga-light) 100%);
-  border-bottom:1px solid var(--ga-edge);
-  padding:14px 16px 12px;
-}
-.brand{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.brand-logo{
-  flex:none;width:42px;height:42px;border-radius:14px;
-  background:linear-gradient(135deg,var(--ga-deep),var(--ga-mid));
-  display:grid;place-items:center;box-shadow:inset 0 1px 1px #fff8,0 2px 6px #0002;
-}
-.brand-logo svg{width:24px;height:24px;display:block}
-.brand-titles{flex:1;min-width:0}
-.brand-titles h1{margin:0;font-size:18px;color:var(--ga-ink);line-height:1.25}
-.brand-titles .en{display:block;font-size:12px;color:var(--muted);margin-top:1px}
-.lang-switch{display:flex;gap:6px}
-.lang-switch button{
-  border:1px solid var(--ga-edge);background:#fff;border-radius:10px;
-  padding:7px 10px;font-size:13px;white-space:nowrap;color:var(--ga-ink);
-}
-.lang-switch button.selected{background:var(--ga-light);border-color:var(--ga-deep);font-weight:700}
-
-/* ===== 主体 ===== */
-main{max-width:680px;margin:0 auto;padding:16px 12px 110px}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 3px #0000000a}
-.card h2{margin:0 0 10px;font-size:16px;color:var(--ga-ink)}
-label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
-textarea{
-  width:100%;min-height:110px;resize:vertical;
-  border:1px solid #DED8CA;border-radius:12px;background:#fff;padding:12px 11px;
-  font-size:16px;line-height:1.5;
-}
-textarea:focus{outline:2px solid var(--ga-mid);outline-offset:1px}
-.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.btn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 14px;font-size:14px}
-.btn.primary{background:linear-gradient(135deg,var(--ga-light),var(--ga-mid));border-color:var(--ga-edge);color:var(--ga-ink);font-weight:700}
-.btn.ghost{background:transparent}
-.btn.danger{color:var(--red)}
-
-/* ===== 备忘列表 ===== */
-.note-list{display:flex;flex-direction:column;gap:10px}
-.note{
-  border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff;
-  display:flex;flex-direction:column;gap:8px;
-}
-.note-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
-.note-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.note-time{font-size:12px;color:var(--muted)}
-.note-ops{display:flex;gap:6px}
-.note-ops button{border:1px solid var(--line);background:#fff;border-radius:9px;width:34px;height:32px;display:grid;place-items:center}
-.note-ops .edit{color:var(--ga-deep)}
-.note-ops .del{color:var(--red)}
-.empty{text-align:center;color:var(--muted);padding:30px 12px;font-size:14px}
-.empty .big{font-size:30px;display:block;margin-bottom:6px}
-
-@media(max-width:360px){
-  .card{padding:12px}
-  .brand-titles h1{font-size:16px}
-  .lang-switch button{padding:6px 8px;font-size:12px}
-}
-</style>
+<meta name="theme-color" content="#E4AC53">
+<meta name="apple-mobile-web-app-title" content="金耀魔法记忆">
+<meta name="application-name" content="金耀魔法记忆">
+<title>金耀魔法记忆</title>
+<link rel="icon" type="image/png" href="icons/memory-192.png">
+<link rel="manifest" href="manifest-zh.webmanifest?v=20261215-1000">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/memory-180.png">
+<link rel="stylesheet" href="memory.css?v=20261215-1000">
+<link rel="stylesheet" href="goldy-header.css">
+<link rel="stylesheet" href="goldy-guide.css">
+<link rel="stylesheet" href="common-code/header-time-navigation/goldy-header-time-navigation.css">
+<link rel="stylesheet" href="common-code/onboarding/goldy-share-menu.css">
+<script defer src="common-code/header-time-navigation/goldy-header-time-navigation.js"></script>
+<script defer src="memory.js?v=20261215-1000"></script>
+<script defer src="goldy-header.js?v=20261215-1000" data-version="20261215-1000" data-app="memory"
+  data-brand="Goldy Magic Memory" data-logo="icons/memory-180.png" data-theme="gold"
+  data-language-key="goldy.notepad.lang" data-content-root="main" data-modal-targets="header,main,#memory-nav"></script>
+<script defer src="goldy-language-hint.js"></script>
 </head>
-<body>
-<header>
-  <div class="brand">
-    <div class="brand-logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6 3h9l4 4v14H6z"/>
-        <path d="M9 9h7M9 13h7M9 17h5"/>
-      </svg>
-    </div>
-    <div class="brand-titles">
-      <h1 id="titleZh">金曜魔法记事本</h1>
-      <span class="en" id="titleEn">Goldy Magic Notepad</span>
-    </div>
-    <div class="lang-switch" role="group" aria-label="Language">
-      <button type="button" data-lang="zh" id="btnZh">简体中文</button>
-      <button type="button" data-lang="en" id="btnEn">English</button>
-    </div>
-  </div>
-</header>
-
+<body data-goldy-common-shell data-goldy-active-theme="gold" data-title-zh="金耀魔法记忆" data-title-en="Goldy Magic Memory">
+<header><div data-goldy-header-anchor></div></header>
 <main>
-  <section class="card" aria-labelledby="editorTitle">
+  <div id="memory-time"></div>
+
+  <section class="card" id="editorPanel" aria-labelledby="editorTitle">
     <h2 id="editorTitle" data-i18n="editor">写备忘</h2>
     <label for="noteInput" id="noteLabel">内容</label>
+    <p class="local-note" data-i18n="localNotice">备忘仅保存在本机。</p>
     <textarea id="noteInput" maxlength="2000" data-i18n-placeholder="placeholder" placeholder="记下今天的想法、待办和提醒…"></textarea>
     <div class="actions">
       <button type="button" class="btn primary" id="saveBtn" data-i18n="save">保存备忘</button>
@@ -119,156 +38,24 @@ textarea:focus{outline:2px solid var(--ga-mid);outline-offset:1px}
     </div>
   </section>
 
-  <section class="card" aria-labelledby="listTitle">
-    <h2 id="listTitle" data-i18n="list">我的备忘</h2>
+  <section class="card" id="listPanel" aria-labelledby="listTitle" hidden>
+    <div class="note-list-head"><h2 id="listTitle" data-i18n="list">我的备忘</h2><button type="button" id="clearDate" class="btn" data-i18n="allDates" hidden>显示全部日期</button></div>
     <div class="note-list" id="noteList"></div>
     <div class="empty" id="emptyState" hidden>
       <span class="big">📝</span>
-      <span data-i18n="empty">还没有备忘，写下第一条吧。</span>
+      <span id="emptyMessage">还没有备忘，写下第一条吧。</span>
     </div>
   </section>
 </main>
-
-<script>
-'use strict';
-const LS_DATA='goldy.notepad.v1';
-const LS_LANG='goldy.notepad.lang';
-
-const I18N={
-  zh:{
-    editor:'写备忘', noteLabel:'内容', placeholder:'记下今天的想法、待办和提醒…',
-    save:'保存备忘', cancel:'取消', update:'更新备忘', list:'我的备忘',
-    empty:'还没有备忘，写下第一条吧。', deleteConfirm:'删除这条备忘？', edit:'编辑', del:'删除',
-    titleZh:'金曜魔法记事本', titleEn:'Goldy Magic Notepad'
-  },
-  en:{
-    editor:'New Note', noteLabel:'Content', placeholder:'Write ideas, to-dos and reminders…',
-    save:'Save Note', cancel:'Cancel', update:'Update Note', list:'My Notes',
-    empty:'No notes yet. Write your first one.', deleteConfirm:'Delete this note?', edit:'Edit', del:'Delete',
-    titleZh:'金曜魔法记事本', titleEn:'Goldy Magic Notepad'
-  }
-};
-
-let lang = localStorage.getItem(LS_LANG) || 'zh';
-if(!I18N[lang]) lang='zh';
-let notes = load();
-let editingId = null;
-
-function load(){
-  try{
-    const raw=localStorage.getItem(LS_DATA);
-    const arr=raw?JSON.parse(raw):[];
-    return Array.isArray(arr)?arr.filter(n=>n&&typeof n.text==='string'):[];
-  }catch(e){return []}
-}
-function persist(){
-  try{localStorage.setItem(LS_DATA,JSON.stringify(notes))}catch(e){}
-}
-function t(key){return I18N[lang][key]||I18N.zh[key]||''}
-function uid(){return (crypto.randomUUID&&crypto.randomUUID())||Date.now().toString(36)+Math.random().toString(36).slice(2)}
-
-function fmtTime(ts){
-  const d=new Date(ts);
-  const p=n=>String(n).padStart(2,'0');
-  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-}
-
-function applyLang(){
-  document.documentElement.lang = lang==='en'?'en':'zh-CN';
-  document.getElementById('titleZh').textContent=t('titleZh');
-  document.getElementById('titleEn').textContent=t('titleEn');
-  document.getElementById('noteLabel').textContent=t('noteLabel');
-  document.getElementById('noteInput').placeholder=t('placeholder');
-  document.getElementById('saveBtn').textContent = editingId? t('update') : t('save');
-  document.getElementById('cancelBtn').hidden = !editingId;
-  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
-  document.getElementById('btnZh').classList.toggle('selected',lang==='zh');
-  document.getElementById('btnEn').classList.toggle('selected',lang==='en');
-}
-
-function render(){
-  const list=document.getElementById('noteList');
-  const empty=document.getElementById('emptyState');
-  list.replaceChildren();
-  empty.hidden = notes.length>0;
-  notes.slice().sort((a,b)=>b.created-a.created).forEach(n=>{
-    const card=document.createElement('article');
-    card.className='note';
-
-    const text=document.createElement('p');
-    text.className='note-text';
-    text.textContent=n.text;
-
-    const meta=document.createElement('div');
-    meta.className='note-meta';
-    const time=document.createElement('span');
-    time.className='note-time';
-    time.textContent=fmtTime(n.created);
-    const ops=document.createElement('div');
-    ops.className='note-ops';
-
-    const editBtn=document.createElement('button');
-    editBtn.type='button'; editBtn.className='edit';
-    editBtn.setAttribute('aria-label',t('edit'));
-    editBtn.title=t('edit');
-    editBtn.innerHTML='✏️';
-    editBtn.addEventListener('click',()=>startEdit(n.id));
-
-    const delBtn=document.createElement('button');
-    delBtn.type='button'; delBtn.className='del';
-    delBtn.setAttribute('aria-label',t('del'));
-    delBtn.title=t('del');
-    delBtn.innerHTML='🗑';
-    delBtn.addEventListener('click',()=>removeNote(n.id));
-
-    ops.append(editBtn,delBtn);
-    meta.append(time,ops);
-    card.append(text,meta);
-    list.append(card);
-  });
-}
-
-function startEdit(id){
-  const n=notes.find(x=>x.id===id);
-  if(!n)return;
-  editingId=id;
-  document.getElementById('noteInput').value=n.text;
-  applyLang();
-  document.getElementById('noteInput').focus();
-}
-
-function removeNote(id){
-  if(!confirm(t('deleteConfirm')))return;
-  notes=notes.filter(x=>x.id!==id);
-  if(editingId===id)clearEditor();
-  persist(); render();
-}
-
-function clearEditor(){
-  editingId=null;
-  document.getElementById('noteInput').value='';
-  applyLang();
-}
-
-function saveNote(){
-  const input=document.getElementById('noteInput');
-  const text=input.value.trim();
-  if(!text)return;
-  if(editingId){
-    const n=notes.find(x=>x.id===editingId);
-    if(n){n.text=text;n.updated=Date.now()}
-  }else{
-    notes.push({id:uid(),text,created:Date.now(),updated:Date.now()});
-  }
-  persist(); clearEditor(); render();
-}
-
-document.getElementById('saveBtn').addEventListener('click',saveNote);
-document.getElementById('cancelBtn').addEventListener('click',clearEditor);
-document.getElementById('btnZh').addEventListener('click',()=>{lang='zh';localStorage.setItem(LS_LANG,lang);applyLang()});
-document.getElementById('btnEn').addEventListener('click',()=>{lang='en';localStorage.setItem(LS_LANG,lang);applyLang()});
-
-applyLang(); render();
-</script>
+<nav id="memory-nav" data-goldy-main-nav aria-label="主菜单">
+  <button type="button" data-page="editor" aria-current="page">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h8M11 16l1-4 7-7 3 3-7 7-4 1zM17 7l3 3"/></svg>
+    <span data-goldy-nav-label data-i18n="editor">写备忘</span>
+  </button>
+  <button type="button" data-page="list">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></svg>
+    <span data-goldy-nav-label data-i18n="list">我的备忘</span>
+  </button>
+</nav>
 </body>
 </html>

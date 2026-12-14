@@ -1,0 +1,192 @@
+#goldy-onboarding{display:flex;align-items:center;gap:4px;flex-shrink:0;color:#79512f;letter-spacing:0}#goldy-onboarding button{border:0;background:transparent;padding:5px 4px;line-height:1.2;color:inherit;font-size:.78rem;border-radius:7px}#goldy-onboarding button[aria-pressed=true]{background:#fff7e9;color:#794326;opacity:1}#goldy-onboarding svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;display:block}#goldy-onboarding .goldy-target{outline:2px solid #ac732b;background:#fff4d4}#goldy-share-menu,#goldy-coachmark{position:fixed;z-index:20;background:#fffaf3;color:#352a26;border:1px solid #e2c7a5;border-radius:16px;box-shadow:0 6px 24px #352a2630;padding:15px;max-width:400px;box-sizing:border-box}#goldy-share-menu{top:calc(env(safe-area-inset-top) + 58px);right:max(12px,calc((100vw - 500px)/2));width:min(85vw,300px)}#goldy-share-menu button:not(#goldy-share-close){display:block;width:100%;text-align:left;padding:12px 5px;background:none;border:0;border-top:1px solid #f0e5dc;margin-top:8px}#goldy-coachmark{left:50%;transform:translateX(-50%);width:min(92vw,400px);max-height:65dvh;overflow:visible}#goldy-coachmark[data-step="1"]{bottom:calc(12px + env(safe-area-inset-bottom))}#goldy-coachmark[data-step="2"]{top:calc(65px + env(safe-area-inset-top))}#goldy-coachmark h2{font-size:1.04rem;margin:0 25px 6px 0}#goldy-coachmark p,#goldy-share-menu p{font-size:.88rem;margin:7px 0;line-height:1.45;overflow-wrap:anywhere}#goldy-coachmark p:empty,#goldy-share-menu p:empty{display:none}#goldy-coach-close,#goldy-share-close{float:right;border:0;background:none;color:#ae303a;font-size:24px;padding:0 4px;line-height:1}#goldy-coach-next,#goldy-native-install{display:block;margin:10px 0 0 auto;padding:7px 12px;border:1px solid #d7b58b;border-radius:9px;background:#fff3df;color:#79512f;font-size:.9rem}#goldy-coach-arrow{position:absolute;color:#a96c28;font-size:35px;line-height:1;pointer-events:none}#goldy-coachmark[data-step="1"] #goldy-coach-arrow{bottom:-13px;right:32%}#goldy-coachmark[data-step="2"] #goldy-coach-arrow{top:-30px;right:15%}#goldy-language-choice{text-align:center;background:#fffaf3;color:#352a26}#goldy-language-choice button{display:block;width:100%;margin:10px 0;padding:12px;border:1px solid #d7b58b;border-radius:12px;background:white}#goldy-onboarding[hidden],#goldy-share-menu[hidden],#goldy-coachmark[hidden],#goldy-coachmark [hidden],#goldy-share-menu [hidden]{display:none!important}
+#app header .brand{flex-wrap:wrap;gap:4px 8px}#app header .brand #goldy-onboarding{margin-left:auto}#goldy-coachmark[data-step="2"] #goldy-coach-arrow{top:-28px}#goldy-coachmark[data-step="1"]{max-height:calc(100dvh - 48px);overflow:visible}#goldy-coachmark[data-step="1"] #goldy-coach-arrow{bottom:-17px}
+/* Locked two-row header. Scoped rules do not change business pages. */
+body[data-goldy-header-theme]{--gh-ink:#934c6c;--gh-border:#f5cfda;--gh-selected:#e8a4c0;--gh-soft:#fff4f6;--gh-bg:linear-gradient(135deg,#e9a1be 0%,#f9d9e5 22%,#fff2f3 39%,#eab0c9 55%,#f8d8d5 72%,#ffede8 88%,#df96b6 100%)}
+body[data-goldy-header-theme="gold"]{--gh-ink:#79521e;--gh-border:#e4cb94;--gh-selected:#f2d282;--gh-soft:#fffdf7;--gh-bg:linear-gradient(130deg,#e7c27d,#fff4d6 26%,#fffcf4 42%,#f1d49b 62%,#fff1d4 85%,#ddba74)}
+body[data-goldy-header-theme="purple"]{--gh-ink:#654280;--gh-border:#ddcbe9;--gh-selected:#d6b8eb;--gh-soft:#faf4ff;--gh-bg:linear-gradient(130deg,#ccb1e6,#f1e3f9 25%,#fff8ff 42%,#cdb3e6 64%,#f7eaf8 85%,#bb9cd5)}
+body[data-goldy-header-theme="blue"]{--gh-ink:#33568d;--gh-border:#c9d8f1;--gh-selected:#acc7ea;--gh-soft:#f2f7ff;--gh-bg:linear-gradient(135deg,#a3bce7,#dce8fb 23%,#f9fcff 39%,#b8d0ed 58%,#e5e6f8 78%,#a3bce7)}
+body[data-goldy-header-theme="existing"]{--gh-ink:var(--goldy-deep,#79521e);--gh-border:var(--goldy-edge,#e4cb94);--gh-selected:var(--goldy-light,#f2d282);--gh-soft:rgba(255,255,255,.72);--gh-bg:transparent}
+[data-goldy-header-anchor]{min-width:0;width:100%;box-sizing:border-box}
+#goldy-onboarding.goldy-header-controls{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;min-width:0;margin:0;padding:8px 10px;color:var(--gh-ink);background:var(--gh-bg);border-radius:0 0 12px 12px;letter-spacing:0;box-sizing:border-box;isolation:isolate}
+#goldy-onboarding.goldy-header-controls::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at 14% 26%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 75% 80%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 85% 15%,#fff9 0 1px,transparent 2px),linear-gradient(115deg,transparent 22%,#fff5 41%,transparent 56%);z-index:-1}
+#goldy-onboarding .goldy-header-row{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;min-width:0;width:100%}
+#goldy-onboarding .goldy-header-logo{width:31px!important;height:31px!important;min-width:31px;flex:none;object-fit:contain!important;margin:0!important;border-radius:7px;box-shadow:none;display:block}
+#goldy-onboarding .goldy-header-brand{font-size:1rem;line-height:1.2;font-weight:650;white-space:nowrap;flex:1;min-width:0;letter-spacing:0;color:inherit}
+#goldy-onboarding .goldy-header-icons{display:flex;align-items:center;gap:1px;flex:none}
+#goldy-onboarding .goldy-header-icons button{display:grid;place-items:center;width:32px;height:40px;min-width:0;padding:0;margin:0;border:0;border-radius:6px;background:none;box-shadow:none;color:inherit}
+#goldy-onboarding .goldy-header-icons button svg{width:16px;height:16px;stroke-width:1.5;stroke:currentColor;fill:none}
+#goldy-onboarding .goldy-header-icons button:disabled{opacity:.45;cursor:default}
+#goldy-onboarding .goldy-header-languages{display:flex;justify-content:flex-end;gap:5px;align-items:center}
+#goldy-onboarding .goldy-header-languages button{box-sizing:border-box;width:61px;height:22px;min-width:61px;min-height:22px;margin:0;padding:0;border:1px solid var(--gh-border);border-radius:5px;background:var(--gh-soft);color:var(--gh-ink);font-size:11px;font-weight:500;line-height:1;display:grid;place-items:center;text-align:center;white-space:nowrap;box-shadow:none}
+#goldy-onboarding .goldy-header-languages button[aria-pressed=true]{background:linear-gradient(135deg,var(--gh-soft),var(--gh-selected),var(--gh-soft));border-color:#fff;color:var(--gh-ink);opacity:1}
+#goldy-onboarding .goldy-header-icons .goldy-target{outline:2px solid var(--gh-ink);background:var(--gh-soft)}
+#goldy-share-menu,#goldy-coachmark,#goldy-language-choice{color:var(--gh-ink);background:var(--gh-soft);border-color:var(--gh-border);z-index:2147483000}
+#goldy-coach-next,#goldy-native-install{color:var(--gh-ink);border-color:var(--gh-border);background:var(--gh-soft)}
+#goldy-coach-arrow{color:var(--gh-ink)}#goldy-browser-share-example{display:block;width:32px;height:32px;margin:5px auto;color:var(--gh-ink)}#goldy-browser-share-example svg{stroke:currentColor;fill:none;stroke-width:1.6;width:100%;height:100%}
+#goldy-browser-share-example[hidden],#goldy-onboarding[hidden]{display:none!important}
+#goldy-language-choice{width:min(90%,320px);max-height:80dvh;box-sizing:border-box;border-radius:16px;padding:16px;border-style:solid;overflow:auto}#goldy-language-choice::backdrop{background:#fffaf3}#goldy-language-choice button{color:var(--gh-ink);border-color:var(--gh-border)}
+body[data-goldy-header-theme="period"] #app header{background:var(--gh-bg)}body[data-goldy-header-theme="period"] #app header #goldy-onboarding{background:transparent;padding:0;border-radius:0}body[data-goldy-header-theme="period"] #app header #goldy-onboarding::before{display:none}
+body[data-goldy-header-theme="period"] #app header{padding-left:12px;padding-right:12px}body[data-goldy-header-theme="period"] #app header h1,body[data-goldy-header-theme="period"] #app header>p{color:var(--gh-ink)}
+body[data-goldy-header-theme="existing"] #goldy-global-account-trigger,body[data-goldy-header-theme="existing"] #goldy-global-settings-trigger{display:none!important}
+body[data-goldy-header-app="ledger"] header:has([data-goldy-header-anchor]){display:block!important}body[data-goldy-header-app="ledger"] header #goldy-onboarding{background:transparent;padding:0}
+body[data-goldy-header-app="drive"] header:has([data-goldy-header-anchor]){display:flex!important;align-items:center;gap:5px;flex-wrap:nowrap}body[data-goldy-header-app="drive"] header #searchButton{flex:none}body[data-goldy-header-app="drive"] header #goldy-onboarding{padding:4px}
+@media(max-width:350px){#goldy-onboarding .goldy-header-row{gap:4px}#goldy-onboarding .goldy-header-icons button{width:29px}#goldy-onboarding.goldy-header-controls{padding-left:6px;padding-right:6px}}
+.goldy-legacy-controls[hidden]{display:none!important}
+body[data-goldy-header-app="period"] #app header{background-image:radial-gradient(circle at 14% 26%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 75% 80%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 85% 15%,#fff9 0 1px,transparent 2px),linear-gradient(115deg,transparent 22%,#fff5 41%,transparent 56%),var(--gh-bg)}
+body[data-goldy-header-app="english"] #home-stage > [data-goldy-header-anchor]{position:absolute;top:0;left:0;z-index:5;padding:0 5px;box-sizing:border-box}
+body[data-goldy-header-app="english"] #home-stage .journey-title{top:max(8.5%,72px)!important}
+body[data-goldy-header-app="english"] #goldy-onboarding{background:rgba(255,255,255,.26);backdrop-filter:blur(8px)}
+body[data-goldy-header-app="drive"] header:has([data-goldy-header-anchor]){display:block!important;padding:0!important}body[data-goldy-header-app="drive"] .goldy-drive-search-row{display:flex;justify-content:flex-end;padding:4px 12px}body[data-goldy-header-app="drive"] #searchButton{background:transparent;border:0;color:var(--gh-ink);font-size:24px;line-height:1;min-height:40px;min-width:40px}
+body[data-goldy-header-app="destiny"] header.header{background:transparent;padding:0}
+body[data-goldy-header-theme="green"]{--gh-ink:#286745;--gh-border:#c3e5c7;--gh-selected:#9ed8ac;--gh-soft:#f3fff2;--gh-bg:linear-gradient(130deg,#94cfa4 0%,#d4f0d7 22%,#fbfff4 39%,#b2e0bd 55%,#e5efc7 72%,#fff4d6 88%,#8bc49b 100%)}
+
+/* Period installation pilot: non-interactive icon examples, never point outside the page. */
+#goldy-coachmark[data-step="1"] #goldy-coach-arrow{display:none!important}
+#goldy-coachmark[data-step="1"]{max-height:calc(100dvh - 30px - env(safe-area-inset-bottom));overflow:auto}
+#goldy-browser-share-example{display:grid;width:auto;height:auto;gap:6px;margin:8px 0}
+#goldy-browser-share-example .goldy-path-row{display:flex;align-items:center;gap:9px;padding:7px 9px;border:1px solid var(--gh-border);border-radius:8px;background:rgba(255,255,255,.64);font-size:.88rem;line-height:1.4}
+#goldy-browser-share-example .goldy-path-row svg{width:20px;height:20px;flex:none;stroke-linecap:round;stroke-linejoin:round}
+#goldy-coachmark button:disabled{opacity:.55;cursor:default}
+
+/* Six-step guide trial. Only the guide is restyled; existing live header stays untouched. */
+#goldy-coachmark{background:#fff;color:#171717;border-color:#ddd;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));width:min(94vw,400px);max-height:calc(100dvh - 30px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;padding:16px;box-sizing:border-box}
+#goldy-coachmark[data-step]{top:auto;bottom:calc(12px + env(safe-area-inset-bottom));max-height:calc(100dvh - 30px - env(safe-area-inset-bottom));overflow:auto}
+#goldy-coachmark h2{font-size:1.14rem;margin:0 28px 14px 0;color:#171717}
+#goldy-coachmark #goldy-coach-close{color:#d52232;min-width:30px;min-height:28px}
+#goldy-guide-devices,#goldy-guide-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#goldy-coachmark #goldy-guide-devices button,#goldy-coachmark #goldy-guide-nav button,#goldy-coachmark #goldy-native-install{width:100%;height:42px;min-width:0;min-height:42px;box-sizing:border-box;margin:0;border:1px solid var(--gh-border);border-radius:9px;background:var(--gh-bg);color:var(--gh-ink);font:inherit;font-size:.9rem;font-weight:500;padding:5px;text-align:center;box-shadow:none;line-height:1.2}
+#goldy-coachmark #goldy-guide-devices button{background:var(--gh-soft)}#goldy-coachmark #goldy-guide-devices button[aria-pressed=true]{background:var(--gh-bg)}
+#goldy-guide-progress{display:flex;gap:4px;margin:15px 0 5px;padding-top:12px;border-top:1px solid #eee}#goldy-guide-progress span{flex:1;height:4px;border-radius:4px;background:#e9e9e9}#goldy-guide-progress span.active{background:var(--gh-selected)}
+#goldy-coachmark #goldy-guide-count{color:#707070;font-size:.8rem;margin:5px 0}#goldy-guide-help{font-size:1rem;color:#171717;line-height:1.4;margin:7px 0 12px}
+#goldy-guide-visual{display:grid;gap:8px;color:#171717}#goldy-guide-visual:empty{display:none}#goldy-guide-visual svg{display:block;width:22px;height:22px;stroke:currentColor;fill:none;flex:none}#goldy-guide-visual .goldy-guide-highlight{outline:2px solid #e52332;outline-offset:0;border-radius:7px}
+.goldy-guide-row{display:flex;align-items:center;gap:10px;background:#f5f5f5;padding:12px;border-radius:8px;box-sizing:border-box;color:#171717}
+.goldy-guide-toolbar{background:#f7f5f2;display:flex;align-items:center;gap:5px;border-radius:14px;padding:8px;box-sizing:border-box;width:100%;min-width:0}.goldy-guide-round{display:grid;place-items:center;flex:none;width:33px;height:33px;border-radius:50%;background:#fafafa;border:1px solid #ddd;color:#171717}.goldy-guide-address{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:1;min-width:0;border-radius:24px;background:#fafafa;border:1px solid #ddd;padding:4px 5px}.goldy-guide-domain{font-size:clamp(9px,2.8vw,13px);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.goldy-guide-address>.goldy-guide-highlight{padding:2px}.goldy-guide-address svg{width:18px!important;height:18px!important}
+.goldy-guide-more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#f8f8f8;border-radius:12px;padding:9px 5px}.goldy-guide-more>div{display:flex;flex-direction:column;align-items:center;gap:6px;padding:5px 1px;text-align:center;font-size:.68rem;line-height:1.35;overflow-wrap:anywhere}.goldy-guide-more .goldy-guide-round{width:40px;height:40px;background:#e7e7e7;border:0}
+.goldy-guide-confirm{background:#efeff4;border-radius:12px;padding:6px;display:grid;gap:10px}.goldy-guide-confirm-head{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:5px;padding:4px;text-align:center;font-size:.83rem}.goldy-guide-confirm-head .goldy-guide-round{font-size:25px;width:30px;height:30px}.goldy-guide-add{border-radius:20px!important;background:#3485ee;color:#fff;padding:8px 12px;font-weight:600;white-space:nowrap}.goldy-guide-app-info{display:flex;gap:10px;align-items:center;background:#fff;padding:10px;border-radius:6px;min-width:0}.goldy-guide-app-info img{width:48px;height:48px;border-radius:10px;object-fit:contain;flex:none}.goldy-guide-app-info>div{min-width:0;flex:1;font-size:.9rem}.goldy-guide-app-info small{display:block;border-top:1px solid #ddd;margin-top:7px;padding-top:6px;font-size:.7rem;color:#777;overflow-wrap:anywhere}.goldy-guide-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;background:white;padding:10px;font-size:.9rem}.goldy-guide-switch{width:48px;height:25px;border-radius:20px;background:#60c563;display:flex;align-items:center;justify-content:flex-end;padding:2px;box-sizing:border-box;flex:none}.goldy-guide-switch:after{content:'';width:21px;height:21px;background:white;border-radius:50%}.goldy-guide-confirm p{color:#74747d!important;font-size:.73rem!important;margin:0!important;padding:2px 5px}
+:is(#goldy-guide-header-sample,#goldy-language-header-sample){display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 7px;background:var(--gh-bg);color:var(--gh-ink);border-radius:8px;min-width:0;pointer-events:none;overflow:hidden}:is(#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-row{display:flex;align-items:center;gap:5px;min-width:0}:is(#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-logo{width:28px;height:28px;object-fit:contain;border-radius:6px;flex:none;margin:0}:is(#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-brand{flex:1;min-width:0;font-size:clamp(10px,3.2vw,15px)!important;white-space:nowrap;font-weight:650;letter-spacing:-.2px}:is(#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-icons{display:flex;flex:none;gap:1px}:is(#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-icons button{width:26px;min-width:0;height:32px;min-height:0;padding:0;background:none;color:inherit;border:0;display:grid;place-items:center;margin:0;opacity:1;box-shadow:none}:is(#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-icons svg{width:16px;height:16px;stroke-width:1.5}:is(#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-languages{display:flex;justify-content:flex-end;gap:5px}:is(#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-languages button{width:61px;height:22px;min-height:22px;padding:0;border-radius:5px;background:var(--gh-soft);color:inherit;font-size:11px;border:1px solid var(--gh-border);margin:0;opacity:1;box-shadow:none}:is(#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-languages button[aria-pressed=true]{background:var(--gh-selected)}
+.goldy-guide-permanent{display:grid;gap:8px;border:1px solid #ddd;border-radius:10px;padding:12px;font-size:.9rem}.goldy-guide-permanent>div:not(.goldy-guide-row){padding:5px 0;border-bottom:1px solid #ddd}.goldy-guide-permanent .goldy-guide-row{padding:8px}
+#goldy-guide-nav{margin-top:14px;padding-top:12px;border-top:1px solid #eee}#goldy-guide-hint{font-size:.8rem!important;color:#333!important}#goldy-coachmark #goldy-coach-status{color:#96343a}
+
+/* Confirmed guide-only refinements: black text, white inactive device, outer Add frame. */
+#goldy-coachmark{color:#000}
+#goldy-coachmark h2{color:#000;margin-bottom:4px}
+#goldy-coachmark #goldy-guide-intro{color:#000;font-size:.8rem;line-height:1.45;margin:0 0 12px;clear:both}
+#goldy-coachmark #goldy-guide-devices button,#goldy-coachmark #goldy-guide-nav button,#goldy-coachmark #goldy-native-install{color:#000;text-shadow:none}
+#goldy-coachmark #goldy-guide-devices button{background:#fff;border-color:#d6d6d6}
+#goldy-coachmark #goldy-guide-devices button[aria-pressed=true]{background:var(--gh-bg);border-color:var(--gh-border)}
+#goldy-coachmark #goldy-guide-nav button:disabled{opacity:1;background:linear-gradient(#ffffff99,#ffffff99),var(--gh-bg);color:#000}
+#goldy-coachmark #goldy-guide-count,#goldy-coachmark #goldy-guide-help,#goldy-coachmark #goldy-guide-hint,#goldy-coachmark #goldy-coach-status,#goldy-guide-visual,#goldy-guide-visual .goldy-guide-row,#goldy-guide-visual .goldy-guide-round,#goldy-guide-visual .goldy-guide-app-info small,#goldy-guide-visual .goldy-guide-confirm p{color:#000!important}
+#goldy-guide-visual .goldy-guide-add-frame{display:inline-flex;align-items:center;justify-content:center;padding:7px;border:2.5px solid #e52332;border-radius:2px;box-sizing:border-box}
+#goldy-guide-visual .goldy-guide-add{display:inline-block;background:#3485ee;color:#fff;border-radius:20px!important;outline:none;padding:8px 12px}
+/* System button and reproduced live header keep their original colors; close remains red. */
+
+/* Confirmed unified language/installation guide: only this window changes. */
+#goldy-coachmark,#goldy-coachmark[data-step]{height:380px;max-height:calc(100dvh - 30px - env(safe-area-inset-bottom));border:3px solid var(--gh-selected);background:#fff;color:var(--gh-ink);display:flex;flex-direction:column;overflow:hidden}
+#goldy-guide-body{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;padding:3px;margin:-3px}
+#goldy-guide-nav{flex:none}
+#goldy-coachmark h2,#goldy-coachmark #goldy-guide-intro,#goldy-coachmark #goldy-guide-count,#goldy-coachmark #goldy-guide-help,#goldy-coachmark #goldy-guide-hint,#goldy-coachmark #goldy-coach-status{color:var(--gh-ink)!important}
+#goldy-coachmark #goldy-guide-devices button,#goldy-coachmark #goldy-guide-nav button,#goldy-coachmark #goldy-native-install,#goldy-coachmark #goldy-guide-nav button:disabled{color:var(--gh-ink);text-shadow:none}
+#goldy-coachmark #goldy-language-choice{background:#fff;color:var(--gh-ink);border:0;box-shadow:none;width:100%;max-width:none;max-height:none;min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;overflow:auto;text-align:center;padding:0;margin:0;border-radius:0}
+#goldy-coachmark #goldy-language-choice h2{margin:0;font-size:1.14rem;color:var(--gh-ink)}
+#goldy-coachmark #goldy-language-choice>p:first-of-type{font-size:1rem;font-weight:600;margin:0 0 12px;color:var(--gh-ink)}
+#goldy-language-header-sample{pointer-events:auto;flex:none}
+#goldy-coachmark #goldy-language-header-sample .goldy-header-icons button{width:26px;height:32px;padding:0;margin:0;opacity:1}
+#goldy-coachmark #goldy-language-header-sample .goldy-header-languages button{width:min(110px,42%);height:42px;min-height:42px;min-width:0;font-size:.94rem;font-weight:500;margin:0;padding:0;box-sizing:border-box;border-radius:8px;background:var(--gh-soft);color:var(--gh-ink);border:1px solid var(--gh-border);box-shadow:none}
+#goldy-coachmark #goldy-language-header-sample .goldy-header-languages button[aria-pressed=true],#goldy-coachmark #goldy-language-header-sample .goldy-header-languages button:active{background:color-mix(in srgb,var(--gh-selected) 45%,white);border-color:#fff;color:var(--gh-ink)}
+#goldy-language-reminder p{color:var(--gh-ink);font-size:.8rem;margin:5px 0}
+#goldy-coachmark #goldy-language-choice[hidden],#goldy-coachmark #goldy-guide-body[hidden],#goldy-coachmark #goldy-guide-nav[hidden]{display:none!important}
+/* Retain native system colors and real reproduced homepage; guide chrome uses the brand ink. */
+body[data-goldy-header-theme="period"] #goldy-coachmark #goldy-language-header-sample .goldy-header-languages button[aria-pressed=true],body[data-goldy-header-theme="period"] #goldy-coachmark #goldy-language-header-sample .goldy-header-languages button:active{background:#F4D5E1}
+body[data-goldy-header-theme="period"] #goldy-coachmark{border-color:#e9a1be}
+#goldy-coachmark #goldy-guide-visual .goldy-guide-permanent,#goldy-coachmark #goldy-guide-visual .goldy-guide-permanent .goldy-guide-row{color:var(--gh-ink)!important}
+
+/* First-language sample: same fine-line SVG treatment as live homepage. */
+#goldy-coachmark #goldy-language-header-sample .goldy-header-icons svg{display:block;width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#goldy-coachmark #goldy-language-header-sample .goldy-header-icons button[data-original-disabled="true"]{opacity:.45}
+
+/* Confirmed guide heading and single-line step titles; window size and live homepage unchanged. */
+#goldy-guide-heading-row{display:flex;align-items:center;gap:8px;flex:none;border-bottom:1px solid #eee;padding-bottom:8px;margin-bottom:8px}
+#goldy-coachmark #goldy-guide-heading{flex:1;min-width:0;font-size:1.35rem;font-weight:700;margin:0;line-height:1.2;white-space:nowrap}
+#goldy-guide-heading-row #goldy-coach-close{float:none;flex:none;margin:0}
+#goldy-coachmark #goldy-guide-title{margin-right:0;white-space:nowrap}
+#goldy-coachmark #goldy-guide-help,#goldy-coachmark #goldy-language-title,#goldy-coachmark #goldy-language-choice>p:first-of-type{white-space:nowrap}
+#goldy-guide-devices[hidden]{display:none!important}
+
+/* Modal guide: dim the real homepage; complete content with no inner scrolling. */
+#goldy-guide-backdrop{position:fixed;inset:0;z-index:2147482999;background:rgba(0,0,0,.52);touch-action:none}
+#goldy-guide-backdrop[hidden]{display:none!important}
+body.goldy-guide-open{overflow:hidden;overscroll-behavior:none}
+#goldy-coachmark,#goldy-coachmark[data-step]{height:min(560px,calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));bottom:calc(12px + env(safe-area-inset-bottom));overflow:visible}
+#goldy-coachmark #goldy-guide-body{overflow:visible;display:flex;flex-direction:column;flex:1 0 auto;min-height:0}
+#goldy-coachmark #goldy-guide-body>*{flex:none}
+#goldy-coachmark #goldy-language-choice{overflow:visible}
+@media(max-height:610px){
+ #goldy-coachmark,#goldy-coachmark[data-step]{padding:12px}
+ #goldy-guide-heading-row{padding-bottom:5px;margin-bottom:5px}
+ #goldy-coachmark #goldy-guide-intro{margin-bottom:7px}
+ #goldy-guide-progress{margin-top:8px;padding-top:7px}
+ #goldy-coachmark #goldy-guide-help{margin:5px 0 7px}
+ #goldy-guide-nav{margin-top:8px;padding-top:7px}
+ .goldy-guide-confirm{gap:6px}
+ .goldy-guide-permanent{padding:8px;gap:5px}
+}
+
+/* Shared release label: normal document flow, above the existing fixed navigation clearance. */
+#goldy-release-version{display:block;box-sizing:border-box;width:100%;padding:10px 6px 8px;margin:0;text-align:center;white-space:nowrap;font-size:clamp(9px,2.8vw,12px);line-height:1.4;font-weight:400;color:var(--gh-ink);border-top:1px solid var(--gh-border);font-variant-numeric:tabular-nums}
+
+/* Approved first-language layout: same modal geometry, evenly distributed content. */
+#goldy-coachmark #goldy-language-choice{justify-content:space-evenly;gap:12px;padding:8px 0;min-height:0}
+#goldy-language-titles{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;flex:none}
+#goldy-coachmark #goldy-language-titles h2{font-size:1.45rem;margin:0;line-height:1.2;white-space:nowrap}
+#goldy-coachmark #goldy-language-titles>p{font-size:1.15rem;font-weight:600;margin:0;line-height:1.35;white-space:nowrap;color:var(--gh-ink)}
+#goldy-coachmark #goldy-language-header-sample{padding:10px 8px;gap:12px;background:var(--gh-bg)}
+#goldy-coachmark #goldy-language-header-sample .goldy-header-brand{text-align:left}
+#goldy-coachmark #goldy-language-header-sample .goldy-header-languages button{height:46px;min-height:46px}
+#goldy-coachmark #goldy-language-reminder{display:flex;flex-direction:column;gap:8px;flex:none}
+#goldy-coachmark #goldy-language-reminder p{margin:0;font-size:.84rem;line-height:1.45}
+#goldy-coachmark #goldy-language-choice>p[role=status]:empty{display:none}
+@media(max-height:470px){#goldy-coachmark #goldy-language-choice{gap:6px;padding:0}#goldy-language-titles{gap:4px}#goldy-coachmark #goldy-language-titles h2{font-size:1.2rem}#goldy-coachmark #goldy-language-titles>p{font-size:1rem}#goldy-coachmark #goldy-language-header-sample{gap:5px;padding:7px}#goldy-coachmark #goldy-language-header-sample .goldy-header-languages button{height:42px;min-height:42px}#goldy-coachmark #goldy-language-reminder{gap:3px}}
+
+/* 1020 confirmed exception: transparent English homepage header. */
+body[data-goldy-header-app="english"] #goldy-onboarding.goldy-header-controls{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+body[data-goldy-header-app="english"] #goldy-onboarding.goldy-header-controls::before{display:none!important}
+body[data-goldy-header-app="english"] #goldy-release-version{position:absolute;left:0;right:0;bottom:calc(65px + env(safe-area-inset-bottom,0px));padding:3px 6px;background:transparent;border:0;z-index:4;pointer-events:none}
+body[data-goldy-header-app="english"] #home-stage .v48-scroll{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+body[data-goldy-header-app="ledger"] header #goldy-onboarding{background:var(--gh-bg)}
+body[data-goldy-header-app="ledger"] #goldy-onboarding.goldy-header-controls,body[data-goldy-header-app="period"] #goldy-onboarding.goldy-header-controls{background:var(--ga-gradient,var(--gh-bg))}
+body[data-goldy-header-app="drive"] #goldy-language-header-sample .goldy-header-brand,body[data-goldy-header-app="destiny"] #goldy-language-header-sample .goldy-header-brand{text-align:left}
+/* Same modal dimensions; compact only the native confirmation illustration at narrow widths. */
+@media(max-width:350px){
+ #goldy-coachmark[data-step="5"] .goldy-guide-confirm{gap:5px;padding:5px}
+ #goldy-coachmark[data-step="5"] .goldy-guide-confirm-head{padding:2px}
+ #goldy-coachmark[data-step="5"] .goldy-guide-app-info{padding:6px;gap:6px}
+ #goldy-coachmark[data-step="5"] .goldy-guide-app-info small{margin-top:4px;padding-top:4px}
+ #goldy-coachmark[data-step="5"] .goldy-guide-toggle{padding:7px}
+}
+
+/* Marketing-only approved centered brand and guide spacing. */
+body[data-goldy-header-app="period"] :is(#goldy-onboarding.goldy-header-controls,#goldy-guide-header-sample,#goldy-language-header-sample){display:grid;grid-template-columns:46.5px minmax(0,1fr) min(127px,43%);grid-template-rows:40px auto;column-gap:6px;row-gap:4px;align-items:center}
+body[data-goldy-header-app="period"] :is(#goldy-onboarding,#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-row{display:contents}
+body[data-goldy-header-app="period"] :is(#goldy-onboarding,#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-logo{grid-column:1;grid-row:1 / 3;width:46.5px!important;height:46.5px!important;min-width:46.5px;align-self:center}
+body[data-goldy-header-app="period"] :is(#goldy-onboarding,#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-brand{grid-column:2;grid-row:1 / 3;align-self:center;text-align:left;min-width:0;white-space:nowrap}
+body[data-goldy-header-app="period"] :is(#goldy-onboarding,#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-icons{grid-column:3;grid-row:1;width:100%;display:flex;justify-content:space-between;gap:0}
+body[data-goldy-header-app="period"] :is(#goldy-onboarding,#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-icons button{width:32px;height:40px;min-width:0;flex:none}
+body[data-goldy-header-app="period"] :is(#goldy-onboarding,#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-icons svg{width:24px!important;height:24px!important}
+body[data-goldy-header-app="period"] :is(#goldy-onboarding,#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-icons button:first-child{justify-items:start}
+body[data-goldy-header-app="period"] :is(#goldy-onboarding,#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-icons button:last-child{justify-items:end}
+body[data-goldy-header-app="period"] :is(#goldy-onboarding,#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-languages{grid-column:3;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%}
+body[data-goldy-header-app="period"] :is(#goldy-onboarding,#goldy-guide-header-sample,#goldy-language-header-sample) .goldy-header-languages button{width:100%;min-width:0}
+body[data-goldy-header-app="period"] #goldy-coachmark #goldy-language-header-sample .goldy-header-languages button{width:100%;min-width:0;font-size:clamp(10px,3vw,14px)}
+body[data-goldy-header-app="period"] #goldy-coachmark #goldy-language-header-sample{grid-template-columns:46.5px minmax(0,1fr) min(140px,45%);row-gap:4px;column-gap:5px}
+/* No change to the outer guide geometry. Reserve footer space, compact unused interior gaps. */
+body[data-goldy-header-app="period"] #goldy-coachmark #goldy-guide-body{flex:1 1 auto;min-height:0;padding:0;margin:0;overflow:visible}
+body[data-goldy-header-app="period"] #goldy-coachmark #goldy-guide-intro{margin-bottom:3px}
+body[data-goldy-header-app="period"] #goldy-guide-progress{margin:5px 0 4px;padding-top:5px}
+body[data-goldy-header-app="period"] #goldy-coachmark #goldy-guide-help{margin:5px 0 6px}
+body[data-goldy-header-app="period"] #goldy-coachmark #goldy-guide-nav{margin-top:7px;padding-top:7px;flex:none}
+body[data-goldy-header-app="period"] #goldy-coachmark[data-step="5"] .goldy-guide-confirm{gap:7px}
+body[data-goldy-header-app="period"] #goldy-coachmark[data-step="5"] .goldy-guide-app-info{padding:8px}
+body[data-goldy-header-app="period"] #goldy-coachmark[data-step="5"] .goldy-guide-toggle{padding:8px}
+@media(max-height:600px){body[data-goldy-header-app="period"] #goldy-coachmark #goldy-guide-count{margin:2px 0}body[data-goldy-header-app="period"] #goldy-coachmark .goldy-guide-confirm{gap:5px}body[data-goldy-header-app="period"] #goldy-coachmark #goldy-guide-nav{margin-top:5px;padding-top:5px}}
+/* The second overview metric is Revenue. No change to other stats or pages. */
+body[data-goldy-header-app="period"] #marketing-app:has(.goldy-time) .stats > .stat:nth-child(2) strong{font-size:19.2px}

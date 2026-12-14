@@ -1,4 +1,4 @@
-# 金曜魔法记事本 · Goldy Magic Notepad
+# 金耀魔法记忆 · Goldy Magic Memory
 
 Goldy 魔法系列记事本应用（初版）。用于随手记录想法、待办与提醒，数据保存在本机浏览器。
 
@@ -31,3 +31,9 @@ python3 -m http.server 8080
 ## 版本口径
 
 版本号按时间戳命名（`YYYYMMDD-HHMM`）。
+
+## 共用模板
+
+共用布局、时间栏、使用指引和分享规则来自 [Goldy Apps 通用规则](GOLDY-APPS-COMMON-RULES.md) 与 [通用代码本](GOLDY-APPS-COMMON-CODE.md)。默认主题为月光暖金。底部导航进入写备忘或我的备忘，列表时间栏按创建时间筛选。
+
+备忘沿用 `goldy.notepad.v1` 本地存储。当前版本适合日常备忘，请使用专门的密码管理器保存密码。

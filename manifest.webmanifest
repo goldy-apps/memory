@@ -1,18 +1,25 @@
 {
-  "name": "金曜魔法记事本 Goldy Magic Notepad",
-  "short_name": "Goldy Notepad",
-  "description": "金曜魔法记事本 · Goldy Magic Notepad",
+  "id": "./",
+  "name": "Goldy Magic Memory",
+  "short_name": "Goldy Magic Memory",
+  "lang": "en",
+  "description": "Goldy Magic Memory（金耀魔法记忆）",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FFFDF8",
-  "theme_color": "#EDCA76",
-  "lang": "zh-CN",
+  "theme_color": "#E4AC53",
   "icons": [
     {
-      "src": "favicon.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "icons/memory-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/memory-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

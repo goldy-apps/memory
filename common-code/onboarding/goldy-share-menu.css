@@ -1,0 +1,19 @@
+/* GA-SHARE | user approved marketing 20261215-0909. Scope: share menu only. */
+#goldy-share-menu{width:min(170px,calc(100vw - 16px));max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);height:auto;box-sizing:border-box;overflow:auto;padding:8px!important;background:#fff!important;border:1px solid var(--ga-edge,var(--gh-border));border-radius:12px;box-shadow:0 5px 16px #00000018;color:var(--ga-ink,var(--gh-ink));font-family:system-ui,-apple-system,sans-serif;--share-level-one:var(--goldy-page-bg,#FDFFFD);--share-active:var(--goldy-share-active,var(--ga-mid,#E0F1E5))}
+body[data-goldy-active-theme="green"] #goldy-share-menu{--share-level-one:#FDFFFD;--share-active:#E0F1E5}
+body[data-goldy-active-theme="classic"] #goldy-share-menu{--share-level-one:#fff;--share-active:#e5e7eb}
+body[data-goldy-active-theme="gold"] #goldy-share-menu{--share-level-one:#FFFDF8;--share-active:#FFF0CC}
+body[data-goldy-active-theme="pink"] #goldy-share-menu{--share-level-one:#FFFBFD;--share-active:#F8DEEA}
+body[data-goldy-active-theme="blue"] #goldy-share-menu{--share-level-one:#FAFCFF;--share-active:#DCEBFC}
+body[data-goldy-active-theme="purple"] #goldy-share-menu{--share-level-one:#FDFBFF;--share-active:#EDE2FA}
+body[data-goldy-active-theme="sapphire"] #goldy-share-menu{--share-level-one:#FAFCFF;--share-active:#D7E6FC}
+#goldy-share-menu>strong{display:block;font-size:14px;font-weight:700;line-height:24px;margin:0 26px 7px 0;white-space:nowrap}
+#goldy-share-menu #goldy-share-close{float:right;width:24px;height:24px;min-height:0;margin:0;padding:0;border:0;background:transparent;box-shadow:none;color:#ae303a;font-size:19px;line-height:24px}
+#goldy-share-menu button:not(#goldy-share-close){display:flex;align-items:center;justify-content:flex-start;gap:5px;width:100%;min-height:34px;box-sizing:border-box;text-align:left;padding:6px;margin:6px 0 0;border:1px solid var(--ga-edge,var(--gh-border));border-radius:7px;background:var(--share-level-one);box-shadow:none;color:inherit;font:500 13px/1.25 system-ui,-apple-system,sans-serif;white-space:nowrap}
+#goldy-share-menu button:not(#goldy-share-close) svg{width:16px;height:16px;flex:0 0 16px}
+#goldy-share-menu button:not(#goldy-share-close) span{min-width:0}
+html[lang="en"] #goldy-share-menu #goldy-menu-install{font-size:11px}
+#goldy-share-menu[data-selected="copy"] #goldy-copy-link,#goldy-share-menu[data-selected="install"] #goldy-menu-install,#goldy-share-menu button:not(#goldy-share-close):active{background:var(--share-active);border-color:var(--ga-deep,var(--gh-border))}
+#goldy-share-menu #goldy-copy-status{font-size:11px!important;font-weight:400;color:#747d77!important;line-height:1.4;margin:3px 0 1px;padding:0 3px;overflow-wrap:anywhere}
+#goldy-share-menu #goldy-copy-status:empty{display:none!important}
+#goldy-share-menu #goldy-copy-status[data-result="success"]::before{content:"✓";color:var(--ga-ink,var(--gh-ink));font-weight:700;margin-right:4px}
