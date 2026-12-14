@@ -9,6 +9,9 @@ body[data-goldy-header-app="memory"] #goldy-guide-header-sample .goldy-header-la
 /* Approved guide: no language heading or duplicated language controls. */
 body[data-goldy-header-app="memory"] #goldy-coachmark[data-stage="language"] #goldy-language-choice{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;padding:0;min-height:0;text-align:left;overflow:visible}
 body[data-goldy-header-app="memory"] #goldy-coachmark #goldy-language-header-sample{display:grid;grid-template-columns:46.5px minmax(0,1fr) min(133px,35%);grid-template-rows:46px 46px;column-gap:6px;row-gap:7px;padding:8px 8px 10px;min-height:0;flex:none;overflow:visible}
+/* Guide previews clone the live header. Their grid positions need the same
+   flattened row so the image, title and controls occupy separate columns. */
+body[data-goldy-header-app="memory"] #goldy-coachmark :is(#goldy-language-header-sample,#goldy-guide-header-sample)>.goldy-header-row{display:contents}
 body[data-goldy-header-app="memory"] #goldy-coachmark #goldy-language-header-sample :is(.goldy-header-logo,.goldy-header-brand){grid-row:1;align-self:center}
 body[data-goldy-header-app="memory"] #goldy-coachmark #goldy-language-header-sample .goldy-header-icons{grid-row:1}
 body[data-goldy-header-app="memory"] #goldy-coachmark #goldy-language-header-sample .goldy-header-languages{grid-column:1 / -1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:90%;justify-self:center}
