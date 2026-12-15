@@ -1,7 +1,8 @@
 /* Memory-specific overlays only. The complete angel home and all four controls are live English components. */
 body[data-goldy-chrome-follow]{--goldy-deep:var(--gh-ink,#934c6c);--goldy-edge:var(--gh-border,#e6c7df);--goldy-shell-theme-light:var(--gh-soft,#FFF5DD)}
 body[data-goldy-chrome-follow] main{padding-bottom:calc(var(--goldy-nav-space,45px) + 12px)}
-body[data-memory-page="home"]{--memory-scene-image:url('/english/v39-scene-forest-stairs.webp');background:var(--memory-scene-image) center top / 100% 100% no-repeat!important}
+/* The scene image comes only from the live English shared-home scene message. */
+body[data-memory-page="home"][data-goldy-page-bg="preserve"]{background-color:var(--goldy-page-bg,#fff);background-image:var(--memory-scene-image,none);background-position:center top;background-size:100% 100%;background-repeat:no-repeat}
 body[data-memory-page="home"] main{max-width:540px;padding:0 0 calc(var(--goldy-nav-space,45px) + 12px);background:transparent!important}
 body[data-memory-page="home"]>header{width:min(100%,540px);background:transparent!important;border:0!important;box-shadow:none!important}
 body[data-memory-page="home"] #goldy-onboarding::before{display:none!important}
@@ -12,22 +13,15 @@ body[data-memory-page="home"] #goldy-onboarding::before{display:none!important}
 #magicHome .memory-bubble::before,#magicHome .memory-bubble::after{content:'';position:absolute;inset:auto;border:0;clip-path:none;transform:none;background:#fffaf5dc;border-radius:50%;box-shadow:inset 0 1px 3px #fff,0 1px 4px #fff7;z-index:0}
 #magicHome .memory-bubble::before{width:15px;height:15px;left:6%;bottom:-15px}
 #magicHome .memory-bubble::after{width:8px;height:8px;left:-3%;bottom:-25px}
-#magicHome .memory-float{position:absolute;z-index:4;top:var(--angel-chest,105vw);bottom:auto;left:0;right:19%;width:auto;transform:translateY(-35%);padding:15px 10px 20px;display:flex;align-items:center;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:10px;scrollbar-width:none;touch-action:pan-x;animation:none}
-#magicHome .memory-float::-webkit-scrollbar{display:none}
-#magicHome .memory-float .memory-feature{flex:0 0 clamp(72px,21vw,100px);height:clamp(68px,19vw,94px);scroll-snap-align:start;animation:memoryFloat3D 4.8s ease-in-out infinite;box-shadow:inset 0 2px 8px #fff, inset 0 -4px 7px #d6add455,0 4px 1px #f7daffb0,0 9px 15px #5d3c6955;transform-origin:center bottom}
-#magicHome .memory-float .memory-feature:nth-child(2n){animation-delay:-1.6s}
-#magicHome .memory-float .memory-feature:nth-child(3n){animation-delay:-3.2s}
 #magicHome .memory-feature{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 clamp(11px,3.5vw,14px)/1.2 system-ui,sans-serif;color:var(--gh-ink,#934c6c)!important;text-shadow:none!important;border:1px solid #fff9;border-radius:13px;background:linear-gradient(145deg,#fffdf6e8,#f5d7e9d6 50%,#e0e8f3db)!important;backdrop-filter:blur(5px);white-space:normal;text-align:center;padding:6px}
 #magicHome .memory-feature b{display:grid;place-items:center}
 #magicHome .memory-feature b svg{width:23px;height:23px;stroke:currentColor;fill:none}
-#magicHome .memory-lower{position:relative;margin-top:calc(-1 * var(--after-feet,0px));z-index:2;pointer-events:none;padding:0 10px 10px}
-#magicHome .memory-swipe{position:static;width:100%;margin:0 0 8px;padding:6px 0;text-align:center;color:var(--gh-ink,#934c6c)!important;font:600 12px/1.4 system-ui,sans-serif;text-shadow:none!important}
+#magicHome .memory-lower{position:relative;margin-top:0;z-index:2;pointer-events:none;padding:0 10px 10px}
 #magicHome .memory-categories{pointer-events:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin:0}
 #magicHome .memory-categories button{min-width:0;min-height:70px;color:var(--gh-ink,#934c6c)!important;text-shadow:none!important;background:linear-gradient(145deg,#fffdf7eb,#f7e0eee0)!important;border:1px solid #fff9;border-radius:13px;box-shadow:inset 0 1px 5px #fff,0 3px 7px #55385f26;backdrop-filter:blur(4px)}
-#magicHome.shared-modal-open :is(.memory-bubble,.memory-float,.memory-lower){visibility:hidden}
 #goldy-release-version{position:static!important;background:transparent!important;border:0!important;box-shadow:none!important}
-@keyframes memoryFloat3D{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@media(prefers-reduced-motion:reduce){#magicHome .memory-float .memory-feature{animation:none}}
 
 /* Shared mother now renders the shortcut orbit; only app-specific lower categories remain. */
 #memorySharedStatus{position:absolute;top:8px;left:8px;right:8px;z-index:9;background:#fff;color:var(--gh-ink,#79521e);padding:8px;border-radius:8px;font-size:12px}
+
+#magicHome.shared-modal-open :is(.memory-bubble,.memory-lower){visibility:hidden}
