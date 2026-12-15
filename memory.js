@@ -179,6 +179,8 @@ function updateLanguage(value){
   render();
 }
 window.GoldyOnboardingAdapter={
+  themePalette:{gold:['gold','月光暖金','Moonlight Gold','#E4AC53','#805216','#D7B579','#FFF5DD','#F0CF8A']},
+  openSettings(){window.GoldyOnboarding?.openTheme?.()},
   set(value){localStorage.setItem(LS_LANG,value)},
   afterSet:updateLanguage,
   restore:updateLanguage

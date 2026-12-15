@@ -11,18 +11,18 @@
 <link rel="manifest" href="manifest-zh.webmanifest?v=20261215-1220">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/memory-winged-180.png">
 <link rel="stylesheet" href="memory.css?v=20261215-1220">
-<link rel="stylesheet" href="goldy-header.css">
-<link rel="stylesheet" href="goldy-guide.css?v=20261215-1220">
-<link rel="stylesheet" href="/common-code/backup/GA-HEADER/20261215-1217/goldy-header-time-navigation.css">
-<link rel="stylesheet" href="/common-code/onboarding/goldy-share-menu.css">
+<link rel="stylesheet" href="/english/shared/onboarding/20261215-1324/goldy-header.css">
+<link rel="stylesheet" href="/english/shared/onboarding/20261215-1324/goldy-first-guide.css">
+<link rel="stylesheet" href="/common-code/header-time-navigation/goldy-header-time-navigation.css">
+<link rel="stylesheet" href="/english/shared/onboarding/20261215-1324/goldy-share-menu.css">
 <script defer src="/common-code/header-time-navigation/goldy-header-time-navigation.js"></script>
-<script defer src="memory.js?v=20261215-1220"></script>
-<link rel="stylesheet" href="/common-code/releases/20261215-1311/goldy-account.css">
-<script defer src="/common-code/releases/20261215-1311/goldy-account.js"></script>
-<script defer src="goldy-header.js?v=20261215-1311" data-version="20261215-1311" data-app="memory"
-  data-brand="Goldy Magic Memory" data-logo="icons/memory-winged-180.png" data-theme="gold"
-  data-language-key="goldy.notepad.lang" data-content-root="main" data-modal-targets="header,main,#memory-nav"></script>
-<script defer src="/common-code/releases/20261215-1311/goldy-language-hint.js"></script>
+<script defer src="memory.js?v=20261215-1509"></script>
+<link rel="stylesheet" href="/english/shared/onboarding/20261215-1324/goldy-account.css">
+<script defer src="/english/shared/onboarding/20261215-1332/goldy-account.js"></script>
+<script defer src="/english/shared/chrome/current/goldy-header.js" data-version="20261215-1509" data-app="memory"
+  data-brand="Goldy Magic Memory" data-logo="icons/memory-winged-180.png" data-theme="gold" data-default-theme="gold" data-theme-key="goldy.memory.theme" data-guide-done-key="goldy.memory.first-guide"
+  data-language-key="goldy.notepad.lang" data-content-root="main" data-modal-targets="header,main,#memory-nav" data-local-notice-zh="登录使用统一 Goldy Account；备忘仍仅保存在本设备。" data-local-notice-en="Sign in with Goldy Account; notes remain on this device."></script>
+<script defer src="/english/shared/onboarding/20261215-1324/goldy-language-hint.js"></script><script defer src="/english/shared/chrome/current/goldy-nav-space.js"></script>
 <style>
 #magicHome{margin:8px 0}.memory-scene{position:relative;height:clamp(350px,105vw,500px);border-radius:18px;overflow:hidden;background:#24365a center/cover no-repeat}.memory-angel{position:absolute;width:82%;height:82%;object-fit:contain;left:9%;top:5%;pointer-events:none}.memory-tools{position:absolute;top:10px;right:10px;display:flex;gap:5px;z-index:2}.memory-tools button,.memory-float button,.memory-categories button{border:1px solid #d6b368;border-radius:13px;background:#fff8e9e8;color:#79521e;padding:8px;font-weight:600}.memory-bubble{position:absolute;top:12%;left:5%;max-width:46%;background:#fff9e9e8;color:#79521e;border-radius:12px;padding:8px;font-size:12px}.memory-float{position:absolute;bottom:12%;left:0;right:0;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 35%;scrollbar-width:none;align-items:center}.memory-float button{flex:0 0 92px;height:78px;scroll-snap-align:center;box-shadow:0 5px 18px #36230d55;animation:memoryHover 4s ease-in-out infinite}.memory-float button:nth-child(even){animation-delay:-2s}.memory-float b,.memory-categories b{display:block;font-size:24px}.memory-swipe{position:absolute;bottom:5%;width:100%;text-align:center;color:white;text-shadow:0 1px 4px black;font-size:12px}.memory-categories{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.memory-categories button{background:#fff;min-height:64px}.memory-dialog{border:2px solid #d6b368;border-radius:16px;width:min(92vw,390px);padding:16px;color:#79521e}.memory-dialog::backdrop{background:#0007}.memory-dialog input,.memory-dialog select{font-size:16px;width:100%;padding:8px;margin:6px 0}.memory-dialog .close{float:right;color:#b32b2b;border:0;background:none;font-size:24px}.memory-dialog button{margin:4px}.memory-dialog h3{margin:4px 0 12px}@keyframes v648AngelFloat{50%{transform:translateY(-7px)}}@keyframes memoryHover{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){.memory-float button{animation:none}}
 </style><style>
@@ -45,8 +45,8 @@ body[data-goldy-header-app="period"] #marketing-app :is(.demo-detail,.demo-note,
 body[data-goldy-header-app="period"] #goldy-coachmark[data-step][data-stage][data-account-origin="account"]{height:auto!important;min-height:0;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto}
 
 .memory-bubble{border-radius:42%;isolation:isolate;background:transparent;border:0;box-shadow:none;padding:18px 9px}.memory-bubble:before{inset:0;width:100%;height:100%;border-radius:0;transform:none;background:#ffffffb8;clip-path:polygon(0 35%,8% 18%,23% 17%,32% 3%,52% 0,65% 13%,83% 10%,96% 28%,100% 52%,94% 77%,76% 83%,65% 100%,43% 91%,25% 97%,10% 79%,0 60%);z-index:-1}.memory-bubble:after{left:8%;bottom:-5px}.memory-float{right:0;padding:10px 4%;z-index:3}.memory-tools{z-index:8}.memory-float button{color:var(--ga-ink)}.memory-categories button{color:var(--ga-ink);background:#ffffff70!important;text-shadow:none!important}.memory-float b svg,.memory-categories b svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.memory-float{animation:memoryEnter .55s ease-out}@keyframes memoryEnter{from{transform:translateX(-35%);opacity:0}to{transform:translateX(0);opacity:1}}
-</style><link rel="stylesheet" href="/english/v6418-ui.css"><link rel="stylesheet" href="/common-code/releases/20261215-1232/goldy-version.css"><link rel="stylesheet" href="memory-home.css?v=20261215-1306"></head>
-<body data-goldy-english-nav-host data-goldy-common-shell data-memory-page="home" data-goldy-active-theme="gold" data-title-zh="金耀魔法记忆" data-title-en="Goldy Magic Memory">
+</style><link rel="stylesheet" href="/common-code/releases/20261215-1232/goldy-version.css"><link rel="stylesheet" href="memory-home.css?v=20261215-1509"><link rel="stylesheet" href="/english/shared/chrome/current/goldy-header.css"><link rel="stylesheet" href="/english/shared/chrome/current/goldy-nav.css"></head>
+<body data-goldy-chrome-follow data-goldy-common-shell data-memory-page="home" data-goldy-active-theme="gold" data-title-zh="金耀魔法记忆" data-title-en="Goldy Magic Memory">
 <header><div data-goldy-header-anchor></div></header>
 <main>
   <div id="memory-time" hidden></div>
@@ -71,7 +71,7 @@ body[data-goldy-header-app="period"] #goldy-coachmark[data-step][data-stage][dat
     </div>
   </section>
 </main>
-<nav id="memory-nav" data-goldy-main-nav data-goldy-english-nav aria-label="主菜单">
+<nav id="memory-nav" data-goldy-main-nav aria-label="主菜单">
   <button type="button" data-page="editor" aria-current="page">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h8M11 16l1-4 7-7 3 3-7 7-4 1zM17 7l3 3"/></svg>
     <span data-goldy-nav-label data-i18n="editor">写备忘</span>
@@ -89,7 +89,7 @@ let custom=[];try{custom=JSON.parse(localStorage.getItem('goldy.memory.categorie
 const home=$('magicHome'),dlg=$('memoryDialog'),body=$('memoryDialogBody'),nav=$('memory-nav');
 const frame=$('memorySharedHome');let lastScene='';function sendHome(){frame.contentWindow?.postMessage({type:'goldy-shared-home-language',lang},location.origin);frame.contentWindow?.postMessage({type:'goldy-shared-home-request'},location.origin)}
 frame.addEventListener('load',sendHome);
-window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow)return;const d=e.data;if(d?.type==='goldy-shared-home-scene'&&typeof d.image==='string'&&/^\/english\/v39-scene-[a-z-]+\.webp$/.test(d.image)){document.body.style.setProperty('--memory-scene-image',`url('${d.image}')`);if(lastScene!==d.scene){lastScene=d.scene;window.GoldyMemoryTheme?.(d.scene.startsWith('coast')?'blue':d.scene.startsWith('city')?'purple':'pink')}}else if(d?.type==='goldy-shared-home-size'&&Number.isFinite(d.height)&&d.height>0&&d.height<10000){const sc=$('memoryScene');sc.style.setProperty('--scene-height',Math.ceil(d.height)+'px');if(Number.isFinite(d.chest))sc.style.setProperty('--angel-chest',Math.round(d.chest)+'px');if(Number.isFinite(d.mouth))sc.style.setProperty('--angel-mouth',Math.round(d.mouth)+'px');if(Number.isFinite(d.feet))home.style.setProperty('--after-feet',Math.max(0,d.height-d.feet-18)+'px')}else if(d?.type==='goldy-shared-home-modal'){home.classList.toggle('shared-modal-open',!!d.open)}});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow)return;const d=e.data;if(d?.type==='goldy-shared-home-scene'&&typeof d.image==='string'&&/^\/english\/v39-scene-[a-z-]+\.webp$/.test(d.image)){document.body.style.setProperty('--memory-scene-image',`url('${d.image}')`);if(lastScene!==d.scene){lastScene=d.scene;window.GoldyOnboarding?.setTheme?.(d.scene.startsWith('coast')?'blue':d.scene.startsWith('city')?'purple':'pink')}}else if(d?.type==='goldy-shared-home-size'&&Number.isFinite(d.height)&&d.height>0&&d.height<10000){const sc=$('memoryScene');sc.style.setProperty('--scene-height',Math.ceil(d.height)+'px');if(Number.isFinite(d.chest))sc.style.setProperty('--angel-chest',Math.round(d.chest)+'px');if(Number.isFinite(d.mouth))sc.style.setProperty('--angel-mouth',Math.round(d.mouth)+'px');if(Number.isFinite(d.feet))home.style.setProperty('--after-feet',Math.max(0,d.height-d.feet-18)+'px')}else if(d?.type==='goldy-shared-home-modal'){home.classList.toggle('shared-modal-open',!!d.open)}});
 function open(title){$('memoryDialogTitle').textContent=title;body.replaceChildren();if(!dlg.open)dlg.showModal()}
 function btn(parent,label,fn){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;b.onclick=fn;parent.append(b);return b}
 function go(p){page=p;document.body.dataset.memoryPage=p;if(p==='home')sendHome();$('memory-time').hidden=!['past','present','future'].includes(p);home.hidden=p!=='home';$('editorPanel').hidden=p!=='editor';$('listPanel').hidden=!['past','present','future'].includes(p);$('memoryMe').hidden=p!=='me';for(const b of nav.querySelectorAll('button')){if(b.dataset.memoryPage===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}if(['past','present','future'].includes(p)){restrictDates=false;render();const rows=[...$('noteList').children];const sorted=notes.slice().sort((a,b)=>b.created-a.created);const today=new Date();today.setHours(0,0,0,0);const next=new Date(today);next.setDate(next.getDate()+1);rows.forEach((r,i)=>{const n=sorted[i];const d=n?.due?new Date(n.due).getTime():n?.created;r.hidden=p==='past'?d>=+today:p==='future'?d<+next:d<+today||d>=+next});$('emptyState').hidden=rows.some(r=>!r.hidden)}}

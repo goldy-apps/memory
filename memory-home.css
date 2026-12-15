@@ -1,10 +1,9 @@
 /* Memory-specific overlays only. The complete angel home and all four controls are live English components. */
-body[data-goldy-english-nav-host]{--goldy-deep:var(--gh-ink,#934c6c);--goldy-edge:var(--gh-border,#e6c7df);--goldy-light:var(--ga-white,#fff)}
-body[data-goldy-english-nav-host] main{padding-bottom:calc(var(--goldy-nav-space) + 12px)}
+body[data-goldy-chrome-follow]{--goldy-deep:var(--gh-ink,#934c6c);--goldy-edge:var(--gh-border,#e6c7df);--goldy-shell-theme-light:var(--gh-soft,#FFF5DD)}
+body[data-goldy-chrome-follow] main{padding-bottom:calc(var(--goldy-nav-space,45px) + 12px)}
 body[data-memory-page="home"]{--memory-scene-image:url('/english/v39-scene-forest-stairs.webp');background:var(--memory-scene-image) center top / 100% 100% no-repeat!important}
-body[data-memory-page="home"] main{max-width:540px;padding:0 0 calc(var(--goldy-nav-space) + 12px);background:transparent!important}
+body[data-memory-page="home"] main{max-width:540px;padding:0 0 calc(var(--goldy-nav-space,45px) + 12px);background:transparent!important}
 body[data-memory-page="home"]>header{width:min(100%,540px);background:transparent!important;border:0!important;box-shadow:none!important}
-body[data-memory-page="home"] #goldy-onboarding.goldy-header-controls{background:transparent!important;background-image:none!important;box-shadow:none!important;backdrop-filter:none!important}
 body[data-memory-page="home"] #goldy-onboarding::before{display:none!important}
 #magicHome{margin:0!important;padding:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
 #magicHome .memory-scene{position:relative;width:100%;height:var(--scene-height,222.222vw);max-height:none;overflow:visible;background:none!important;border-radius:0}
