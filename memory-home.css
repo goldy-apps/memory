@@ -1,24 +1,20 @@
 /* Memory-specific overlays only. The complete angel home and all four controls are live English components. */
-body[data-goldy-chrome-follow]{--goldy-deep:var(--gh-ink,#934c6c);--goldy-edge:var(--gh-border,#e6c7df);--goldy-shell-theme-light:var(--gh-soft,#FFF5DD)}
+body[data-goldy-chrome-follow]{--goldy-deep:var(--gh-ink,#934c6c);--goldy-edge:var(--gh-border,#e6c7df);--goldy-shell-theme-light:var(--gh-soft,#FFF5DD);--goldy-light:var(--goldy-shell-theme-light)}
 body[data-goldy-chrome-follow] main{padding-bottom:calc(var(--goldy-nav-space,45px) + 12px)}
 /* The scene image comes only from the live English shared-home scene message. */
 body[data-memory-page="home"][data-goldy-page-bg="preserve"]{background-color:var(--goldy-page-bg,#fff);background-image:var(--memory-scene-image,none);background-position:center top;background-size:100% 100%;background-repeat:no-repeat}
 body[data-memory-page="home"] main{max-width:540px;padding:0 0 calc(var(--goldy-nav-space,45px) + 12px);background:transparent!important}
 body[data-memory-page="home"]>header{width:min(100%,540px);background:transparent!important;border:0!important;box-shadow:none!important}
 body[data-memory-page="home"] #goldy-onboarding::before{display:none!important}
-#magicHome{margin:0!important;padding:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
+#magicHome{container-type:inline-size;margin:0!important;padding:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
 #magicHome .memory-scene{position:relative;width:100%;height:var(--scene-height,222.222vw);max-height:none;overflow:visible;background:none!important;border-radius:0}
 #memorySharedHome{display:block;position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
-#magicHome .memory-bubble{position:absolute;z-index:3;top:clamp(8px,calc(var(--angel-mouth,45vw) - 92px),100%);right:3%;left:auto;bottom:auto;max-width:42%;width:42%;min-height:60px;padding:12px 10px;transform:none;isolation:isolate;color:var(--gh-ink,#934c6c);font:500 clamp(11px,3vw,14px)/1.45 system-ui,sans-serif;text-align:center;border:0;border-radius:46% 48% 44% 42% / 45% 48% 42% 44%;background:radial-gradient(ellipse at 30% 20%,#fffdf9f2,#fff9f4d6 64%,#f4e6ffb3);box-shadow:inset 0 2px 8px #fff,0 0 10px #fff8;pointer-events:none;backdrop-filter:blur(2px)}
-#magicHome .memory-bubble::before,#magicHome .memory-bubble::after{content:'';position:absolute;inset:auto;border:0;clip-path:none;transform:none;background:#fffaf5dc;border-radius:50%;box-shadow:inset 0 1px 3px #fff,0 1px 4px #fff7;z-index:0}
+#magicHome .memory-bubble{position:absolute;z-index:3;top:clamp(8px,calc(var(--angel-mouth,45vw) - 92px),100%);right:3%;left:auto;bottom:auto;max-width:42%;width:42%;min-height:60px;padding:12px 10px;transform:none;isolation:isolate;color:var(--gh-ink,#934c6c);font:500 clamp(11px,3vw,14px)/1.45 system-ui,sans-serif;text-align:center;border:0;border-radius:46% 48% 44% 42% / 45% 48% 42% 44%;background:radial-gradient(ellipse at 30% 20%,rgba(255,253,249,.7),rgba(255,249,244,.7) 64%,rgba(244,230,255,.7));box-shadow:inset 0 2px 8px #fff,0 0 10px #fff8;pointer-events:none;backdrop-filter:blur(2px)}
+#magicHome .memory-bubble::before,#magicHome .memory-bubble::after{content:'';position:absolute;inset:auto;border:0;clip-path:none;transform:none;background:rgba(255,250,245,.7);border-radius:50%;box-shadow:inset 0 1px 3px #fff,0 1px 4px #fff7;z-index:0}
 #magicHome .memory-bubble::before{width:15px;height:15px;left:6%;bottom:-15px}
 #magicHome .memory-bubble::after{width:8px;height:8px;left:-3%;bottom:-25px}
-#magicHome .memory-feature{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:600 clamp(11px,3.5vw,14px)/1.2 system-ui,sans-serif;color:var(--gh-ink,#934c6c)!important;text-shadow:none!important;border:1px solid #fff9;border-radius:13px;background:linear-gradient(145deg,#fffdf6e8,#f5d7e9d6 50%,#e0e8f3db)!important;backdrop-filter:blur(5px);white-space:normal;text-align:center;padding:6px}
-#magicHome .memory-feature b{display:grid;place-items:center}
-#magicHome .memory-feature b svg{width:23px;height:23px;stroke:currentColor;fill:none}
-#magicHome .memory-lower{position:relative;margin-top:0;z-index:2;pointer-events:none;padding:0 10px 10px}
-#magicHome .memory-categories{pointer-events:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin:0}
-#magicHome .memory-categories button{min-width:0;min-height:70px;color:var(--gh-ink,#934c6c)!important;text-shadow:none!important;background:linear-gradient(145deg,#fffdf7eb,#f7e0eee0)!important;border:1px solid #fff9;border-radius:13px;box-shadow:inset 0 1px 5px #fff,0 3px 7px #55385f26;backdrop-filter:blur(4px)}
+#magicHome .memory-lower{position:relative;margin-top:0;z-index:2;pointer-events:none;padding:0 0 10px}
+#magicHome .memory-categories{pointer-events:auto;margin:0 auto;padding:0}
 #goldy-release-version{position:static!important;background:transparent!important;border:0!important;box-shadow:none!important}
 
 /* Shared mother now renders the shortcut orbit; only app-specific lower categories remain. */
