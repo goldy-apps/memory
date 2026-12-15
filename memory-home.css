@@ -28,3 +28,6 @@ body[data-memory-page="home"] #goldy-onboarding::before{display:none!important}
 #goldy-release-version{position:static!important;background:transparent!important;border:0!important;box-shadow:none!important}
 @keyframes memoryFloat3D{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @media(prefers-reduced-motion:reduce){#magicHome .memory-float .memory-feature{animation:none}}
+
+/* Shared mother now renders the shortcut orbit; only app-specific lower categories remain. */
+#memorySharedStatus{position:absolute;top:8px;left:8px;right:8px;z-index:9;background:#fff;color:var(--gh-ink,#79521e);padding:8px;border-radius:8px;font-size:12px}

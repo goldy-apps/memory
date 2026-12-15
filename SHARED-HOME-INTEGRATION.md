@@ -4,3 +4,5 @@
 - 保留 `/english/shared-home.html?app=memory`，重新加载读取英语实际最新共享首页 DOM、CSS、标记的运行脚本和素材；不复制天使换装代码、场景或素材。记忆本自己的气泡、快捷分类、备忘、日期及过去/现在/未来栏目独立维护。
 - 表头及导航使用 `/english/shared/chrome/current/goldy-header.css`、`/english/shared/chrome/current/goldy-header.js`、`/english/shared/chrome/current/goldy-nav.css`、`/english/shared/chrome/current/goldy-nav-space.js`；当前45px、5px底留白、30%透明度由英语母版管理。母版发布并重新加载即可跟随；旧本地表头与备份导航引用移除。保留原五栏目、图标、品牌、主题色（含原月光暖金）、语言和用户存储键。场景主题变化调用共享 setTheme 接口，记忆本设置入口调用共享主题窗口。
 - 账号接入英语共享 Goldy Account；备忘数据仍只在本机，不上传、不迁移、不清空。源已接入，实际账号、Pages 和手机显示未验收。
+
+- 20261215-1512-shared：修正1512英语半圆菜单未纳入共享标记的问题。记忆本不再渲染旧独立悬浮卡片，传入自身原七个快捷分类、图标和真实编辑入口；直接使用母版半圆菜单及定位交互，不引入英语听说读写。先注册宿主接口再加载实时共享首页，校验 ready/error 与母版版本；保留底部完整分类及原备忘数据。母版脚本仍为唯一运行源。真机及部署待验。
