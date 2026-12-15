@@ -21,3 +21,6 @@ body[data-memory-page="home"] #goldy-onboarding::before{display:none!important}
 #memorySharedStatus{position:absolute;top:8px;left:8px;right:8px;z-index:9;background:#fff;color:var(--gh-ink,#79521e);padding:8px;border-radius:8px;font-size:12px}
 
 #magicHome.shared-modal-open :is(.memory-bubble,.memory-lower){visibility:hidden}
+
+/* 20261215-2135: both the live orbit and lower classification grid are inside the English mother frame. Old host markup is only a loading/error fallback. */
+#magicHome.shared-ready :is(.memory-bubble,.memory-lower){display:none!important}
