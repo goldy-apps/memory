@@ -54,54 +54,27 @@ const languageButtons=languageSample.querySelectorAll('.goldy-header-languages b
 const reminder=el('div','goldy-language-reminder'),reminderEn=el('p'),reminderZh=el('p');reminderEn.textContent='You can change your language here anytime.';reminderZh.textContent='以后也可以在这里随时切换语言。';reminder.append(reminderEn,reminderZh);choiceStatus.setAttribute('role','status');const languageTitles=el('div','goldy-language-titles');languageTitles.append(heading,subtitle);chooser.append(languageTitles,languageSample,reminder,choiceStatus);guideHeader.after(chooser);
 // Marketing first guide, independent account pages and theme settings.
 const mktPalettes=[['classic','经典','Classic','#FFFFFF','#333333','#BDBDBD','#F5F6F7','#E5E7EB'],['gold','月光暖金','Moonlight Gold','#E4AC53','#805216','#D7B579','#FFF5DD','#F0CF8A'],['pink','流金珠光粉','Pearl Pink','#E8A4C0','#934C6C','#E6B8CD','#FFF4F6','#F3CBDC'],['green','流金翡翠绿','Emerald Green','#85BF9B','#286745','#9CC8A5','#F3FFF2','#C5E5C5'],['blue','冰蓝琉璃','Crystal Blue','#9DBCE5','#33568D','#B0C8E3','#F2F7FF','#C6DDF5'],['purple','紫晶流光','Amethyst','#B79AD9','#654280','#CBB1E2','#FAF4FF','#DCC5EF'],['sapphire','深蓝星光','Sapphire Blue','#7298CD','#264D89','#8DAED9','#EDF6FF','#A8BDE8']];
-const mkt=app==='memory',mktKey='goldy.memory.theme',mktDone='goldy.memory.first-guide';let mktMode='first',mktColor=mktPalettes.find(p=>p[0]===read(mktKey))||mktPalettes[1];
+const mkt=app==='memory',mktKey='goldy.memory.theme',mktDone='goldy.memory.first-guide';let mktMode='first',mktReturn='first',mktColor=mktPalettes.find(p=>p[0]===read(mktKey))||mktPalettes[1];
 const mktTr=(z,e)=>lang==='en'?e:z;
-function mktPalette(p){mktColor=p;document.body.dataset.marketingPalette=p[0];document.body.dataset.goldyActiveTheme=p[0];const r=document.documentElement.style,classic=p[0]==='classic',gradient=classic?'#fff':`linear-gradient(125deg,${p[3]},#fff 40%,${p[6]} 72%,${p[3]})`;const vals={'--gh-ink':p[4],'--gh-border':p[5],'--gh-soft':p[6],'--gh-selected':p[7],'--ga-ink':p[4],'--ga-edge':p[5],'--ga-soft':p[6],'--ga-light':p[6],'--ga-mid':p[7],'--ga-deep':p[3],'--ga-gradient':gradient,'--ga-selected':classic?'#e5e7eb':`linear-gradient(135deg,${p[6]},${p[7]},${p[6]})`,'--ga-action':'var(--ga-selected)','--ga-white':'#fff','--goldy-share-active':p[7]};for(const [k,v] of Object.entries(vals))r.setProperty(k,v);write(mktKey,p[0]);}
+window.GoldyMemoryTheme=id=>{const p=mktPalettes.find(x=>x[0]===id);if(p){mktPalette(p);draw()}};function mktPalette(p){mktColor=p;document.body.dataset.marketingPalette=p[0];document.body.dataset.goldyActiveTheme=p[0];const r=document.documentElement.style,classic=p[0]==='classic',gradient=classic?'#fff':`linear-gradient(125deg,${p[3]},#fff 40%,${p[6]} 72%,${p[3]})`;const vals={'--gh-ink':p[4],'--gh-border':p[5],'--gh-soft':p[6],'--gh-selected':p[7],'--ga-ink':p[4],'--ga-edge':p[5],'--ga-soft':p[6],'--ga-light':p[6],'--ga-mid':p[7],'--ga-deep':p[3],'--ga-gradient':gradient,'--ga-selected':classic?'#e5e7eb':`linear-gradient(135deg,${p[6]},${p[7]},${p[6]})`,'--ga-action':'var(--ga-selected)','--ga-white':'#fff','--goldy-share-active':p[7]};for(const [k,v] of Object.entries(vals))r.setProperty(k,v);write(mktKey,p[0]);}
 function mktBrand(root){if(!mkt||!root)return;document.body.dataset.marketingLang=lang||'zh';const n=root.querySelector('.goldy-header-brand');if(n){const value=mktTr('金耀魔法记忆','Goldy Magic Memory');if(n.textContent!==value)n.textContent=value;}}
 function mktNode(tag,cls,txt){const x=el(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x}
 function mktLink(txt,fn,cls='mkt-link'){const x=btn(null,txt,fn);x.className=cls;return x}
 const mktBody=el('div','mkt-custom-body');mktBody.className='mkt-custom';
 function mktThemeSection(){const x=mktNode('section','mkt-custom mkt-theme-section'),dots=mktNode('div','mkt-theme-dots');x.append(mktNode('h3','',mktTr('请定制您的主题色','Customize Your Theme')));for(const p of mktPalettes){if(mktMode==='first'&&p[0]==='classic')continue;const d=mktLink('',()=>{mktPalette(p);draw()},'mkt-theme-dot');d.setAttribute('aria-label',mktTr(p[1],p[2]));d.setAttribute('aria-pressed',String(p===mktColor));d.disabled=!lang;const s=mktNode('span','',p===mktColor?'✓':'');s.style.background=p[3];d.append(s);dots.append(d)}x.append(dots,mktNode('p','mkt-theme-name',mktTr(mktColor[1],mktColor[2])));const hint=mktNode('p','mkt-theme-hint');hint.append(document.createTextNode(mktTr('以后可随时在','Change your theme in')));hint.insertAdjacentHTML('beforeend',gear);hint.append(document.createTextNode(mktTr('设置中更换主题色','Settings anytime')));x.append(hint);return x}
-function mktComplete(){
-  if(!lang)return;
-  write(mktDone,'1');
-  choosing=false;
-  mktMode='first';
-  start(true);
-}
-function mktClose(){
-  if(mktMode==='first'){mktComplete();return}
-  choosing=false;
-  mktMode='first';
-  draw();
-}
-function mktRender(){
-  mktBrand(host);
-  mktBrand(languageSample);
-  mktBrand(document.getElementById('goldy-guide-header-sample'));
-  settings.setAttribute('aria-pressed',String(choosing&&mktMode==='settings'));
-  panel.dataset.mktVisual=choosing?mktMode:'';
-  if(!choosing)return;
-  const first=mktMode==='first';
-  guideHeading.textContent=first?(lang?mktTr('使用指引','User Guide'):'User Guide · 使用指引'):mktTr('设置','Settings');
-  close.hidden=first;
-  languageSample.hidden=!first;
-  panel.style.setProperty('--mkt-ref-swatch',mktColor[3]);
-  panel.style.setProperty('--mkt-ref-light',mktColor[6]);
-  mktBody.replaceChildren(mktThemeSection());
-  const next=mktLink(first?mktTr('继续使用 ›','Continue ›'):mktTr('完成','Done'),mktClose,'mkt-skip');
-  next.disabled=!lang;
-  mktBody.append(next);
-}
-if(mkt){
-  languageTitles.remove();
-  reminder.remove();
-  chooser.append(mktBody);
-  mktPalette(mktColor);
-  settings.disabled=false;
-  settings.onclick=()=>{mktMode='settings';choosing=true;menuOpen=false;step=0;draw()};
-  close.onclick=()=>choosing?mktClose():finish();
-}
+const mktMail=svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),mktLock=svg('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/>'),mktEye=svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>');
+function mktField(text,pass){const x=mktNode('div','mkt-field');x.innerHTML=pass?mktLock:mktMail;const input=mktNode('input','mkt-input');input.type=pass?'password':'email';input.placeholder=text;input.setAttribute('aria-label',text);x.append(input);if(pass){const eye=mktLink('',()=>{const show=input.type==='password';input.type=show?'text':'password';eye.setAttribute('aria-pressed',String(show));eye.setAttribute('aria-label',show?mktTr('隐藏密码','Hide password'):mktTr('显示密码','Show password'))},'mkt-eye-btn');eye.innerHTML=mktEye;eye.setAttribute('aria-pressed','false');eye.setAttribute('aria-label',mktTr('显示密码','Show password'));x.append(eye)}return x}
+function mktField(text,pass){const x=mktNode('div','mkt-field');x.innerHTML=pass?mktLock:mktMail;const input=mktNode('input','mkt-input');input.type=pass?'password':'email';input.placeholder=text;input.setAttribute('aria-label',text);x.append(input);if(pass){const eye=mktLink('',()=>{const show=input.type==='password';input.type=show?'text':'password';eye.setAttribute('aria-pressed',String(show));eye.setAttribute('aria-label',show?mktTr('隐藏密码','Hide password'):mktTr('显示密码','Show password'))},'mkt-eye-btn');eye.innerHTML=mktEye;eye.setAttribute('aria-pressed','false');eye.setAttribute('aria-label',mktTr('显示密码','Show password'));x.append(eye)}return x}
+function mktThemeSection(){const x=mktNode('section','mkt-custom mkt-theme-section'),dots=mktNode('div','mkt-theme-dots');x.append(mktNode('h3','',mktTr('请定制您的主题色','Customize Your Theme')));for(const p of mktPalettes){if(mktMode==='first'&&p[0]==='classic')continue;const d=mktLink('',()=>{mktPalette(p);draw()},'mkt-theme-dot');d.setAttribute('aria-label',mktTr(p[1],p[2]));d.setAttribute('aria-pressed',String(p===mktColor));d.disabled=!lang;const s=mktNode('span','',p===mktColor?'✓':'');s.style.background=p[3];d.append(s);dots.append(d)}x.append(dots,mktNode('p','mkt-theme-name',mktTr(mktColor[1],mktColor[2])));const hint=mktNode('p','mkt-theme-hint');hint.append(document.createTextNode(mktTr('以后可随时在','Change your theme in')));hint.insertAdjacentHTML('beforeend',gear);hint.append(document.createTextNode(mktTr('设置中更换主题色','Settings anytime')));x.append(hint);return x}
+function mktAccountSection(){const service=window.GoldyPeriodAccount;if(!service){const x=mktNode('section','mkt-custom mkt-account');x.append(mktNode('p','mkt-description',mktTr('无法连接账号服务，请刷新后重试。','Unable to connect to the account service. Refresh and try again.')));return x}return service.mount({mode:mktMode,lang,tr:mktTr,node:mktNode,link:mktLink,field:mktField,go:mktAccountGo,finish:mktAccountFinish})}
+function mktAccountGo(next){window.GoldyPeriodAccount?.clear();if(next==='back'){mktMode=mktReturn;draw();return}if(mktMode==='first'||mktMode==='account')mktReturn=mktMode;mktMode=next;draw()}
+function mktAccountFinish(){window.GoldyPeriodAccount?.clear();if(mktMode==='first'||mktReturn==='first'){mktComplete();return}choosing=false;mktMode='first';draw()}
+function mktAccountDeepLink(){if(!mkt||!lang||new URLSearchParams(location.search).get('account')!=='1')return false;const u=new URL(location.href);u.searchParams.delete('account');history.replaceState(history.state,'',u);mktOpen('account');return true}
+function mktComplete(){if(!lang)return;window.GoldyPeriodAccount?.clear();write(mktDone,'1');write(mktKey,mktColor[0]);choosing=false;mktMode='first';draw();start(true)}
+function mktOpen(mode){window.GoldyPeriodAccount?.clear();mktMode=mode;if(mode==='account')mktReturn='account';choosing=true;menuOpen=false;step=0;draw()}
+function mktClose(){window.GoldyPeriodAccount?.clear();if(['register','reset','verify'].includes(mktMode)){mktMode=mktReturn;draw();return}if(mktMode==='first'){mktComplete();return}choosing=false;mktMode='first';draw()}
+function mktRender(){if(!mkt)return;mktBrand(host);mktBrand(languageSample);mktBrand(document.getElementById('goldy-guide-header-sample'));account.disabled=!window.GoldyPeriodAccount;settings.disabled=false;account.setAttribute('aria-label',mktTr('账号登录','Account login'));settings.setAttribute('aria-label',mktTr('设置','Settings'));account.title=account.getAttribute('aria-label');settings.title=settings.getAttribute('aria-label');const accountView=['account','register','reset','verify'].includes(mktMode);account.setAttribute('aria-pressed',String(choosing&&accountView));settings.setAttribute('aria-pressed',String(choosing&&mktMode==='settings'));panel.dataset.mktVisual=choosing?(accountView?'register':mktMode):'';panel.dataset.accountView=choosing&&accountView?mktMode:'';panel.dataset.accountOrigin=choosing&&accountView?mktReturn:'';if(choosing&&(mktMode==='first'||accountView)){panel.style.setProperty('--mkt-ref-swatch',mktColor[3]);panel.style.setProperty('--mkt-ref-light',mktColor[6]);}if(!choosing)return;const register=mktMode==='register',settingsMode=mktMode==='settings',first=mktMode==='first';guideHeading.textContent=register?mktTr('注册账号','Create Account'):mktMode==='reset'?mktTr('找回密码','Reset Password'):mktMode==='verify'?mktTr('验证电子邮箱','Verify Email'):settingsMode?mktTr('设置','Settings'):first?'User Guide · 使用指引':mktTr('登录您的账号','Sign in to Your Account');close.hidden=first;languageSample.hidden=settingsMode;languageSample.classList.toggle('mkt-register-header',accountView);chooser.classList.toggle('mkt-register-mode',accountView);mktBody.replaceChildren();if(first||settingsMode)mktBody.append(mktThemeSection());if(!settingsMode)mktBody.append(mktAccountSection());if(first||settingsMode||(accountView&&mktReturn==='first')){const skip=mktLink(settingsMode?mktTr('完成','Done'):first?mktTr('暂不登录，继续使用 ›','Skip for now & continue ›'):mktTr('‹ 返回使用指引','‹ Back to User Guide'),()=>{if(first)mktComplete();else mktClose()},'mkt-skip');skip.disabled=!lang;mktBody.append(skip)}}
+if(mkt){languageTitles.remove();reminder.remove();chooser.append(mktBody);mktPalette(mktColor);account.onclick=()=>{if(window.GoldyPeriodAccount)mktOpen('account')};settings.onclick=()=>mktOpen('settings');close.onclick=()=>choosing?mktClose():finish();}
 
 function showLanguage(){if(mkt)mktMode='first';choosing=true;menuOpen=false;choiceStatus.textContent='';draw()}
 function cancelLanguage(e){if(e.key==='Escape'&&choosing&&lang){if(mkt){mktClose();return}choosing=false;draw()}}
