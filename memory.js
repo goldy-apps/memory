@@ -154,24 +154,10 @@ function saveNote(){
   showPage('list');
 }
 
-document.getElementById('saveBtn').addEventListener('click',saveNote);
-document.getElementById('cancelBtn').addEventListener('click',clearEditor);
 mainNav.addEventListener('click',event=>{
   const button=event.target.closest('[data-page]');
   if(button)showPage(button.dataset.page);
 });
-timeHost.addEventListener('goldy:timechange',event=>{
-  ({value:selectedTime,period}=event.detail);
-  restrictDates=true;
-  showPage('list');
-  drawTime();
-  render();
-});
-document.getElementById('clearDate').addEventListener('click',()=>{
-  restrictDates=false;
-  render();
-});
-
 function updateLanguage(value){
   lang=value;
   applyLang();
