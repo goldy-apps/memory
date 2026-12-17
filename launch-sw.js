@@ -5,9 +5,9 @@ self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('push',e=>{let d;try{d=e.data.json()}catch{}if(!d||d.app!=='memory'||!Number.isFinite(d.exp)||d.exp<=Date.now())return;
 if(d.type==='goldy-reminder'){
- if(typeof d.id!=='string'||!(/^[A-Za-z0-9_-]{1,128}$/).test(d.id)||typeof d.revision!=='string')return;
+ if(typeof d.id!=='string'||!(/^[A-Za-z0-9_-]{1,128}$/).test(d.id)||typeof d.revision!=='string'||!Number.isSafeInteger(d.scheduledAt)||d.scheduledAt<=0)return;
  const en=d.lang==='en';
- e.waitUntil(self.registration.showNotification(notificationBrand.brand[en?'en':'zh'],{body:en?'A reminder is due. Open Memory to view it.':'您有一项提醒到期，请打开魔法记忆查看。',icon:notificationBrand.notificationIcon,tag:'goldy-memory-reminder-'+d.id,renotify:false,data:{type:'goldy-reminder',app:'memory',id:d.id}}));
+ e.waitUntil(self.registration.showNotification(notificationBrand.brand[en?'en':'zh'],{body:en?'A reminder is due. Open Memory to view it.':'您有一项提醒到期，请打开魔法记忆查看。',icon:notificationBrand.notificationIcon,tag:'goldy-memory-reminder-'+d.id+'-'+d.scheduledAt,renotify:false,timestamp:d.scheduledAt,data:{type:'goldy-reminder',app:'memory',id:d.id,scheduledAt:d.scheduledAt}}));
  return;
 }
 if(d.type!=='goldy-open')return;const en=d.lang==='en';e.waitUntil(self.registration.showNotification(notificationBrand.brand[en?'en':'zh'],{body:en?'APP open request received. Tap to confirm.':'收到 APP 打开请求，点击此处确认。',icon:notificationBrand.notificationIcon,tag:'goldy-memory-open',data:{type:'goldy-open',app:'memory'}}))});
