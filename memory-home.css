@@ -7,18 +7,8 @@ body[data-memory-page="home"] main{max-width:none;width:100%;padding:0 0 calc(va
 #magicHome{container-type:inline-size;margin:0!important;padding:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
 #magicHome .memory-scene{position:relative;width:100%;height:var(--scene-height,222.222vw);max-height:none;overflow:visible;background:none!important;border-radius:0}
 #memorySharedHome{display:block;position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
-#magicHome .memory-bubble{position:absolute;z-index:3;top:clamp(8px,calc(var(--angel-mouth,45vw) - 92px),100%);right:3%;left:auto;bottom:auto;max-width:42%;width:42%;min-height:60px;padding:12px 10px;transform:none;isolation:isolate;color:var(--gh-ink,#934c6c);font:500 clamp(11px,3vw,14px)/1.45 system-ui,sans-serif;text-align:center;border:0;border-radius:46% 48% 44% 42% / 45% 48% 42% 44%;background:radial-gradient(ellipse at 30% 20%,rgba(255,253,249,.7),rgba(255,249,244,.7) 64%,rgba(244,230,255,.7));box-shadow:inset 0 2px 8px #fff,0 0 10px #fff8;pointer-events:none;backdrop-filter:blur(2px)}
-#magicHome .memory-bubble::before,#magicHome .memory-bubble::after{content:'';position:absolute;inset:auto;border:0;clip-path:none;transform:none;background:rgba(255,250,245,.7);border-radius:50%;box-shadow:inset 0 1px 3px #fff,0 1px 4px #fff7;z-index:0}
-#magicHome .memory-bubble::before{width:15px;height:15px;left:6%;bottom:-15px}
-#magicHome .memory-bubble::after{width:8px;height:8px;left:-3%;bottom:-25px}
-#magicHome .memory-lower{position:relative;margin-top:0;z-index:2;pointer-events:none;padding:0 0 10px}
-#magicHome .memory-categories{pointer-events:auto;margin:0 auto;padding:0}
 #goldy-release-version{position:static!important;background:transparent!important;border:0!important;box-shadow:none!important}
 
-/* Shared mother now renders the shortcut orbit; only app-specific lower categories remain. */
 #memorySharedStatus{position:absolute;top:8px;left:8px;right:8px;z-index:9;background:#fff;color:var(--gh-ink,#79521e);padding:8px;border-radius:8px;font-size:12px}
 
-#magicHome.shared-modal-open :is(.memory-bubble,.memory-lower){visibility:hidden}
 
-/* 20261215-2135: both the live orbit and lower classification grid are inside the English mother frame. Old host markup is only a loading/error fallback. */
-#magicHome.shared-ready :is(.memory-bubble,.memory-lower){display:none!important}
