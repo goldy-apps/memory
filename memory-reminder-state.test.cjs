@@ -19,3 +19,6 @@ test('push confirmation verified',()=>assert.equal(api.apply({}, {channel:'push'
 test('push mismatch unknown',()=>assert.equal(api.apply({}, {channel:'push',action:'schedule',config:cfg},{state:'scheduled',at:at+1000,revision:'1'}).channels.push.state,'unknown'));
 test('legacy Apple compatible',()=>assert.deepEqual(api.normalize({at,method:'apple'}).channels,['apple']));
 test('legacy local not confused with push',()=>assert.throws(()=>api.normalize({at,method:'local'})));
+
+test('unresolved Apple write is not recreated after partial local change',()=>{const previous={config:null,channels:{apple:{state:'unverified',at}}};assert.ok(api.plan(previous,cfg,{push:true,apple:true}).blocked.some(s=>s.reason==='existing-apple-reminder-needs-manual-review'));assert.equal(api.plan(previous,cfg,all).steps.find(s=>s.channel==='apple').action,'update')});
+test('already cancelled channels do not trigger another cancellation',()=>{const previous={config:cfg,channels:{push:{state:'cancelled'},apple:{state:'cancelled'}}};assert.equal(api.plan(previous,null,all).steps.length,0)});
