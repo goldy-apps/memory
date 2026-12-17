@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --test drive-account-grants.test.mjs app-drive-roots.test.mjs connection-preflight.test.mjs request-utils.test.mjs oauth-grants.test.mjs firestore-grants.test.mjs oauth-protocol.test.mjs oauth-consent.test.mjs oauth-http.test.mjs oauth-runtime.test.mjs sdk-compat.test.mjs && node --check ../oauth-connect.js && node dependency-audit.mjs"
+    "check": "node --check server.mjs && node --test scoped-drive-data.test.mjs drive-account-grants.test.mjs app-drive-roots.test.mjs connection-preflight.test.mjs request-utils.test.mjs oauth-grants.test.mjs firestore-grants.test.mjs oauth-protocol.test.mjs oauth-consent.test.mjs oauth-http.test.mjs oauth-runtime.test.mjs sdk-compat.test.mjs && node --check ../oauth-connect.js && node dependency-audit.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
