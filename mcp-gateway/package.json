@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --test connection-preflight.test.mjs request-utils.test.mjs"
+    "check": "node --check server.mjs && node --test connection-preflight.test.mjs request-utils.test.mjs oauth-grants.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.29.0",
