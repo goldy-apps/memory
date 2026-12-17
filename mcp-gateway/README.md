@@ -48,3 +48,6 @@ No paid plan or new storage is required for the locked candidate; Render free us
 ## 20261217-2106 dependency-security candidate increment
 - Render structured production npm audit identified vulnerabilities in MCP SDK, Zod and transitive Hono node-server. Updated MCP SDK to 1.32.2, Zod to 4.6.7; Render confirmed high severity count reduced to zero with 31 existing tests passing. Pin Hono node-server to 2.1.3, add actual SDK tool registration/call and transport constructor tests; final audit and deployment must be checked before declaring all resolved.
 - Configured only the existing project's public Firebase Web API key and explicit false release/staging flags in Render; no secret added, no production grant or access. Server credentials, registered OAuth client/redirect, allowed UID and scoped Google Drive grant remain unconfigured. Existing business data, main branch and billing untouched.
+
+## 20261217-2107 follow-up
+- 2106 passed all 33 tests; the audit exposed additional moderate Hono advisories fixed in 2.1.6. Updated override to 2.1.6; verify production audit and deployment before claiming remediation. Authorization remains locked.
