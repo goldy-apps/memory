@@ -1,7 +1,6 @@
 /* Candidate-only reminder state planner. No network, system authorization or notification side effects. */
 (function(g){'use strict';
 function makeReminderState(){
- const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const channels=['push','apple'];
  const freq=['none','daily','weekly','monthly','yearly'];
  function normalize(input){
@@ -23,9 +22,9 @@ function makeReminderState(){
     if(had&&actual&&!changed&&['scheduled','retrying','accepted','unverified','pending'].includes(actual.state))continue;
     if(!availability[c]){blocked.push({channel:c,reason:'unavailable'});continue}
     if(c==='apple'&&next.repeat!=='none'&&!availability.appleRepeat){blocked.push({channel:c,reason:'repeat-unavailable'});continue}
-    if(c==='apple'&&had&&(changed||active(actual))&&!availability.appleUpdate){blocked.push({channel:c,reason:'existing-apple-reminder-needs-manual-review'});continue}
-    steps.push({channel:c,action:c==='apple'?(had?'update':'create'):'schedule',config:next});
-   }else if(had||active(actual)){
+    if(c==='apple'&&(had||active(actual))&&!availability.appleUpdate){blocked.push({channel:c,reason:'existing-apple-reminder-needs-manual-review'});continue}
+    steps.push({channel:c,action:c==='apple'?((had||active(actual))?'update':'create'):'schedule',config:next});
+   }else if((had&&actual?.state!=='cancelled')||active(actual)){
     if(!availability[c]||(c==='apple'&&!availability.appleCancel)){blocked.push({channel:c,reason:'cancellation-unavailable'});continue}
     steps.push({channel:c,action:'cancel'});
    }
