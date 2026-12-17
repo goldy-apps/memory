@@ -60,12 +60,12 @@ function fmtTime(ts){
 }
 
 function applyLang(){
-  document.documentElement.lang = lang==='en'?'en':'zh-CN';
+  const targetLang=lang==='en'?'en':'zh-CN';if(document.documentElement.lang!==targetLang)document.documentElement.lang=targetLang;
   mainNav.setAttribute('aria-label',t('mainNav'));
   document.getElementById('noteLabel').textContent=t('noteLabel');
   document.getElementById('noteInput').placeholder=t('placeholder');
   document.getElementById('cancelBtn').hidden = !editingId;
-  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const label=t(el.dataset.i18n);if(el.textContent!==label)el.textContent=label});
   document.getElementById('saveBtn').textContent = editingId ? t('update') : t('save');
 }
 
