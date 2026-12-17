@@ -1,6 +1,6 @@
 /* Scope all visual changes to the three timeline pages; use the shared theme and card renderer. */
-#memoryTimeTabs{display:flex;gap:6px;margin:8px 0 6px;color:var(--goldy-deep,var(--gh-ink,#79521e))}
-#memoryTimeTabs .mt-tab{flex:1;min-width:0;height:40px;padding:0 4px;border:1px solid var(--goldy-edge,var(--gh-border,#d6b368));border-radius:9px;background:#fff;color:inherit;font-size:16px;font-weight:600;white-space:nowrap}
+#memoryTimeTabs{display:flex;gap:6px;margin:0 0 6px;color:var(--goldy-deep,var(--gh-ink,#79521e))}
+#memoryTimeTabs .mt-tab{flex:1;min-width:0;height:20px;min-height:20px;padding:0 4px;border:1px solid var(--goldy-edge,var(--gh-border,#d6b368));border-radius:9px;background:#fff;color:inherit;font-size:16px;font-weight:600;white-space:nowrap}
 #memoryTimeTabs .mt-tab[aria-pressed=true]{background:linear-gradient(130deg,var(--goldy-light,var(--gh-soft,#fff5dd)),var(--goldy-edge,var(--gh-border,#d6b368)),var(--goldy-light,var(--gh-soft,#fff5dd)));box-shadow:inset 0 1px 3px #fff,0 2px 5px color-mix(in srgb,var(--goldy-edge) 40%,transparent)}
 #memoryTimeline{container-type:inline-size;margin:0;padding:0;color:var(--goldy-deep,var(--gh-ink,#79521e))}
 /* Four equal-width cards per viewport, in a single horizontally scrolling row.
@@ -88,3 +88,11 @@ body:is([data-memory-page=past],[data-memory-page=present],[data-memory-page=fut
 .mw-detail-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55dvh;overflow-y:auto}
 .mw-important h2{font-size:16px;color:var(--goldy-deep,var(--gh-ink,#79521e))}.mw-important .mt-note+.mt-note{margin-top:7px}
 @keyframes mw-appear{from{opacity:.8;transform:scale(.985)}to{opacity:1;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.mw-note{animation:none}}
+
+/* Only editor placement/field arrangement. GoldyTime generates the original controls and events. */
+#editorTitle{margin:0 0 8px;font-size:16px;color:var(--goldy-deep,var(--gh-ink));line-height:1.4}
+#memoryDueControls .goldy-time .gt-fields{grid-template-columns:minmax(0,1.45fr) minmax(0,.85fr) minmax(0,.85fr) minmax(0,1.55fr) minmax(0,1.2fr)}
+#memoryDueControls .gt-fields .gt-now{background:var(--ga-selected,linear-gradient(135deg,var(--gt-light),var(--gt-selected)));box-shadow:var(--ga-glass-shadow,inset 0 1px 1px #fff)}
+#memoryDueControls .goldy-time{margin:4px 0}
+#memoryProfileBusiness{margin-top:9px}
+#memoryProfileBusiness .btn{width:100%;text-align:left}
