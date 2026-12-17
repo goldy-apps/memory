@@ -1,0 +1,45 @@
+// Candidate runtime: existing Goldy Account project only. No provisioning or billing changes.
+import {createGrantStore} from './firestore-grants.mjs';
+import {createConsentFlow,createConsentStore} from './oauth-consent.mjs';
+import {createOAuthProtocol} from './oauth-protocol.mjs';
+import {createOAuthHttp} from './oauth-http.mjs';
+const project='goldy-apps-account',origin='https://goldy-apps-mcp.onrender.com',resource=origin+'/mcp';
+const required=['GOLDY_ALLOWED_UID','GOLDY_OAUTH_CLIENT_ID','GOLDY_OAUTH_REDIRECT_URIS','GOLDY_OAUTH_SERVICE_ACCOUNT_JSON'];
+export function runtimeConfig(env){
+ // Explicit release lock separate from staging configuration.
+ if(env.GOLDY_OAUTH_ENABLED!=='true'||env.GOLDY_OAUTH_INTEGRATION_VERIFIED!=='true')return null;
+ if(env.GOLDY_FIREBASE_PROJECT!==project||env.RENDER_EXTERNAL_URL!==origin||required.some(k=>typeof env[k]!=='string'||!env[k].trim()))throw Error('OAuth configuration incomplete');
+ let key,uris;
+ try{key=JSON.parse(env.GOLDY_OAUTH_SERVICE_ACCOUNT_JSON);uris=JSON.parse(env.GOLDY_OAUTH_REDIRECT_URIS)}catch{throw Error('OAuth configuration invalid')}
+ if(key.project_id!==project||key.type!=='service_account'||typeof key.client_email!=='string'||typeof key.private_key!=='string'||
+    !Array.isArray(uris)||!uris.length||uris.some(x=>{try{const u=new URL(x);return u.protocol!=='https:'||!!u.hash||!!u.username||!!u.password}catch{return true}}))throw Error('OAuth configuration invalid');
+ return {project,origin,resource,allowedUid:env.GOLDY_ALLOWED_UID,client:{id:env.GOLDY_OAUTH_CLIENT_ID,redirectUris:uris},key};
+}
+export function makeRuntime({config,auth,db}){
+ const {allowedUid,client,origin,resource}=config;
+ const verifyIdentity=async idToken=>{
+  const claims=await auth.verifyIdToken(idToken,true);
+  if(claims.uid!==allowedUid||claims.email_verified!==true||claims.aud!==project||claims.iss!=='https://securetoken.google.com/'+project)return null;
+  const user=await auth.getUser(claims.uid);
+  return {uid:user.uid,emailVerified:user.emailVerified,disabled:user.disabled};
+ };
+ const active=async()=>{
+  const u=await auth.getUser(allowedUid);return u.uid===allowedUid&&u.emailVerified===true&&u.disabled!==true;
+ };
+ const store=createGrantStore(db),consent=createConsentFlow({store:createConsentStore(db),origin,allowedUid,verifyIdentity});
+ const protocol=createOAuthProtocol({issuer:origin,resource,client,store,verifyConsent:(r,c)=>consent.verify(r,c)});
+ const http=createOAuthHttp({protocol,consent,origin,verifyRevocationIdentity:async()=>allowedUid});
+ return {http,resourceMetadata:origin+'/.well-known/oauth-protected-resource/mcp',async authenticate(header){
+  const m=String(header||'').match(/^Bearer ([A-Za-z0-9_-]{43})$/);
+  if(!m)return null;
+  const grant=await protocol.authenticate(m[1],allowedUid);
+  if(!grant||!await active())return null;
+  return grant;
+ }};
+}
+export async function initializeOAuth(env){
+ const config=runtimeConfig(env);if(!config)return null;
+ const [{initializeApp,cert},{getAuth},{getFirestore}]=await Promise.all([import('firebase-admin/app'),import('firebase-admin/auth'),import('firebase-admin/firestore')]);
+ const app=initializeApp({projectId:project,credential:cert(config.key)},'goldy-mcp-oauth');
+ return makeRuntime({config,auth:getAuth(app),db:getFirestore(app)});
+}
