@@ -23,3 +23,8 @@ No paid plan or new storage is required for the locked candidate; Render free us
 - Byte-bounded UTF-8 JSON parsing preserves Chinese and emoji across request chunks; retry comparison checks reminder repeat field.
 - Build now runs existing cold-start preflight tests and new parser/public-record tests. Test success does not establish OAuth, actual Drive access, or system notification delivery.
 - Main and the Memory UI remain unchanged. The existing Render Key Value instance reports persistence off; do not use it as the sole durable reminder/OAuth store. Actual OAuth linking, historical edits/deletes, reliable scheduling and Apple signing remain blocked pending verified dependencies.
+
+## 20261217-2034 OAuth candidate increment
+- Added authorization-code/PKCE grant primitives with exact registered redirect, resource and client binding, hashed one-time code and opaque token material, 15-minute access lifetime and non-extending refresh rotation.
+- Transaction adapter contract requires atomic code consumption and refresh replacement/revocation, durable replay evidence and storage. Test double is not a production adapter. No OAuth HTTP endpoint, consent UI, live token store or permanent ChatGPT authorization is enabled by this increment.
+- Build includes four new unit tests. Existing gateway lock and Drive account checks remain unchanged. No main merge, paid service, data migration or credentials added.
