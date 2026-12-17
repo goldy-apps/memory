@@ -17,3 +17,9 @@ Independent Render candidate, not part of the published Memory UI. No database o
 4. Verify user identity, scoped root, an approved test record, visibility in Magic Memory Cloud, idempotent retry, denied cross-account access, revocation, and reminder status. Keep existing main and UI untouched.
 
 No paid plan or new storage is required for the locked candidate; Render free usage has shared workspace quotas and possible overage billing depending on account settings.
+
+## 20261217-2028 candidate increment
+- Added read-only `get_memory_record` using existing verified root and record identity; no raw Drive file ID or document HTML returned.
+- Byte-bounded UTF-8 JSON parsing preserves Chinese and emoji across request chunks; retry comparison checks reminder repeat field.
+- Build now runs existing cold-start preflight tests and new parser/public-record tests. Test success does not establish OAuth, actual Drive access, or system notification delivery.
+- Main and the Memory UI remain unchanged. The existing Render Key Value instance reports persistence off; do not use it as the sole durable reminder/OAuth store. Actual OAuth linking, historical edits/deletes, reliable scheduling and Apple signing remain blocked pending verified dependencies.
