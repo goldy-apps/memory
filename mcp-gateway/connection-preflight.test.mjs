@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {probe} from './connection-preflight.mjs';
+const valid={service:'Goldy Apps MCP',authorization:'locked',version:'20261217-1821'};
+const run=responses=>{const waits=[];let i=0;return {waits,check:()=>probe({fetcher:async()=>{const x=responses[i++];if(x instanceof Error)throw x;return {ok:x.status===200,status:x.status,json:async()=>x.body}},wait:async n=>waits.push(n),timeout:()=>undefined})}};
+test('healthy but locked is not ready',async()=>{const f=run([{status:200,body:valid}]);const r=await f.check();assert.equal(r.state,'authorization-locked');assert.equal(r.usable,false);assert.equal(r.attempts,1)});
+test('cold start can recover after bounded retry',async()=>{const f=run([{status:503},new Error('timeout'),{status:200,body:valid}]);const r=await f.check();assert.equal(r.reachable,true);assert.equal(r.attempts,3);assert.deepEqual(f.waits,[2000,4000])});
+test('configured does not equal verified',async()=>{const f=run([{status:200,body:{...valid,authorization:'configured_unverified'}}]);assert.equal((await f.check()).state,'authorization-unverified')});
+test('unexpected service rejected',async()=>{const f=run([{status:200,body:{service:'other'}}]);assert.equal((await f.check()).usable,false)});
+test('permanent error not retried',async()=>{const f=run([{status:403}]);assert.equal((await f.check()).state,'http-403');assert.equal(f.waits.length,0)});
+test('bounded outage handling',async()=>{const f=run(Array.from({length:5},()=>({status:503})));assert.equal((await f.check()).reachable,false);assert.equal(f.waits.length,4)});
