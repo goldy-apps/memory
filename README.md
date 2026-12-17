@@ -58,3 +58,11 @@ python3 -m http.server 8080
 - 近期优先接通 PWA Web Push 外部/锁屏通知，iOS、Android 分别记录及实测；苹果系统提醒采用开发方预制快捷指令的真实安装入口，用户无需填代码、另注册账号，仅完成系统要求的首次安装/授权；不承诺网页能绕过系统授权或自动安装。
 - 桌面提醒先复用苹果提醒事项专属列表与原生小组件。金耀自定义桌面便签可探索免额外注册、免费基础功能的第三方辅助（如 Scriptable），仅为可选方案；必须验证安装、导入、添加桌面组件、数据授权及刷新步骤，不能承诺一键全自动。未经确认不强制用户安装，不增加收费或将私有便签公开。
 - Android 不遗漏，PWA 推送同期开发追踪；苹果快捷指令及系统小组件标 iOS 专项，Android 桌面替代方案待核实。当前均不得标记真实接通；本条只更新阶段决策，不改功能源码。
+
+### 20261217｜第一阶段开发实际进度（候选，未部署）
+- 已核查现有 Render Free 服务 goldy-apps-launch 及其 Redis 设备绑定、Web Push 密钥、Goldy Account 身份识别；当前生产仅支持 APP 唤醒，不具备预约定时推送。
+- 已在 english 与 memory 两仓库分别建立 candidate/20261217-memory-push。后端候选 [memory-reminders.cjs](https://github.com/goldy-apps/english/blob/candidate/20261217-memory-push/launch-service/memory-reminders.cjs)：一次性提醒队列、预约/取消/状态、账号隔离、失败重试和过期处理。现有 server.cjs 路由接入写入被安全检查拦截，尚未接通。
+- 网页候选：[通知 Worker](https://github.com/goldy-apps/memory/blob/candidate/20261217-memory-push/launch-sw.js) 支持到期系统通知；[预约适配器](https://github.com/goldy-apps/memory/blob/candidate/20261217-memory-push/memory-reminder-client.js) 支持验证账号后请求预约、取消及查询。通知正文默认不传私人便签内容。候选尚未加载进正式页面，未完成前后端联调。
+- Render 免费实例空闲后休眠，不能用进程内计时器冒充可靠锁屏提醒。须落实可靠外部定时调度及 Redis 数据持久性方案；未经用户许可不增加付费项目。先验一次性提醒，再扩展循环、双选、修改和取消，iOS/Android 真机分别验证。
+- 苹果快捷指令：[开发制作契约](https://github.com/goldy-apps/memory/blob/candidate/20261217-memory-push/APPLE-REMINDERS-INTEGRATION.md)，固定名称、专属提醒列表、数据格式、授权与去重待办。当前没有受支持的快捷指令制作/签名发布工具和真实 iCloud 安装链接；不发布假链接。苹果原生小组件待专属列表真机验证。自定义辅助组件仍为后续可选项，原生 APP 暂缓。
+- 本轮未新增服务、未部署候选、未改变正式业务、未验证真实通知送达；正式页面保持原样。候选提交：后端 0a372066f864a2f22c3eed279a9fd1c5f4f21296；Worker ec2af3856152a8e2a006e72b7ded066f10586f41；客户端适配器 153ff59c039d73c75842b534bd6d9037c717f57f；苹果契约 98640a6cadc80207f7da21c73e2988579b95fb24。
