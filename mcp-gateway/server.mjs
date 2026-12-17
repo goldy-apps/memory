@@ -1,10 +1,11 @@
 import http from 'node:http';
 import { createHash } from 'node:crypto';
+import { readJsonBody, publicRecord } from './request-utils.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 
-const E = process.env, version = '20261217-1821';
+const E = process.env, version = '20261217-2028';
 const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','GOOGLE_REFRESH_TOKEN','GOLDY_DRIVE_PERMISSION_ID'];
 const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
 const driveFileScope='https://www.googleapis.com/auth/drive.file';
@@ -109,7 +110,7 @@ async function authorizedDrive(account){
       seen.add(f.appProperties.goldyMemoryRecord);
       const n=await readRecord(f);
       if((n.text+'\n'+(n.document?.plain||'')).toLocaleLowerCase().includes(query)){
-        result.push({record_id:n.id,text:n.text,created:n.created,updated:n.updated,reminder:n.reminder||null,document:n.document?{title:n.document.title,plain:n.document.plain}:null,revision:n._driveVersion});
+        result.push(publicRecord(n));
         if(result.length>=limit)break;
       }
     }
@@ -139,7 +140,7 @@ function makeServer(account){
       const at=Date.parse(a.remind_at);if(!Number.isFinite(at))throw problem('Invalid reminder time.');
       n.reminder={at,repeat:'none',method:'local',fired:false};Object.assign(n,dateParts(at));
     }
-    const same=x=>x.text===n.text&&JSON.stringify(x.document??null)===JSON.stringify(n.document??null)&&((x.reminder?.at??null)===(n.reminder?.at??null))&&((x.reminder?.method??null)===(n.reminder?.method??null));
+    const same=x=>x.text===n.text&&JSON.stringify(x.document??null)===JSON.stringify(n.document??null)&&((x.reminder?.at??null)===(n.reminder?.at??null))&&((x.reminder?.method??null)===(n.reminder?.method??null))&&((x.reminder?.repeat??null)===(n.reminder?.repeat??null));
     return withWrite(async()=>{const d=await authorizedDrive(account);if(n.reminder&&n.reminder.at<=Date.now()&&!await d.find(id))throw problem('Choose a future reminder time.');
       const saved=await d.create(n,same);return {...saved,...(kind==='reminder'?{reminder_record_saved:true,notification_status:'not_scheduled',note:'Existing Magic Memory local timer may notify only while the app is open. Apple/system push has not been scheduled.'}:{})}});
   }
@@ -148,6 +149,7 @@ function makeServer(account){
   s.registerTool('create_note_and_reminder',{description:'Save note and reminder as the same record; no duplicate note or external push.',inputSchema:{note:z.object({title,content}),reminder:z.object({remind_at:reminderTime,timezone}),request_id:reqId}},a=>result(()=>createNote({...a.note,...a.reminder,request_id:a.request_id},'reminder')));
   s.registerTool('save_document',{description:'Save a plain text document using the existing rich-text-v1 memory structure; no arbitrary HTML.',inputSchema:{title,content:content.min(1),format:z.literal('plain_text'),request_id:reqId}},a=>result(()=>createNote(a,'document')));
   s.registerTool('search_memory',{description:'Search only the existing verified Goldy Memory records; no full Drive search.',inputSchema:{query:z.string().trim().min(1).max(250),limit:z.number().int().min(1).max(20).default(10)},annotations:{readOnlyHint:true}},a=>result(async()=>{const d=await authorizedDrive(account);return d.search(a.query,a.limit)}));
+  s.registerTool('get_memory_record',{description:'Read one existing Goldy Memory record by its stable record ID, only inside the verified account folder.',inputSchema:{record_id:z.string().regex(/^[A-Za-z0-9_-]{1,128}$/)},annotations:{readOnlyHint:true}},a=>result(async()=>{const d=await authorizedDrive(account);const f=await d.find(a.record_id);return f?{status:'found',record:publicRecord(await d.readRecord(f))}:{status:'not_found'}}));
   return s;
 }
 const host=http.createServer(async(req,res)=>{
@@ -160,8 +162,8 @@ const host=http.createServer(async(req,res)=>{
   let account;try{account=await goldyAuth(req)}catch{return json(res,401,{error:'Verified Goldy Account authorization required.'})}
   if(req.method!=='POST') {res.setHeader('Allow','POST');return json(res,405,{error:'Stateless MCP supports POST only.'})}
   if(!String(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'JSON required'});
-  let data='',size=0;
-  try{for await(const chunk of req){size+=chunk.length;if(size>1000000){json(res,413,{error:'Request too large'});return}data+=chunk.toString('utf8')}data=JSON.parse(data)}catch{return json(res,400,{error:'Invalid JSON'})}
+  let data;
+  try{data=await readJsonBody(req)}catch(e){return json(res,e.status===413?413:400,{error:e.status===413?'Request too large':'Invalid JSON'})}
   const s=makeServer(account),t=new StreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
   res.on('close',()=>{void t.close().catch(()=>{});void s.close().catch(()=>{})});
   try{await s.connect(t);await t.handleRequest(req,res,data)}catch{if(!res.headersSent)json(res,500,{error:'MCP request failed.'})}
