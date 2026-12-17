@@ -1,0 +1,19 @@
+# Goldy Apps MCP candidate 20261217-1821
+
+Independent Render candidate, not part of the published Memory UI. No database or local persistent store. Default locked; /healthz only confirms process health, not data synchronization.
+
+## Implemented
+- Stateless Streamable HTTP /mcp, official MCP SDK.
+- Existing Firebase Goldy Account project verification using a fresh Firebase ID token and a single allowlisted UID. The bearer proof is staging-only and expires; it is NOT yet a permanent ChatGPT OAuth integration.
+- Existing Drive root identity derived from SHA-256("uid:"+verified UID), same application private appProperties, exact bound Drive permission ID and existing root only. Never creates a replacement root or requests full-drive permission.
+- Scoped drive.file refresh grant, must be from the same Google Cloud OAuth app and explicitly consented. If it cannot see the existing root, fail closed; do not silently expand permission. No credentials committed.
+- Create note, create reminder record, combined note/reminder, plain-text document, limited search; no historical update or delete until verified conditional-write support. Reminder storage does not establish Apple/system push.
+- Request IDs deduplicate normal retries; a single-instance process write lock reduces races. No database; cross-process exactly-once and historical concurrent writes not claimed.
+
+## Secure setup required before enabling
+1. Confirm existing Goldy Account UID in Firebase Authentication (project goldy-apps-account). Obtain a server-appropriate OAuth client / explicit drive.file offline grant in the same Google Cloud project as the existing Drive app. Confirm the exact linked Drive permission ID and root accessibility, without broadening access.
+2. Set GOLDY_FIREBASE_PROJECT, GOLDY_FIREBASE_API_KEY (existing public web config), GOLDY_ALLOWED_UID, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN, GOLDY_DRIVE_PERMISSION_ID in Render Environment only. Do not put tokens or secrets in GitHub/chat. Set GOLDY_GATEWAY_ENABLED=true only after validation; default false.
+3. Complete durable OAuth linking for the existing private ChatGPT plugin. The temporary Firebase ID token is not suitable for persistent plugin connection. Do not configure mcp.json as live before verifying auth and actual reads/writes.
+4. Verify user identity, scoped root, an approved test record, visibility in Magic Memory Cloud, idempotent retry, denied cross-account access, revocation, and reminder status. Keep existing main and UI untouched.
+
+No paid plan or new storage is required for the locked candidate; Render free usage has shared workspace quotas and possible overage billing depending on account settings.
