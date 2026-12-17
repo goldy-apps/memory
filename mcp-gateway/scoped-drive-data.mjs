@@ -39,7 +39,7 @@ export function makeScopedData({connection,withProvisionLock,fetcher=fetch}){
    return f;
   };
   const find=async id=>{await verifyRoot();const rows=await list(filter+" and appProperties has { key='"+tag+"' and value='"+id+"' }",2);if(rows.length>1)fail();return rows[0]?verify(rows[0]):null};
-  const read=async f=>{if(Number(f.size)>1048576)fail();const r=await api('files/'+f.id+'?alt=media');if(r?.id!==f.appProperties[tag]||(!Object.hasOwn(r,'data')&&app!=='memory'))fail();await verify(f);return {id:r.id,revision:String(f.version??f.modifiedTime??''),data:app==='memory'?r:r.data}};
+  const read=async f=>{if(Number(f.size)>1048576)fail();const r=await api('files/'+f.id+'?alt=media');if(r?.id!==f.appProperties[tag]||(!Object.hasOwn(r,'data')&&app!=='memory'))fail();const fresh=await verify(f);const revision=String(f.version??f.modifiedTime??'');if(!revision||String(fresh.version??fresh.modifiedTime??'')!==revision)fail();return {id:r.id,revision,data:app==='memory'?r:r.data}};
   if(action==='list'){const rows=await list(filter),records=[],ids=new Set();for(const f of rows){const id=f.appProperties?.[tag];if(!recordId(id)){if(app==='memory')continue;fail()}if(ids.has(id))fail();ids.add(id);const verified=await verify(f);records.push({id,revision:String(verified.version??verified.modifiedTime??'')})}return {app,records}}
   if(action==='read'){const f=await find(body.id);return {app,record:f?await read(f):null}}
   // Immutable creation; explicit future update API must implement revision protection.
