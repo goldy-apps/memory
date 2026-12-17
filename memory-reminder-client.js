@@ -15,11 +15,14 @@ async function request(action,id,options={}){
  if(!response.ok||result.app!=='memory'||result.id!==id)throw Error(result.error||'reminder service unavailable');
  return result;
 }
-async function schedule(id,at,repeat='none'){
- if(!Number.isSafeInteger(at)||at<=Date.now()||repeat!=='none')throw Error('future one-time reminder required');
+async function schedule(id,at,frequency='none'){
+ const config=typeof frequency==='string'?{repeat:frequency}:frequency;
+ if(!Number.isSafeInteger(at)||at<=Date.now()||!config||!['none','daily','weekly','monthly','yearly'].includes(config.repeat))throw Error('future reminder and valid frequency required');
+ const interval=config.interval??1,endAt=config.endAt??null,timeZone=config.timeZone||Intl.DateTimeFormat().resolvedOptions().timeZone;
+ if(!Number.isSafeInteger(interval)||interval<1||interval>30||(endAt!==null&&(!Number.isSafeInteger(endAt)||endAt<at))||(config.repeat==='none'&&(interval!==1||endAt!==null)))throw Error('invalid frequency');
  if(!('Notification'in g)||Notification.permission!=='granted')throw Error('notification permission required');
- const r=await request('schedule',id,{at,repeat});
- if(r.state!=='scheduled'||r.at!==at)throw Error('schedule not confirmed');
+ const r=await request('schedule',id,{at,repeat:config.repeat,interval,timeZone,endAt});
+ if(r.state!=='scheduled'||r.at!==at||r.repeat!==config.repeat||r.interval!==interval||r.timeZone!==timeZone||r.endAt!==endAt)throw Error('schedule not confirmed');
  return r;
 }
 async function cancel(id){const r=await request('cancel',id);if(r.state!=='cancelled')throw Error('cancellation not confirmed');return r}
