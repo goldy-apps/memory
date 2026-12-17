@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {initializeSharedDrive,isDriveConnectionPath} from './drive-connection-http.mjs';
 import { resolveAppRoot } from './app-drive-roots.mjs';
 import { createHash } from 'node:crypto';
 import { readJsonBody, publicRecord } from './request-utils.mjs';
@@ -147,6 +148,8 @@ function makeServer(account){
   s.registerTool('get_memory_record',{description:'Read one existing Goldy Memory record by its stable record ID, only inside the verified account folder.',inputSchema:{record_id:z.string().regex(/^[A-Za-z0-9_-]{1,128}$/)},annotations:{readOnlyHint:true}},a=>result(async()=>{const d=await authorizedDrive(account);const f=await d.find(a.record_id);return f?{status:'found',record:publicRecord(await d.readRecord(f))}:{status:'not_found'}}));
   return s;
 }
+let sharedDrive=null;
+try{sharedDrive=await initializeSharedDrive(E)}catch{console.error('Shared Drive initialization failed; connection endpoints remain locked.')}
 let oauth=null;
 try{oauth=await initializeOAuth(E)}catch{console.error('OAuth initialization failed; gateway remains locked.')}
 const staging=()=>E.GOLDY_STAGING_FIREBASE_BEARER==='true'&&E.GOLDY_OAUTH_ENABLED!=='true';
@@ -154,6 +157,10 @@ const gatewayReady=()=>enabled()&&(!!oauth||staging());
 const host=http.createServer(async(req,res)=>{
   const path=(req.url||'').split('?')[0];
   if(req.method==='GET'&&(path==='/'||path==='/healthz'))return json(res,200,{service:'Goldy Apps MCP',version,stage:'candidate',authorization:gatewayReady()?'configured_unverified':'locked',data_sync_verified:false});
+  if(isDriveConnectionPath(path)){
+    if(!sharedDrive)return json(res,503,{error:'Shared Drive authorization is not enabled.'});
+    return sharedDrive.http(req,res);
+  }
   if(isOAuthPath(path)){
     if(!oauth||!gatewayReady())return json(res,503,{error:'OAuth authorization is locked pending verified integration.'});
     return oauth.http(req,res);
