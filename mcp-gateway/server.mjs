@@ -1,11 +1,13 @@
 import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { readJsonBody, publicRecord } from './request-utils.mjs';
+import { initializeOAuth } from './oauth-runtime.mjs';
+import { isOAuthPath } from './oauth-http.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 
-const E = process.env, version = '20261217-2055';
+const E = process.env, version = '20261217-2101';
 const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','GOOGLE_REFRESH_TOKEN','GOLDY_DRIVE_PERMISSION_ID'];
 const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
 const driveFileScope='https://www.googleapis.com/auth/drive.file';
@@ -152,14 +154,30 @@ function makeServer(account){
   s.registerTool('get_memory_record',{description:'Read one existing Goldy Memory record by its stable record ID, only inside the verified account folder.',inputSchema:{record_id:z.string().regex(/^[A-Za-z0-9_-]{1,128}$/)},annotations:{readOnlyHint:true}},a=>result(async()=>{const d=await authorizedDrive(account);const f=await d.find(a.record_id);return f?{status:'found',record:publicRecord(await d.readRecord(f))}:{status:'not_found'}}));
   return s;
 }
+let oauth=null;
+try{oauth=await initializeOAuth(E)}catch{console.error('OAuth initialization failed; gateway remains locked.')}
+const staging=()=>E.GOLDY_STAGING_FIREBASE_BEARER==='true'&&E.GOLDY_OAUTH_ENABLED!=='true';
+const gatewayReady=()=>enabled()&&(!!oauth||staging());
 const host=http.createServer(async(req,res)=>{
   const path=(req.url||'').split('?')[0];
-  if(req.method==='GET'&&(path==='/'||path==='/healthz'))return json(res,200,{service:'Goldy Apps MCP',version,stage:'candidate',authorization:enabled()?'configured_unverified':'locked',data_sync_verified:false});
+  if(req.method==='GET'&&(path==='/'||path==='/healthz'))return json(res,200,{service:'Goldy Apps MCP',version,stage:'candidate',authorization:gatewayReady()?'configured_unverified':'locked',data_sync_verified:false});
+  if(isOAuthPath(path)){
+    if(!oauth||!gatewayReady())return json(res,503,{error:'OAuth authorization is locked pending verified integration.'});
+    return oauth.http(req,res);
+  }
   if(path!=='/mcp')return json(res,404,{error:'Not found'});
   const expectedOrigin=E.RENDER_EXTERNAL_URL;
   if(req.headers.origin&&req.headers.origin!==expectedOrigin)return json(res,403,{error:'Invalid Origin'});
-  if(!enabled())return json(res,503,{error:'Gateway locked. Goldy Account and scoped Drive authorization have not been configured.'});
-  let account;try{account=await goldyAuth(req)}catch{return json(res,401,{error:'Verified Goldy Account authorization required.'})}
+  if(!gatewayReady())return json(res,503,{error:'Gateway locked. Goldy Account and scoped Drive authorization have not been configured.'});
+  let account;
+  try{
+    if(oauth){const grant=await oauth.authenticate(req.headers.authorization);if(!grant)throw problem('Invalid grant');account={uid:grant.uid,ownerKey:hash('uid:'+grant.uid)}}
+    else if(staging())account=await goldyAuth(req);
+    else throw problem('Authorization locked');
+  }catch{
+    if(oauth)res.setHeader('WWW-Authenticate','Bearer resource_metadata="'+oauth.resourceMetadata+'"');
+    return json(res,401,{error:'Verified Goldy Account authorization required.'});
+  }
   if(req.method!=='POST') {res.setHeader('Allow','POST');return json(res,405,{error:'Stateless MCP supports POST only.'})}
   if(!String(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'JSON required'});
   let data;
@@ -169,5 +187,5 @@ const host=http.createServer(async(req,res)=>{
   try{await s.connect(t);await t.handleRequest(req,res,data)}catch{if(!res.headersSent)json(res,500,{error:'MCP request failed.'})}
 });
 host.requestTimeout=45000;host.headersTimeout=15000;
-host.listen(Number(E.PORT||10000),'0.0.0.0',()=>console.log('Goldy Apps MCP candidate listening; authorization '+(enabled()?'configured':'locked')));
+host.listen(Number(E.PORT||10000),'0.0.0.0',()=>console.log('Goldy Apps MCP candidate listening; authorization '+(gatewayReady()?'configured':'locked')));
 process.on('SIGTERM',()=>host.close(()=>process.exit(0)));
