@@ -11,7 +11,7 @@ import { z } from 'zod';
 
 const E = process.env, version = '20261217-2107';
 const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','GOOGLE_REFRESH_TOKEN','GOLDY_DRIVE_PERMISSION_ID'];
-const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
+const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && (E.GOLDY_SHARED_DRIVE_ENABLED==='true' ? !!sharedDrive && required.filter(k=>!['GOOGLE_REFRESH_TOKEN','GOLDY_DRIVE_PERMISSION_ID'].includes(k)).every(k=>typeof E[k]==='string'&&E[k].trim()) : required.every(k=>typeof E[k]==='string'&&E[k].trim()));
 const driveFileScope='https://www.googleapis.com/auth/drive.file';
 const folderType='application/vnd.google-apps.folder';
 const fields='id,name,mimeType,parents,trashed,appProperties,version,modifiedTime';
@@ -39,14 +39,22 @@ async function goldyAuth(req){
   return {uid:user.localId,ownerKey:hash('uid:'+user.localId)};
 }
 async function authorizedDrive(account){
-  const form=new URLSearchParams({client_id:E.GOOGLE_CLIENT_ID,client_secret:E.GOOGLE_CLIENT_SECRET,refresh_token:E.GOOGLE_REFRESH_TOKEN,grant_type:'refresh_token'});
-  const t=await (await call('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form})).json();
-  const scopes=String(t.scope||'').split(/\s+/);
-  if(!t.access_token||!scopes.includes(driveFileScope)||scopes.some(s=>s.startsWith('https://www.googleapis.com/auth/drive')&&s!==driveFileScope))throw problem('A verified, limited drive.file grant is required. Wider Drive permissions are not accepted.');
-  const headers={Authorization:'Bearer '+t.access_token};
-  const api=async(path,opts={})=>(await call('https://www.googleapis.com/drive/v3/'+path,{...opts,headers:{...headers,...opts.headers}})).json();
+  let accessToken,permissionId,assertActive=async()=>{};
+  if(E.GOLDY_SHARED_DRIVE_ENABLED==='true'){
+    if(!sharedDrive)throw problem('Shared Drive authorization is locked.');
+    const grant=await sharedDrive.connection.access(account.uid);
+    accessToken=grant.accessToken;permissionId=grant.permissionId;assertActive=grant.assertActive;
+  }else{
+    const form=new URLSearchParams({client_id:E.GOOGLE_CLIENT_ID,client_secret:E.GOOGLE_CLIENT_SECRET,refresh_token:E.GOOGLE_REFRESH_TOKEN,grant_type:'refresh_token'});
+    const t=await (await call('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form})).json();
+    const scopes=String(t.scope||'').split(/\s+/);
+    if(!t.access_token||!scopes.includes(driveFileScope)||scopes.some(s=>s.startsWith('https://www.googleapis.com/auth/drive')&&s!==driveFileScope))throw problem('A verified, limited drive.file grant is required. Wider Drive permissions are not accepted.');
+    accessToken=t.access_token;permissionId=E.GOLDY_DRIVE_PERMISSION_ID;
+  }
+  const headers={Authorization:'Bearer '+accessToken};
+  const api=async(path,opts={})=>{await assertActive();const result=await (await call('https://www.googleapis.com/drive/v3/'+path,{...opts,headers:{...headers,...opts.headers}})).json();await assertActive();return result};
   const identity=await api('about?fields=user(permissionId)');
-  if(identity.user?.permissionId!==E.GOLDY_DRIVE_PERMISSION_ID)throw problem('The linked Drive account does not match Goldy Account binding.');
+  if(identity.user?.permissionId!==permissionId)throw problem('The linked Drive account does not match Goldy Account binding.');
   async function list(q,cap=500){
     let cursor='',rows=[],seen=new Set();
     do{
@@ -88,6 +96,7 @@ async function authorizedDrive(account){
     const metadata={name:name+'.json',mimeType:'application/json',parents:[root],appProperties:{goldyMemoryRecord:record.id}};
     const boundary='goldy_'+hash(record.id+String(Date.now())).slice(0,32);
     const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(record)+'\r\n--'+boundary+'--\r\n';
+    await assertActive();
     const saved=await (await call('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,version,modifiedTime',{method:'POST',headers:{...headers,'Content-Type':'multipart/related; boundary='+boundary},body})).json();
     if(!validId(saved.id))throw problem('Drive did not confirm the write.');
     const confirm=await find(record.id);
