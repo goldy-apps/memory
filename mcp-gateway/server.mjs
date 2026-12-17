@@ -1,0 +1,171 @@
+import http from 'node:http';
+import { createHash } from 'node:crypto';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { z } from 'zod';
+
+const E = process.env, version = '20261217-1821';
+const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','GOOGLE_REFRESH_TOKEN','GOLDY_DRIVE_PERMISSION_ID'];
+const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
+const driveFileScope='https://www.googleapis.com/auth/drive.file';
+const folderType='application/vnd.google-apps.folder';
+const fields='id,name,mimeType,parents,trashed,appProperties,version,modifiedTime';
+const hash = s=>createHash('sha256').update(s).digest('hex');
+const validId = s=>typeof s==='string' && /^[a-zA-Z0-9_-]{1,250}$/.test(s);
+const safeId=s=>{if(!validId(s))throw new Error('Invalid identifier');return s};
+const json=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(value))};
+const problem=(message)=>new Error(message);
+const call=async(url,options={})=>{
+  const r=await fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw problem('External authorization or API request failed ('+r.status+').');
+  return r;
+};
+async function goldyAuth(req){
+  const bearer=(req.headers.authorization||'').match(/^Bearer ([A-Za-z0-9._-]{20,10000})$/);
+  if(!bearer)throw problem('Goldy Account authentication required.');
+  const token=bearer[1], parts=token.split('.');
+  if(parts.length!==3)throw problem('A valid Firebase ID token is required in this staging release.');
+  let claim;try{claim=JSON.parse(Buffer.from(parts[1],'base64url').toString('utf8'))}catch{throw problem('Invalid Goldy Account token.')}
+  if(claim.aud!==E.GOLDY_FIREBASE_PROJECT||claim.iss!=='https://securetoken.google.com/'+E.GOLDY_FIREBASE_PROJECT||claim.sub!==E.GOLDY_ALLOWED_UID||!Number.isFinite(claim.exp)||claim.exp<=Date.now()/1000)throw problem('Goldy Account does not match the authorized account.');
+  const endpoint='https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+encodeURIComponent(E.GOLDY_FIREBASE_API_KEY);
+  const lookup=await (await call(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token})})).json();
+  const user=lookup.users?.[0];
+  if(lookup.users?.length!==1||user.localId!==claim.sub||user.emailVerified!==true||user.disabled===true)throw problem('Goldy Account verification failed.');
+  return {uid:user.localId,ownerKey:hash('uid:'+user.localId)};
+}
+async function authorizedDrive(account){
+  const form=new URLSearchParams({client_id:E.GOOGLE_CLIENT_ID,client_secret:E.GOOGLE_CLIENT_SECRET,refresh_token:E.GOOGLE_REFRESH_TOKEN,grant_type:'refresh_token'});
+  const t=await (await call('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form})).json();
+  const scopes=String(t.scope||'').split(/\s+/);
+  if(!t.access_token||!scopes.includes(driveFileScope)||scopes.some(s=>s.startsWith('https://www.googleapis.com/auth/drive')&&s!==driveFileScope))throw problem('A verified, limited drive.file grant is required. Wider Drive permissions are not accepted.');
+  const headers={Authorization:'Bearer '+t.access_token};
+  const api=async(path,opts={})=>(await call('https://www.googleapis.com/drive/v3/'+path,{...opts,headers:{...headers,...opts.headers}})).json();
+  const identity=await api('about?fields=user(permissionId)');
+  if(identity.user?.permissionId!==E.GOLDY_DRIVE_PERMISSION_ID)throw problem('The linked Drive account does not match Goldy Account binding.');
+  async function list(q,cap=500){
+    let cursor='',rows=[],seen=new Set();
+    do{
+      const p=new URLSearchParams({q:'trashed = false and ('+q+')',pageSize:'100',fields:'nextPageToken,incompleteSearch,files('+fields+')'});
+      if(cursor)p.set('pageToken',cursor);
+      const x=await api('files?'+p);
+      if(x.incompleteSearch||!Array.isArray(x.files))throw problem('Incomplete Drive listing.');
+      rows.push(...x.files);cursor=x.nextPageToken||'';
+      if(rows.length>cap||seen.has(cursor)&&cursor)throw problem('Memory listing exceeds safe limit.');
+      seen.add(cursor);
+    }while(cursor);
+    return rows;
+  }
+  const googleRoot=await api('files/root?fields=id');
+  const roots=await list("'"+safeId(googleRoot.id)+"' in parents and mimeType = '"+folderType+"' and appProperties has { key='goldyMemoryOwner' and value='"+account.ownerKey+"' } and appProperties has { key='goldyMemoryRole' and value='root' }",2);
+  if(roots.length!==1)throw problem('Existing authorized Goldy Memory root is not uniquely accessible. No new root or wider permission has been requested.');
+  const root=safeId(roots[0].id);
+  async function verifyRoot(){
+    const f=await api('files/'+root+'?fields='+encodeURIComponent(fields));
+    if(f.trashed||f.mimeType!==folderType||f.appProperties?.goldyMemoryOwner!==account.ownerKey||f.appProperties?.goldyMemoryRole!=='root'||f.parents?.length!==1||f.parents[0]!==googleRoot.id)throw problem('Memory root identity changed.');
+  }
+  await verifyRoot();
+  async function find(recordId){
+    await verifyRoot();
+    if(!/^[A-Za-z0-9_-]{1,128}$/.test(recordId))throw problem('Invalid record identity.');
+    const found=await list("'"+root+"' in parents and mimeType = 'application/json' and appProperties has { key='goldyMemoryRecord' and value='"+recordId+"' }",2);
+    if(found.length>1)throw problem('Duplicate memory identity; refusing to write.');
+    return found[0]||null;
+  }
+  async function readRecord(f){
+    await verifyRoot();
+    const meta=await api('files/'+safeId(f.id)+'?fields='+encodeURIComponent(fields));
+    if(meta.trashed||meta.mimeType!=='application/json'||meta.parents?.length!==1||meta.parents[0]!==root||meta.appProperties?.goldyMemoryRecord!==f.appProperties?.goldyMemoryRecord)throw problem('Record is outside the verified memory folder.');
+    const n=await api('files/'+safeId(meta.id)+'?alt=media');
+    if(!n||n.id!==meta.appProperties.goldyMemoryRecord||typeof n.text!=='string'||!Number.isFinite(n.created)||!Number.isFinite(n.updated)||JSON.stringify(n).length>1000000)throw problem('Invalid memory record.');
+    return {...n,_driveId:meta.id,_driveVersion:String(meta.version??meta.modifiedTime??'')};
+  }
+  async function create(record,expected){
+    const old=await find(record.id);
+    if(old){
+      const prior=await readRecord(old);
+      if(expected(prior))return {record_id:prior.id,revision:prior._driveVersion,status:'already_exists'};
+      throw problem('The same request ID refers to a different or edited record.');
+    }
+    await verifyRoot();
+    const name=(record.document?.title||record.text).replace(/[\x00-\x1f]/g,' ').slice(0,80)||'Memory';
+    const metadata={name:name+'.json',mimeType:'application/json',parents:[root],appProperties:{goldyMemoryRecord:record.id}};
+    const boundary='goldy_'+hash(record.id+String(Date.now())).slice(0,32);
+    const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(record)+'\r\n--'+boundary+'--\r\n';
+    const saved=await (await call('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,version,modifiedTime',{method:'POST',headers:{...headers,'Content-Type':'multipart/related; boundary='+boundary},body})).json();
+    if(!validId(saved.id))throw problem('Drive did not confirm the write.');
+    const confirm=await find(record.id);
+    if(!confirm||confirm.id!==saved.id)throw problem('Write result requires verification; retry with the same request ID.');
+    const verified=await readRecord(confirm);
+    if(!expected(verified))throw problem('Saved record differs from the requested content.');
+    return {record_id:verified.id,revision:verified._driveVersion,status:'created'};
+  }
+  return {find,readRecord,create,async search(q,limit){
+    await verifyRoot();
+    const rows=await list("'"+root+"' in parents and mimeType = 'application/json'");
+    const result=[],seen=new Set(),query=q.toLocaleLowerCase();
+    for(const f of rows){
+      if(!f.appProperties?.goldyMemoryRecord)continue;
+      if(seen.has(f.appProperties.goldyMemoryRecord))throw problem('Duplicate memory record identity.');
+      seen.add(f.appProperties.goldyMemoryRecord);
+      const n=await readRecord(f);
+      if((n.text+'\n'+(n.document?.plain||'')).toLocaleLowerCase().includes(query)){
+        result.push({record_id:n.id,text:n.text,created:n.created,updated:n.updated,reminder:n.reminder||null,document:n.document?{title:n.document.title,plain:n.document.plain}:null,revision:n._driveVersion});
+        if(result.length>=limit)break;
+      }
+    }
+    return {records:result,limit_reached:result.length===limit};
+  }};
+}
+const reqId=z.string().regex(/^[A-Za-z0-9_-]{8,128}$/);
+const title=z.string().trim().min(1).max(250), content=z.string().max(200000);
+const reminderTime=z.string().datetime({offset:true});
+const timezone=z.literal('Australia/Hobart');
+const escaped=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+function dateParts(at){
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Hobart',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(at)).map(p=>[p.type,p.value]));
+  return {due:parts.year+'-'+parts.month+'-'+parts.day,dueTime:parts.hour+':'+parts.minute};
+}
+let writing=false;
+async function withWrite(fn){if(writing)throw problem('Another write is active; retry with the same request ID.');writing=true;try{return await fn()}finally{writing=false}}
+function makeServer(account){
+  const s=new McpServer({name:'goldy-apps',version:'1.0.0'});
+  const result=async fn=>{try{return {content:[{type:'text',text:JSON.stringify(await fn())}]}}catch(e){return {isError:true,content:[{type:'text',text:String(e?.message||'Operation failed.').slice(0,300)}]}}};
+  async function createNote(a,kind='note'){
+    const now=Date.now(),id='mcp_'+hash(account.uid+':'+a.request_id).slice(0,48);
+    const body=a.content?.trim()||'',text=kind==='document'?a.title:a.title+(body&&body!==a.title?'\n'+body:'');
+    const n={id,text,created:now,updated:now,category:null,remark:'',reminder:null};
+    if(kind==='document')n.document={kind:'rich-text-v1',title:a.title,plain:body,html:'<p>'+escaped(body).replace(/\r?\n/g,'</p><p>')+'</p>'};
+    if(kind==='reminder'){
+      const at=Date.parse(a.remind_at);if(!Number.isFinite(at))throw problem('Invalid reminder time.');
+      n.reminder={at,repeat:'none',method:'local',fired:false};Object.assign(n,dateParts(at));
+    }
+    const same=x=>x.text===n.text&&JSON.stringify(x.document??null)===JSON.stringify(n.document??null)&&((x.reminder?.at??null)===(n.reminder?.at??null))&&((x.reminder?.method??null)===(n.reminder?.method??null));
+    return withWrite(async()=>{const d=await authorizedDrive(account);if(n.reminder&&n.reminder.at<=Date.now()&&!await d.find(id))throw problem('Choose a future reminder time.');
+      const saved=await d.create(n,same);return {...saved,...(kind==='reminder'?{reminder_record_saved:true,notification_status:'not_scheduled',note:'Existing Magic Memory local timer may notify only while the app is open. Apple/system push has not been scheduled.'}:{})}});
+  }
+  s.registerTool('create_note',{description:'Create one note in the existing authorized Goldy Memory cloud library; never overwrites an existing record.',inputSchema:{title,content,request_id:reqId}},a=>result(()=>createNote(a)));
+  s.registerTool('create_reminder',{description:'Save one reminder record in Magic Memory; does not schedule Apple or background notifications.',inputSchema:{title,content,remind_at:reminderTime,timezone,request_id:reqId}},a=>result(()=>createNote(a,'reminder')));
+  s.registerTool('create_note_and_reminder',{description:'Save note and reminder as the same record; no duplicate note or external push.',inputSchema:{note:z.object({title,content}),reminder:z.object({remind_at:reminderTime,timezone}),request_id:reqId}},a=>result(()=>createNote({...a.note,...a.reminder,request_id:a.request_id},'reminder')));
+  s.registerTool('save_document',{description:'Save a plain text document using the existing rich-text-v1 memory structure; no arbitrary HTML.',inputSchema:{title,content:content.min(1),format:z.literal('plain_text'),request_id:reqId}},a=>result(()=>createNote(a,'document')));
+  s.registerTool('search_memory',{description:'Search only the existing verified Goldy Memory records; no full Drive search.',inputSchema:{query:z.string().trim().min(1).max(250),limit:z.number().int().min(1).max(20).default(10)},annotations:{readOnlyHint:true}},a=>result(async()=>{const d=await authorizedDrive(account);return d.search(a.query,a.limit)}));
+  return s;
+}
+const host=http.createServer(async(req,res)=>{
+  const path=(req.url||'').split('?')[0];
+  if(req.method==='GET'&&(path==='/'||path==='/healthz'))return json(res,200,{service:'Goldy Apps MCP',version,stage:'candidate',authorization:enabled()?'configured_unverified':'locked',data_sync_verified:false});
+  if(path!=='/mcp')return json(res,404,{error:'Not found'});
+  const expectedOrigin=E.RENDER_EXTERNAL_URL;
+  if(req.headers.origin&&req.headers.origin!==expectedOrigin)return json(res,403,{error:'Invalid Origin'});
+  if(!enabled())return json(res,503,{error:'Gateway locked. Goldy Account and scoped Drive authorization have not been configured.'});
+  let account;try{account=await goldyAuth(req)}catch{return json(res,401,{error:'Verified Goldy Account authorization required.'})}
+  if(req.method!=='POST') {res.setHeader('Allow','POST');return json(res,405,{error:'Stateless MCP supports POST only.'})}
+  if(!String(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'JSON required'});
+  let data='',size=0;
+  try{for await(const chunk of req){size+=chunk.length;if(size>1000000){json(res,413,{error:'Request too large'});return}data+=chunk.toString('utf8')}data=JSON.parse(data)}catch{return json(res,400,{error:'Invalid JSON'})}
+  const s=makeServer(account),t=new StreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
+  res.on('close',()=>{void t.close().catch(()=>{});void s.close().catch(()=>{})});
+  try{await s.connect(t);await t.handleRequest(req,res,data)}catch{if(!res.headersSent)json(res,500,{error:'MCP request failed.'})}
+});
+host.requestTimeout=45000;host.headersTimeout=15000;
+host.listen(Number(E.PORT||10000),'0.0.0.0',()=>console.log('Goldy Apps MCP candidate listening; authorization '+(enabled()?'configured':'locked')));
+process.on('SIGTERM',()=>host.close(()=>process.exit(0)));
