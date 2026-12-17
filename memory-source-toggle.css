@@ -1,0 +1,16 @@
+/* One-time copy of Drive's verified source selector. Only host scope changes. */
+#memorySource .seg{display:flex;background:#ede9e0;padding:3px;border-radius:12px;gap:2px;margin:10px 0}
+#memorySource .seg button{flex:1;min-width:0;border:0;background:transparent;padding:7px;font-size:13px}
+#memorySource .seg .active{background:white;color:var(--gold);font-weight:650;box-shadow:0 1px 4px #0001}
+/* Approved compact album toolbar; only image grids respond to pinch. */
+#memorySource .album-sources{padding:0;gap:4px;margin:0 0 4px;background:transparent}
+#memorySource .album-sources>button{font-size:12px;line-height:1.2;border:1px solid var(--gh-border);border-radius:6px;min-height:25px;height:25px;padding:0 2px;background:#fff;color:var(--gh-ink);box-shadow:none}
+#memorySource .album-sources>button{height:27px;min-height:27px}
+#memorySource .album-sources>button.active{background:var(--ga-selected);color:var(--gh-ink);font-weight:600}
+/* 20261217-1010: source tabs retain the original 27px height and 6px radius. */
+#memorySource .drive-photo-sources>button{display:flex;align-items:center;justify-content:center;min-width:0}
+#memorySource .drive-photo-sources .drive-source-inner{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;line-height:1.2}
+#memorySource .drive-photo-sources .drive-source-icon{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#memorySource .drive-photo-sources .drive-source-direction{width:9px;height:9px;flex:none;fill:currentColor}
+#memorySource .drive-photo-sources>button:not(.active){background:#ECEDEF;color:#858A92;border-color:#CDD1D6;box-shadow:none}
+#memorySource .drive-photo-sources>button.active{background:var(--ga-selected);color:var(--gh-ink);border-color:var(--gh-border)}
