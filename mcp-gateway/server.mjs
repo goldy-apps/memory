@@ -5,7 +5,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 
-const E = process.env, version = '20261217-2034';
+const E = process.env, version = '20261217-2047';
 const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','GOOGLE_REFRESH_TOKEN','GOLDY_DRIVE_PERMISSION_ID'];
 const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
 const driveFileScope='https://www.googleapis.com/auth/drive.file';
