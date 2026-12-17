@@ -21,7 +21,7 @@ export async function resolveAppRoot({api,list,account,app,allowCreate=false}){
   const sameName=await list("'"+parent+"' in parents and mimeType = '"+FOLDER+"' and name = '"+name+"'",2);
   const legacyName=await list("'"+parent+"' in parents and mimeType = '"+FOLDER+"' and name = 'Goldy Apps - "+LEGACY_ROOTS[app]+"'",2);
   if(sameName.length||legacyName.length)throw Error('Existing unverified directory; refusing to duplicate or adopt');
-  const created=await api('files?fields='+encodeURIComponent(fields),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:FOLDER,parents:[parent],appProperties:props})});
+  const created=await api('files?fields='+encodeURIComponent(fields),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:FOLDER,parents:[parent],appProperties:props,properties:{goldySystemRoot:'1',goldySystemApp:app},folderColorRgb:'#cc3a21',description:'系统数据，请勿删除 / System data — do not delete'})});
   if(!validId(created.id))throw Error('Directory creation not confirmed');
   roots=await lookup();
   if(roots.length!==1||roots[0].id!==created.id)throw Error('Directory identity not uniquely confirmed');
