@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { resolveAppRoot } from './app-drive-roots.mjs';
 import { createHash } from 'node:crypto';
 import { readJsonBody, publicRecord } from './request-utils.mjs';
 import { initializeOAuth } from './oauth-runtime.mjs';
@@ -58,15 +59,7 @@ async function authorizedDrive(account){
     }while(cursor);
     return rows;
   }
-  const googleRoot=await api('files/root?fields=id');
-  const roots=await list("'"+safeId(googleRoot.id)+"' in parents and mimeType = '"+folderType+"' and appProperties has { key='goldyMemoryOwner' and value='"+account.ownerKey+"' } and appProperties has { key='goldyMemoryRole' and value='root' }",2);
-  if(roots.length!==1)throw problem('Existing authorized Goldy Memory root is not uniquely accessible. No new root or wider permission has been requested.');
-  const root=safeId(roots[0].id);
-  async function verifyRoot(){
-    const f=await api('files/'+root+'?fields='+encodeURIComponent(fields));
-    if(f.trashed||f.mimeType!==folderType||f.appProperties?.goldyMemoryOwner!==account.ownerKey||f.appProperties?.goldyMemoryRole!=='root'||f.parents?.length!==1||f.parents[0]!==googleRoot.id)throw problem('Memory root identity changed.');
-  }
-  await verifyRoot();
+  const {root,verifyRoot}=await resolveAppRoot({api,list,account,app:'memory',allowCreate:false});
   async function find(recordId){
     await verifyRoot();
     if(!/^[A-Za-z0-9_-]{1,128}$/.test(recordId))throw problem('Invalid record identity.');
