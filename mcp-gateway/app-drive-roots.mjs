@@ -1,6 +1,7 @@
 // Goldy Apps directory policy. Run only after server-side user and Drive identity verification.
 // The registry follows the seven-app proposed layout. Do not widen OAuth scopes.
-export const APP_ROOTS=Object.freeze({drive:'魔法云盘',memory:'魔法记忆',english:'魔法英语',ledger:'魔法记账本',period:'魔法生理期',marketing:'魔法营销',destiny:'魔法命理'});
+export const APP_ROOTS=Object.freeze({drive:'Drive',memory:'Memory',english:'English',ledger:'Ledger',period:'Period',marketing:'Marketing',destiny:'Destiny'});
+const LEGACY_ROOTS=Object.freeze({drive:'魔法云盘',memory:'魔法记忆',english:'魔法英语',ledger:'魔法记账本',period:'魔法生理期',marketing:'魔法营销',destiny:'魔法命理'});
 const FOLDER='application/vnd.google-apps.folder';
 const validId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,250}$/.test(v);
 const fields='id,name,mimeType,parents,trashed,appProperties';
@@ -8,7 +9,7 @@ export async function resolveAppRoot({api,list,account,app,allowCreate=false}){
  if(!Object.hasOwn(APP_ROOTS,app)||!account?.uid||!/^[a-f0-9]{64}$/.test(account.ownerKey))throw Error('Invalid verified app/account');
  const googleRoot=await api('files/root?fields=id');
  if(!validId(googleRoot.id))throw Error('Invalid Google Drive root');
- const parent=googleRoot.id,name='Goldy Apps - '+APP_ROOTS[app];
+ const parent=googleRoot.id,name=APP_ROOTS[app];
  const props=app==='memory'?{goldyMemoryOwner:account.ownerKey,goldyMemoryRole:'root'}:{goldyAppsOwner:account.ownerKey,goldyAppsApp:app,goldyAppsRole:'root'};
  const filter="'"+parent+"' in parents and mimeType = '"+FOLDER+"' and "+Object.entries(props).map(([k,v])=>"appProperties has { key='"+k+"' and value='"+v+"' }").join(' and ');
  const lookup=()=>list(filter,2);
@@ -18,7 +19,8 @@ export async function resolveAppRoot({api,list,account,app,allowCreate=false}){
   // Memory must reuse its original root. Never create a replacement for inaccessible history.
   if(!allowCreate||app==='memory')throw Error('Existing authorized app root is not uniquely accessible');
   const sameName=await list("'"+parent+"' in parents and mimeType = '"+FOLDER+"' and name = '"+name+"'",2);
-  if(sameName.length)throw Error('Existing unverified directory; refusing to duplicate or adopt');
+  const legacyName=await list("'"+parent+"' in parents and mimeType = '"+FOLDER+"' and name = 'Goldy Apps - "+LEGACY_ROOTS[app]+"'",2);
+  if(sameName.length||legacyName.length)throw Error('Existing unverified directory; refusing to duplicate or adopt');
   const created=await api('files?fields='+encodeURIComponent(fields),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:FOLDER,parents:[parent],appProperties:props})});
   if(!validId(created.id))throw Error('Directory creation not confirmed');
   roots=await lookup();
