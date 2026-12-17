@@ -2,6 +2,14 @@
 (function(g){'use strict';
 const API='https://goldy-apps-launch.onrender.com/memory/reminders';
 const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(id);
+async function readiness(){
+ try{
+  const response=await fetch(API+'/health',{method:'GET',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(10000)});
+  const data=await response.json().catch(()=>({}));
+  return {ready:response.ok&&data.app==='memory'&&data.ready===true&&data.persistent===true&&data.scheduler===true};
+ }catch{return {ready:false}}
+}
+
 async function request(action,id,options={}){
  if(!validId(id))throw Error('invalid reminder id');
  const account=await g.GoldyAccount?.whenReady?.();
@@ -21,10 +29,11 @@ async function schedule(id,at,frequency='none'){
  const interval=config.interval??1,endAt=config.endAt??null,timeZone=config.timeZone||Intl.DateTimeFormat().resolvedOptions().timeZone;
  if(!Number.isSafeInteger(interval)||interval<1||interval>30||(endAt!==null&&(!Number.isSafeInteger(endAt)||endAt<at))||(config.repeat==='none'&&(interval!==1||endAt!==null)))throw Error('invalid frequency');
  if(!('Notification'in g)||Notification.permission!=='granted')throw Error('notification permission required');
+ if(!(await readiness()).ready)throw Error('reminder service not ready');
  const r=await request('schedule',id,{at,repeat:config.repeat,interval,timeZone,endAt});
  if(r.state!=='scheduled'||r.at!==at||r.repeat!==config.repeat||r.interval!==interval||r.timeZone!==timeZone||r.endAt!==endAt)throw Error('schedule not confirmed');
  return r;
 }
 async function cancel(id){const r=await request('cancel',id);if(r.state!=='cancelled')throw Error('cancellation not confirmed');return r}
-g.GoldyMemoryPush=Object.freeze({schedule,cancel,status:id=>request('status',id)});
+g.GoldyMemoryPush=Object.freeze({readiness,schedule,cancel,status:id=>request('status',id)});
 })(window);
