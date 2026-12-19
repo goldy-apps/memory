@@ -15,3 +15,31 @@ test('runtime rejects malformed or unknown opaque tokens before account access',
  const auth={async getUser(){calls++;throw Error('must not call')}};
  const r=makeRuntime({config:runtimeConfig(env),auth,db});assert.equal(await r.authenticate('Bearer invalid'),null);assert.equal(await r.authenticate('Bearer '+'a'.repeat(43)),null);assert.equal(calls,0);
 });
+
+
+test('OAuth revocation requires a verified current Goldy Account bearer',async()=>{
+ const {Readable}=await import('node:stream');
+ const db={collection:n=>({doc:k=>n+'/'+k}),runTransaction:async fn=>fn({get:async()=>({exists:false})})};
+ let checks=0;
+ const auth={
+  async verifyIdToken(token,checkRevoked){
+   checks++;assert.equal(checkRevoked,true);
+   if(token!=='valid-firebase-token')throw Error('invalid token');
+   return {uid:'uid-a',email_verified:true,aud:'goldy-apps-account',iss:'https://securetoken.google.com/goldy-apps-account'};
+  },
+  async getUser(uid){return {uid,emailVerified:true,disabled:false}}
+ };
+ const runtime=makeRuntime({config:runtimeConfig(env),auth,db});
+ async function revoke(authorization){
+  const req=Readable.from(['client_id=chat&token=invalid-token']);
+  Object.assign(req,{url:'/oauth/revoke',method:'POST',headers:{'content-type':'application/x-www-form-urlencoded',...(authorization?{authorization}:{})}});
+  let status;const res={headersSent:false,writeHead(s){status=s;this.headersSent=true},end(){}};
+  await runtime.http(req,res);return status;
+ }
+ assert.equal(await revoke(),403);
+ assert.equal(checks,0);
+ assert.equal(await revoke('Bearer forged-identity-not-verified'),403);
+ assert.equal(checks,1);
+ assert.equal(await revoke('Bearer valid-firebase-token'),200);
+ assert.equal(checks,2);
+});
