@@ -27,6 +27,7 @@ export async function initializeDriveLink(env){
    const user=await auth.getUser(claims.uid);
    return user.uid===config.uid&&user.emailVerified===true&&user.disabled!==true?{uid:user.uid,emailVerified:true,disabled:false}:null;
   },
+  getGrant:uid=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.get(uid)},
   saveGrant:(uid,grant)=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.save(uid,grant)}
  });
 }
