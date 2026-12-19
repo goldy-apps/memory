@@ -31,7 +31,15 @@ export function makeRuntime({config,auth,db}){
  };
  const store=createGrantStore(db),consent=createConsentFlow({store:createConsentStore(db),origin,allowedUid,verifyIdentity});
  const protocol=createOAuthProtocol({issuer:origin,resource,client,store,verifyConsent:(r,c)=>consent.verify(r,c)});
- const http=createOAuthHttp({protocol,consent,origin,verifyRevocationIdentity:async()=>allowedUid});
+ const http=createOAuthHttp({protocol,consent,origin,verifyRevocationIdentity:async req=>{
+  // A client-provided UID or a known refresh token is not proof of account ownership.
+  const m=String(req.headers?.authorization||'').match(/^Bearer ([A-Za-z0-9._-]{20,10000})$/);
+  if(!m)return null;
+  try{
+   const user=await verifyIdentity(m[1]);
+   return user?.uid===allowedUid&&user.emailVerified===true&&user.disabled!==true?user.uid:null;
+  }catch{return null}
+ }});
  return {http,
   getDriveGrant:uid=>drive.get(owner(uid)),
   saveDriveGrant:(uid,grant,options)=>drive.save(owner(uid),grant,options),
