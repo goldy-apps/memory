@@ -235,7 +235,7 @@ const host=http.createServer(async(req,res)=>{
   }
   if(path==='/email/oauth-config'&&req.method==='GET'){
     const publicClientId=String(E.GOOGLE_CLIENT_ID||'').trim();
-    if(!/^[a-zA-Z0-9_-]+\\.apps\\.googleusercontent\\.com$/.test(publicClientId))return json(res,503,{error:'Gmail OAuth client is not configured.'});
+    if(!/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(publicClientId))return json(res,503,{error:'Gmail OAuth client is not configured.'});
     return json(res,200,{gmailClientId:publicClientId});
   }
   if(path==='/email/send'&&req.method==='OPTIONS'){
