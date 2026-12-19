@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createDriveLinkFlow,DRIVE_LINK_CALLBACK_PATH} from './drive-oauth-link.mjs';
 import {DRIVE_FILE_SCOPE} from './drive-grants.mjs';
 
-function setup({scope=DRIVE_FILE_SCOPE,identity='account-a',root=true}={}){
+async function setup({scope=DRIVE_FILE_SCOPE,identity='account-a',root=true}={}){
  const rows=new Map(),saved=[];
  const db={collection:name=>({doc:key=>name+':'+key}),runTransaction:fn=>fn({
   get:async key=>({exists:rows.has(key),data:()=>rows.get(key)}),
