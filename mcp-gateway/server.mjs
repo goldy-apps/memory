@@ -237,6 +237,14 @@ const host=http.createServer(async(req,res)=>{
     if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'Invalid Origin'});
     res.writeHead(204);return res.end();
   }
+  if(path==='/drive/oauth/status'){
+    if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'Invalid Origin'});
+    if(req.method==='OPTIONS'){res.writeHead(204);return res.end();}
+    if(req.method!=='POST'){res.setHeader('Allow','POST, OPTIONS');return json(res,405,{error:'Unsupported method'});}
+    if(!driveLink)return json(res,503,{error:'Drive OAuth linking is not enabled.'});
+    const result=await driveLink.status(req.headers.authorization);
+    return json(res,result.status,result.body);
+  }
   if(path==='/drive/oauth/start'){
     if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'Invalid Origin'});
     if(req.method==='OPTIONS'){res.writeHead(204);return res.end();}
