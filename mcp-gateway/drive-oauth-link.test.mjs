@@ -27,7 +27,7 @@ async function setup({scope=DRIVE_FILE_SCOPE,identity='account-a',root=true}={})
  // Drive root ownership is checked against the exact SHA-256 of the verified UID.
  const owner=(await import('node:crypto')).createHash('sha256').update('uid:uid-a').digest('hex');
  const wrapped=async(u,o)=>{const r=await fetcher(u,o);if(String(u).includes('/files?')){const x=await r.json();if(x.files?.[0])x.files[0].appProperties.goldyMemoryOwner=owner;return {ok:true,json:async()=>x}}return r};
- const flow=createDriveLinkFlow({db,clientId:'existing-client',clientSecret:'test-secret',origin:'https://gateway.test',verifyIdentity:async token=>token==='valid-firebase-token'?{uid:'uid-a',emailVerified:true,disabled:false}:null,saveGrant:async(uid,grant)=>saved.push({uid,grant}),fetcher:wrapped});
+ const flow=createDriveLinkFlow({db,clientId:'existing-client',clientSecret:'test-secret',origin:'https://gateway.test',verifyIdentity:async token=>token==='valid-firebase-token'?{uid:'uid-a',emailVerified:true,disabled:false}:null,getGrant:async uid=>{assert.equal(uid,'uid-a');return saved.length?{status:'active',refreshToken:'not-for-browser'}:{status:'missing'}},saveGrant:async(uid,grant)=>saved.push({uid,grant}),fetcher:wrapped});
  return {flow,rows,saved};
 }
 test('Drive link uses authenticated identity, 5-minute one-time state and PKCE',async()=>{
@@ -64,4 +64,18 @@ test('Drive link rejects malformed, replayed and denied callbacks',async()=>{
  assert.equal((await flow.complete({state,error:'access_denied'})).status,403);
  assert.equal((await flow.complete({state,code:'4/google-code'})).status,400);
  assert.equal(saved.length,0);
+});
+
+test('Drive linking status requires a verified account and never returns Google credentials',async()=>{
+ const {flow}=await setup();
+ assert.equal((await flow.status('Bearer invalid')).status,401);
+ let r=await flow.status('Bearer valid-firebase-token');
+ assert.equal(r.status,200);
+ assert.deepEqual(r.body,{status:'missing'});
+ const start=await flow.begin('Bearer valid-firebase-token');
+ const state=new URL(start.body.authorization_url).searchParams.get('state');
+ assert.equal((await flow.complete({state,code:'4/google-code'})).status,200);
+ r=await flow.status('Bearer valid-firebase-token');
+ assert.deepEqual(r.body,{status:'active'});
+ assert.equal(JSON.stringify(r).includes('not-for-browser'),false);
 });
