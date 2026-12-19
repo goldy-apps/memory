@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readJsonBody, publicRecord } from './request-utils.mjs';
 import { isDriveFileScope } from './drive-grants.mjs';
 import { initializeOAuth } from './oauth-runtime.mjs';
+import { initializeDriveLink } from './drive-link-runtime.mjs';
 import { isOAuthPath } from './oauth-http.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -219,6 +220,8 @@ function makeServer(account){
 }
 let oauth=null;
 try{oauth=await initializeOAuth(E)}catch{console.error('OAuth initialization failed; gateway remains locked.')}
+let driveLink=null;
+try{driveLink=await initializeDriveLink(E)}catch{console.error('Drive linking initialization failed; Drive linking remains locked.')}
 const staging=()=>E.GOLDY_STAGING_FIREBASE_BEARER==='true'&&E.GOLDY_OAUTH_ENABLED!=='true';
 const gatewayReady=()=>enabled()&&(!!oauth||staging());
 const host=http.createServer(async(req,res)=>{
@@ -238,17 +241,17 @@ const host=http.createServer(async(req,res)=>{
     if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'Invalid Origin'});
     if(req.method==='OPTIONS'){res.writeHead(204);return res.end();}
     if(req.method!=='POST'){res.setHeader('Allow','POST, OPTIONS');return json(res,405,{error:'Unsupported method'});}
-    if(!oauth?.driveLink||!gatewayReady())return json(res,503,{error:'Drive OAuth linking is not enabled.'});
-    const result=await oauth.driveLink.begin(req.headers.authorization);
+    if(!driveLink)return json(res,503,{error:'Drive OAuth linking is not enabled.'});
+    const result=await driveLink.begin(req.headers.authorization);
     return json(res,result.status,result.body);
   }
   if(path==='/drive/oauth/callback'){
     if(req.method!=='GET'){res.setHeader('Allow','GET');return json(res,405,{error:'Unsupported method'});}
-    if(!oauth?.driveLink||!gatewayReady())return json(res,503,{error:'Drive OAuth linking is not enabled.'});
+    if(!driveLink)return json(res,503,{error:'Drive OAuth linking is not enabled.'});
     let url;
     try{url=new URL(req.url,E.RENDER_EXTERNAL_URL)}catch{return json(res,400,{error:'Invalid callback'});}
     if(['state','code','error'].some(k=>url.searchParams.getAll(k).length>1))return json(res,400,{error:'Invalid callback'});
-    const result=await oauth.driveLink.complete({state:url.searchParams.get('state'),code:url.searchParams.get('code'),error:url.searchParams.get('error')});
+    const result=await driveLink.complete({state:url.searchParams.get('state'),code:url.searchParams.get('code'),error:url.searchParams.get('error')});
     const success=result.status===200;
     res.writeHead(success?200:400,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"});
     return res.end('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Goldy Apps 云端授权</title><body><main><h1>'+ (success?'Google Drive 绑定成功':'Google Drive 绑定未完成')+'</h1><p>'+(success?'已安全绑定至当前 Goldy Account，可以关闭此页面。':'授权未成功，请返回 Goldy Apps 检查权限后重试。')+'</p></main></body></html>');
