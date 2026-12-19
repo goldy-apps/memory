@@ -185,9 +185,30 @@ function makeServer(account){
 let oauth=null;
 try{oauth=await initializeOAuth(E)}catch{console.error('OAuth initialization failed; gateway remains locked.')}
 const staging=()=>E.GOLDY_STAGING_FIREBASE_BEARER==='true'&&E.GOLDY_OAUTH_ENABLED!=='true';
+async function emailAccount(req){
+  if(oauth){
+    const grant=await oauth.authenticate(req.headers.authorization);
+    if(!grant)throw problem('Verified Goldy Account authorization required.');
+    return {uid:grant.uid,ownerKey:hash('uid:'+grant.uid)};
+  }
+  if(staging())return goldyAuth(req);
+  throw problem('Email authorization is locked pending verified integration.');
+}
 const gatewayReady=()=>enabled()&&(!!oauth||staging());
 const host=http.createServer(async(req,res)=>{
   const path=(req.url||'').split('?')[0];
+  if(path==='/email/send'){
+    if(req.method!=='POST'){res.setHeader('Allow','POST');return json(res,405,{error:'POST required'})}
+    if(!sesReady())return json(res,503,{error:'Amazon SES is not configured.'});
+    if(!String(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'JSON required'});
+    try{await emailAccount(req)}catch{return json(res,401,{error:'Verified Goldy Account authorization required.'})}
+    let data;
+    try{data=await readJsonBody(req)}catch(e){return json(res,e.status===413?413:400,{error:e.status===413?'Request too large':'Invalid JSON'})}
+    try{
+      const input=z.object({to:z.string().email(),subject:title,text:content.min(1).max(200000),html:content.max(500000).optional()}).parse(data);
+      return json(res,200,await sendSesEmail(input));
+    }catch(e){return json(res,400,{error:String(e?.message||'Invalid email request').slice(0,300)})}
+  }
   if(req.method==='GET'&&(path==='/'||path==='/healthz'))return json(res,200,{service:'Goldy Apps MCP',version,stage:'candidate',authorization:gatewayReady()?'configured_unverified':'locked',email:sesReady()?'ses_configured':'ses_unconfigured',data_sync_verified:false});
   if(isOAuthPath(path)){
     if(!oauth||!gatewayReady())return json(res,503,{error:'OAuth authorization is locked pending verified integration.'});
