@@ -51,3 +51,9 @@ No paid plan or new storage is required for the locked candidate; Render free us
 
 ## 20261217-2107 follow-up
 - 2106 passed all 33 tests; the audit exposed additional moderate Hono advisories fixed in 2.1.6. Updated override to 2.1.6; verify production audit and deployment before claiming remediation. Authorization remains locked.
+
+## 20261219-2137 — per-account Drive grant candidate
+- Uses the existing trusted Goldy Account Firebase Admin connection and a server-only `goldyMcpDriveGrantsV1` collection. Firestore client rules must deny browser reads/writes to this collection. No account, project, database provisioning, or Memory-record migration.
+- `GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY` must represent 32 bytes (standard base64, unpadded base64url, or hex) in Render secrets. Keep release flags and the existing owner allowlist unchanged. The application now starts without a global Drive refresh token. A previously configured single-owner grant can be reused once if Google verifies the exact scope and bound Drive identity; a revoke blocks this automatic import. Staging identity remains available where previously configured but is not a Drive authorization fallback.
+- The authenticated `GET /drive/grant` returns only status; `DELETE /drive/grant` removes this gateway's stored grant without removing Google-wide consent or any files. No credential is returned. No public connect endpoint added; an account without existing compatible server consent still needs a verified link flow.
+- Unit tests verify encrypted storage, UID binding, restricted scope and revocation locally; real consent, Firestore rules, cross-account isolation, real Drive read/write and revocation must be verified independently before calling this a production integration.

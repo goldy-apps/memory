@@ -1,4 +1,5 @@
 // Candidate runtime: existing Goldy Account project only. No provisioning or billing changes.
+import {createDriveGrantStore,driveEncryptionKey} from './drive-grants.mjs';
 import {createGrantStore} from './firestore-grants.mjs';
 import {createConsentFlow,createConsentStore} from './oauth-consent.mjs';
 import {createOAuthProtocol} from './oauth-protocol.mjs';
@@ -13,10 +14,12 @@ export function runtimeConfig(env){
  try{key=JSON.parse(env.GOLDY_OAUTH_SERVICE_ACCOUNT_JSON);uris=JSON.parse(env.GOLDY_OAUTH_REDIRECT_URIS)}catch{throw Error('OAuth configuration invalid')}
  if(key.project_id!==project||key.type!=='service_account'||typeof key.client_email!=='string'||typeof key.private_key!=='string'||
     !Array.isArray(uris)||!uris.length||uris.some(x=>{try{const u=new URL(x);return u.protocol!=='https:'||!!u.hash||!!u.username||!!u.password}catch{return true}}))throw Error('OAuth configuration invalid');
- return {project,origin,resource,allowedUid:env.GOLDY_ALLOWED_UID,client:{id:env.GOLDY_OAUTH_CLIENT_ID,redirectUris:uris},key};
+ return {project,origin,resource,allowedUid:env.GOLDY_ALLOWED_UID,client:{id:env.GOLDY_OAUTH_CLIENT_ID,redirectUris:uris},key,driveKey:driveEncryptionKey(env.GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY)};
 }
 export function makeRuntime({config,auth,db}){
  const {allowedUid,client,origin,resource}=config;
+ const drive=createDriveGrantStore(db,config.driveKey);
+ const owner=uid=>{if(uid!==allowedUid)throw Error('Goldy Account does not match the authorized account.');return uid};
  const verifyIdentity=async idToken=>{
   const claims=await auth.verifyIdToken(idToken,true);
   if(claims.uid!==allowedUid||claims.email_verified!==true||claims.aud!==project||claims.iss!=='https://securetoken.google.com/'+project)return null;
@@ -29,7 +32,11 @@ export function makeRuntime({config,auth,db}){
  const store=createGrantStore(db),consent=createConsentFlow({store:createConsentStore(db),origin,allowedUid,verifyIdentity});
  const protocol=createOAuthProtocol({issuer:origin,resource,client,store,verifyConsent:(r,c)=>consent.verify(r,c)});
  const http=createOAuthHttp({protocol,consent,origin,verifyRevocationIdentity:async()=>allowedUid});
- return {http,resourceMetadata:origin+'/.well-known/oauth-protected-resource/mcp',async authenticate(header){
+ return {http,
+  getDriveGrant:uid=>drive.get(owner(uid)),
+  saveDriveGrant:(uid,grant,options)=>drive.save(owner(uid),grant,options),
+  revokeDriveGrant:uid=>drive.revoke(owner(uid)),
+  resourceMetadata:origin+'/.well-known/oauth-protected-resource/mcp',async authenticate(header){
   const m=String(header||'').match(/^Bearer ([A-Za-z0-9_-]{43})$/);
   if(!m)return null;
   const grant=await protocol.authenticate(m[1],allowedUid);

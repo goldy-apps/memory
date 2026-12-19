@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { readJsonBody, publicRecord } from './request-utils.mjs';
+import { isDriveFileScope } from './drive-grants.mjs';
 import { initializeOAuth } from './oauth-runtime.mjs';
 import { isOAuthPath } from './oauth-http.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -8,8 +9,8 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 
-const E = process.env, version = '20261217-2107';
-const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','GOOGLE_REFRESH_TOKEN','GOLDY_DRIVE_PERMISSION_ID'];
+const E = process.env, version = '20261219-2137';
+const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID'];
 const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
 const sesReady = () => Boolean(E.AWS_REGION && E.AWS_ACCESS_KEY_ID && E.AWS_SECRET_ACCESS_KEY && E.SES_FROM_EMAIL);
 let sesClient;
@@ -37,7 +38,6 @@ async function sendSesEmail({to,subject,text,html}){
   }));
   return {status:'sent',message_id:response.MessageId||null,provider:'amazon-ses',sandbox: E.SES_SANDBOX==='true'};
 }
-const driveFileScope='https://www.googleapis.com/auth/drive.file';
 const folderType='application/vnd.google-apps.folder';
 const fields='id,name,mimeType,parents,trashed,appProperties,version,modifiedTime';
 const hash = s=>createHash('sha256').update(s).digest('hex');
@@ -63,15 +63,35 @@ async function goldyAuth(req){
   if(lookup.users?.length!==1||user.localId!==claim.sub||user.emailVerified!==true||user.disabled===true)throw problem('Goldy Account verification failed.');
   return {uid:user.localId,ownerKey:hash('uid:'+user.localId)};
 }
-async function authorizedDrive(account){
-  const form=new URLSearchParams({client_id:E.GOOGLE_CLIENT_ID,client_secret:E.GOOGLE_CLIENT_SECRET,refresh_token:E.GOOGLE_REFRESH_TOKEN,grant_type:'refresh_token'});
+async function driveConnection(grant){
+  if(!E.GOOGLE_CLIENT_ID||!E.GOOGLE_CLIENT_SECRET)throw problem('Drive authorization is not configured.');
+  const form=new URLSearchParams({client_id:E.GOOGLE_CLIENT_ID,client_secret:E.GOOGLE_CLIENT_SECRET,refresh_token:grant.refreshToken,grant_type:'refresh_token'});
   const t=await (await call('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form})).json();
-  const scopes=String(t.scope||'').split(/\s+/);
-  if(!t.access_token||!scopes.includes(driveFileScope)||scopes.some(s=>s.startsWith('https://www.googleapis.com/auth/drive')&&s!==driveFileScope))throw problem('A verified, limited drive.file grant is required. Wider Drive permissions are not accepted.');
+  if(typeof t.access_token!=='string'||!t.access_token||!isDriveFileScope(t.scope))throw problem('A verified, limited drive.file grant is required.');
   const headers={Authorization:'Bearer '+t.access_token};
   const api=async(path,opts={})=>(await call('https://www.googleapis.com/drive/v3/'+path,{...opts,headers:{...headers,...opts.headers}})).json();
   const identity=await api('about?fields=user(permissionId)');
-  if(identity.user?.permissionId!==E.GOLDY_DRIVE_PERMISSION_ID)throw problem('The linked Drive account does not match Goldy Account binding.');
+  if(identity.user?.permissionId!==grant.permissionId)throw problem('The linked Drive account does not match Goldy Account binding.');
+  return {headers,api,scope:t.scope};
+}
+async function authorizedDrive(account){
+  if(!oauth)throw problem('Per-account Drive authorization is not available.');
+  let grant;
+  try{grant=await oauth.getDriveGrant(account.uid)}catch{throw problem('Drive authorization could not be verified.')}
+  if(grant.status==='revoked')throw problem('Drive authorization has been revoked.');
+  if(grant.status==='missing'){
+    // Reuse only the previous, explicitly configured single-owner grant.
+    // Validate Google scope and account before saving it; never bypass a revoke.
+    if(account.uid!==E.GOLDY_ALLOWED_UID||!E.GOOGLE_REFRESH_TOKEN||!E.GOLDY_DRIVE_PERMISSION_ID)throw problem('No scoped Drive grant is linked to this Goldy Account.');
+    const legacy={refreshToken:E.GOOGLE_REFRESH_TOKEN,permissionId:E.GOLDY_DRIVE_PERMISSION_ID};
+    const checked=await driveConnection(legacy);
+    try{
+      await oauth.saveDriveGrant(account.uid,{...legacy,scope:checked.scope},{ifMissing:true});
+      grant=await oauth.getDriveGrant(account.uid);
+    }catch{throw problem('Drive authorization could not be saved.')}
+  }
+  if(grant.status!=='active')throw problem('No active Drive grant is linked to this Goldy Account.');
+  const {headers,api}=await driveConnection(grant);
   async function list(q,cap=500){
     let cursor='',rows=[],seen=new Set();
     do{
@@ -197,6 +217,19 @@ async function emailAccount(req){
 const gatewayReady=()=>enabled()&&(!!oauth||staging());
 const host=http.createServer(async(req,res)=>{
   const path=(req.url||'').split('?')[0];
+  if(path==='/drive/grant'){
+    if(!oauth||!gatewayReady())return json(res,503,{error:'Per-account Drive authorization is not available.'});
+    if(req.headers.origin&&req.headers.origin!==E.RENDER_EXTERNAL_URL)return json(res,403,{error:'Invalid Origin'});
+    if(req.method!=='GET'&&req.method!=='DELETE'){res.setHeader('Allow','GET, DELETE');return json(res,405,{error:'Unsupported method'});}
+    let identity;
+    try{identity=await oauth.authenticate(req.headers.authorization)}catch{}
+    if(!identity)return json(res,401,{error:'Verified Goldy Account authorization required.'});
+    try{
+      if(req.method==='DELETE'){await oauth.revokeDriveGrant(identity.uid);return json(res,200,{status:'revoked'});}
+      const {status}=await oauth.getDriveGrant(identity.uid);
+      return json(res,200,{status});
+    }catch{return json(res,503,{error:'Drive authorization could not be verified.'});}
+  }
   if(path==='/email/send'){
     if(req.method!=='POST'){res.setHeader('Allow','POST');return json(res,405,{error:'POST required'})}
     if(!sesReady())return json(res,503,{error:'Amazon SES is not configured.'});
