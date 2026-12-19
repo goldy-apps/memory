@@ -6,7 +6,7 @@ const stateCollection='goldyMcpDriveLinkV1';
 const site='https://goldy-apps.github.io';
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const token=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{32,256}$/.test(s);
-const googleValue=s=>typeof s==='string'&&s.length>=8&&s.length<=8192&&!/[\\s\\x00-\\x1f]/.test(s);
+const googleValue=s=>typeof s==='string'&&s.length>=8&&s.length<=8192&&!/[\s\x00-\x1f]/.test(s);
 const validId=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{1,250}$/.test(s);
 const reply=(status,body)=>({status,body,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
 const fail=(status=400)=>reply(status,{error:status===503?'temporarily_unavailable':'invalid_request'});
