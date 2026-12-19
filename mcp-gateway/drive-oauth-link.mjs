@@ -11,7 +11,7 @@ const validId=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{1,250}$/.test(s);
 const reply=(status,body)=>({status,body,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
 const fail=(status=400)=>reply(status,{error:status===503?'temporarily_unavailable':'invalid_request'});
 const folder='application/vnd.google-apps.folder';
-export function createDriveLinkFlow({db,verifyIdentity,saveGrant,clientId,clientSecret,origin,callbackUri=origin+callbackPath,fetcher=fetch,clock=Date.now}){
+export function createDriveLinkFlow({db,verifyIdentity,saveGrant,getGrant,clientId,clientSecret,origin,callbackUri=origin+callbackPath,fetcher=fetch,clock=Date.now}){
  if(typeof db?.runTransaction!=='function'||typeof verifyIdentity!=='function'||typeof saveGrant!=='function'||
   !clientId||!clientSecret||!origin?.startsWith('https://')||callbackUri!==origin+callbackPath)throw Error('Drive OAuth linking configuration invalid');
  const row=state=>db.collection(stateCollection).doc(hash(state));
@@ -20,13 +20,28 @@ export function createDriveLinkFlow({db,verifyIdentity,saveGrant,clientId,client
   if(!response.ok)throw Error('Google authorization unavailable');
   return response.json();
  };
+ async function identityFromBearer(bearer){
+  const m=String(bearer||'').match(/^Bearer ([A-Za-z0-9._-]{20,10000})$/);
+  if(!m)return null;
+  try{
+   const account=await verifyIdentity(m[1]);
+   return account?.uid&&account.emailVerified===true&&account.disabled!==true?account:null;
+  }catch{return null}
+ }
  return {
+  async status(bearer){
+   if(typeof getGrant!=='function')return fail(503);
+   const identity=await identityFromBearer(bearer);
+   if(!identity)return fail(401);
+   try{
+    const record=await getGrant(identity.uid);
+    // Never return the encrypted or decrypted Google credential to a browser.
+    return reply(200,{status:['active','missing','revoked'].includes(record?.status)?record.status:'missing'});
+   }catch{return fail(503)}
+  },
   async begin(bearer){
-   const m=String(bearer||'').match(/^Bearer ([A-Za-z0-9._-]{20,10000})$/);
-   if(!m)return fail(401);
-   let identity;
-   try{identity=await verifyIdentity(m[1])}catch{return fail(401)}
-   if(!identity?.uid||identity.emailVerified!==true||identity.disabled===true)return fail(401);
+   const identity=await identityFromBearer(bearer);
+   if(!identity)return fail(401);
    const state=randomBytes(32).toString('base64url');
    const verifier=randomBytes(32).toString('base64url');
    const challenge=createHash('sha256').update(verifier).digest('base64url');
