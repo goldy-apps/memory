@@ -6,10 +6,37 @@ import { isOAuthPath } from './oauth-http.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
+import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 
 const E = process.env, version = '20261217-2107';
 const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','GOOGLE_REFRESH_TOKEN','GOLDY_DRIVE_PERMISSION_ID'];
 const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
+const sesReady = () => Boolean(E.AWS_REGION && E.AWS_ACCESS_KEY_ID && E.AWS_SECRET_ACCESS_KEY && E.SES_FROM_EMAIL);
+let sesClient;
+function getSesClient(){
+  if(!sesReady()) throw problem('Amazon SES is not configured on this service.');
+  sesClient ??= new SESv2Client({
+    region:E.AWS_REGION,
+    credentials:{
+      accessKeyId:E.AWS_ACCESS_KEY_ID,
+      secretAccessKey:E.AWS_SECRET_ACCESS_KEY,
+      ...(E.AWS_SESSION_TOKEN?{sessionToken:E.AWS_SESSION_TOKEN}:{})
+    }
+  });
+  return sesClient;
+}
+async function sendSesEmail({to,subject,text,html}){
+  const content={Simple:{
+    Subject:{Data:subject,Charset:'UTF-8'},
+    Body:{Text:{Data:text,Charset:'UTF-8'},...(html?{Html:{Data:html,Charset:'UTF-8'}}:{})}
+  }};
+  const response=await getSesClient().send(new SendEmailCommand({
+    FromEmailAddress:E.SES_FROM_EMAIL,
+    Destination:{ToAddresses:[to]},
+    Content:content
+  }));
+  return {status:'sent',message_id:response.MessageId||null,provider:'amazon-ses',sandbox: E.SES_SANDBOX==='true'};
+}
 const driveFileScope='https://www.googleapis.com/auth/drive.file';
 const folderType='application/vnd.google-apps.folder';
 const fields='id,name,mimeType,parents,trashed,appProperties,version,modifiedTime';
@@ -150,6 +177,7 @@ function makeServer(account){
   s.registerTool('create_reminder',{description:'Save one reminder record in Magic Memory; does not schedule Apple or background notifications.',inputSchema:{title,content,remind_at:reminderTime,timezone,request_id:reqId}},a=>result(()=>createNote(a,'reminder')));
   s.registerTool('create_note_and_reminder',{description:'Save note and reminder as the same record; no duplicate note or external push.',inputSchema:{note:z.object({title,content}),reminder:z.object({remind_at:reminderTime,timezone}),request_id:reqId}},a=>result(()=>createNote({...a.note,...a.reminder,request_id:a.request_id},'reminder')));
   s.registerTool('save_document',{description:'Save a plain text document using the existing rich-text-v1 memory structure; no arbitrary HTML.',inputSchema:{title,content:content.min(1),format:z.literal('plain_text'),request_id:reqId}},a=>result(()=>createNote(a,'document')));
+  s.registerTool('send_email',{description:'Send one email through the configured Amazon SES identity. This tool does not read mail, delete mail, or modify existing records.',inputSchema:{to:z.string().email(),subject:title,text:content.min(1).max(200000),html:content.max(500000).optional()}},a=>result(async()=>sendSesEmail(a)));
   s.registerTool('search_memory',{description:'Search only the existing verified Goldy Memory records; no full Drive search.',inputSchema:{query:z.string().trim().min(1).max(250),limit:z.number().int().min(1).max(20).default(10)},annotations:{readOnlyHint:true}},a=>result(async()=>{const d=await authorizedDrive(account);return d.search(a.query,a.limit)}));
   s.registerTool('get_memory_record',{description:'Read one existing Goldy Memory record by its stable record ID, only inside the verified account folder.',inputSchema:{record_id:z.string().regex(/^[A-Za-z0-9_-]{1,128}$/)},annotations:{readOnlyHint:true}},a=>result(async()=>{const d=await authorizedDrive(account);const f=await d.find(a.record_id);return f?{status:'found',record:publicRecord(await d.readRecord(f))}:{status:'not_found'}}));
   return s;
@@ -160,7 +188,7 @@ const staging=()=>E.GOLDY_STAGING_FIREBASE_BEARER==='true'&&E.GOLDY_OAUTH_ENABLE
 const gatewayReady=()=>enabled()&&(!!oauth||staging());
 const host=http.createServer(async(req,res)=>{
   const path=(req.url||'').split('?')[0];
-  if(req.method==='GET'&&(path==='/'||path==='/healthz'))return json(res,200,{service:'Goldy Apps MCP',version,stage:'candidate',authorization:gatewayReady()?'configured_unverified':'locked',data_sync_verified:false});
+  if(req.method==='GET'&&(path==='/'||path==='/healthz'))return json(res,200,{service:'Goldy Apps MCP',version,stage:'candidate',authorization:gatewayReady()?'configured_unverified':'locked',email:sesReady()?'ses_configured':'ses_unconfigured',data_sync_verified:false});
   if(isOAuthPath(path)){
     if(!oauth||!gatewayReady())return json(res,503,{error:'OAuth authorization is locked pending verified integration.'});
     return oauth.http(req,res);
