@@ -13,7 +13,8 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "zod": "4.6.7",
-    "firebase-admin": "14.7.0"
+    "firebase-admin": "14.7.0",
+    "@aws-sdk/client-sesv2": "3.943.0"
   },
   "overrides": {
     "@hono/node-server": "2.1.6"
