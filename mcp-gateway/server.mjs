@@ -86,6 +86,7 @@ async function verifiedEmailAccount(req){
   const lookup=await (await call(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token})})).json();
   const user=lookup.users?.[0];
   if(lookup.users?.length!==1||user.localId!==claim.sub||user.emailVerified!==true||user.disabled===true)throw problem('Goldy Account verification failed.');
+  if(typeof user.email!=='string'||user.email.trim().toLowerCase()!==E.SES_FROM_EMAIL.trim().toLowerCase())throw problem('Goldy Account is not authorized for this sender.');
   return {uid:user.localId,ownerKey:hash('uid:'+user.localId)};
 }
 async function authorizedDrive(account){
@@ -211,7 +212,7 @@ function makeServer(account){
   s.registerTool('create_reminder',{description:'Save one reminder record in Magic Memory; does not schedule Apple or background notifications.',inputSchema:{title,content,remind_at:reminderTime,timezone,request_id:reqId}},a=>result(()=>createNote(a,'reminder')));
   s.registerTool('create_note_and_reminder',{description:'Save note and reminder as the same record; no duplicate note or external push.',inputSchema:{note:z.object({title,content}),reminder:z.object({remind_at:reminderTime,timezone}),request_id:reqId}},a=>result(()=>createNote({...a.note,...a.reminder,request_id:a.request_id},'reminder')));
   s.registerTool('save_document',{description:'Save a plain text document using the existing rich-text-v1 memory structure; no arbitrary HTML.',inputSchema:{title,content:content.min(1),format:z.literal('plain_text'),request_id:reqId}},a=>result(()=>createNote(a,'document')));
-  s.registerTool('send_email',{description:'Send one email through the configured Amazon SES identity. This tool does not read mail, delete mail, or modify existing records.',inputSchema:{to:z.string().email(),subject:title,text:content.min(1).max(200000),html:content.max(500000).optional()}},a=>result(async()=>sendSesEmail(a)));
+  s.registerTool('send_email',{description:'Send one email through the configured Amazon SES identity. This tool does not read mail, delete mail, or modify existing records.',inputSchema:{to:z.string().email(),subject:title,text:content.min(1).max(200000),html:content.max(500000).optional()}},a=>result(async()=>{if(!E.GOLDY_ALLOWED_UID||account.uid!==E.GOLDY_ALLOWED_UID)throw problem('Email sender is not authorized.');return sendSesEmail(a)}));
   s.registerTool('search_memory',{description:'Search only the existing verified Goldy Memory records; no full Drive search.',inputSchema:{query:z.string().trim().min(1).max(250),limit:z.number().int().min(1).max(20).default(10)},annotations:{readOnlyHint:true}},a=>result(async()=>{const d=await authorizedDrive(account);return d.search(a.query,a.limit)}));
   s.registerTool('get_memory_record',{description:'Read one existing Goldy Memory record by its stable record ID, only inside the verified account folder.',inputSchema:{record_id:z.string().regex(/^[A-Za-z0-9_-]{1,128}$/)},annotations:{readOnlyHint:true}},a=>result(async()=>{const d=await authorizedDrive(account);const f=await d.find(a.record_id);return f?{status:'found',record:publicRecord(await d.readRecord(f))}:{status:'not_found'}}));
   return s;
@@ -219,14 +220,6 @@ function makeServer(account){
 let oauth=null;
 try{oauth=await initializeOAuth(E)}catch{console.error('OAuth initialization failed; gateway remains locked.')}
 const staging=()=>E.GOLDY_STAGING_FIREBASE_BEARER==='true'&&E.GOLDY_OAUTH_ENABLED!=='true';
-async function emailAccount(req){
-  if(oauth){
-    const grant=await oauth.authenticate(req.headers.authorization);
-    if(!grant)throw problem('Verified Goldy Account authorization required.');
-    return {uid:grant.uid,ownerKey:hash('uid:'+grant.uid)};
-  }
-  return verifiedEmailAccount(req);
-}
 const gatewayReady=()=>enabled()&&(!!oauth||staging());
 const host=http.createServer(async(req,res)=>{
   const path=(req.url||'').split('?')[0];
@@ -258,7 +251,7 @@ const host=http.createServer(async(req,res)=>{
     if(req.method!=='POST'){res.setHeader('Allow','POST');return json(res,405,{error:'POST required'})}
     if(!sesReady())return json(res,503,{error:'Amazon SES is not configured.'});
     if(!String(req.headers['content-type']||'').startsWith('application/json'))return json(res,415,{error:'JSON required'});
-    try{await emailAccount(req)}catch{return json(res,401,{error:'Verified Goldy Account authorization required.'})}
+    try{await verifiedEmailAccount(req)}catch{return json(res,401,{error:'Verified Goldy Account authorization required.'})}
     let data;
     try{data=await readJsonBody(req)}catch(e){return json(res,e.status===413?413:400,{error:e.status===413?'Request too large':'Invalid JSON'})}
     try{
