@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --test connection-preflight.test.mjs request-utils.test.mjs oauth-grants.test.mjs firestore-grants.test.mjs oauth-protocol.test.mjs oauth-consent.test.mjs oauth-http.test.mjs oauth-runtime.test.mjs drive-grants.test.mjs sdk-compat.test.mjs && node --check ../oauth-connect.js && node dependency-audit.mjs"
+    "check": "node --check server.mjs && node --test connection-preflight.test.mjs request-utils.test.mjs oauth-grants.test.mjs firestore-grants.test.mjs oauth-protocol.test.mjs oauth-consent.test.mjs oauth-http.test.mjs oauth-runtime.test.mjs drive-grants.test.mjs drive-oauth-link.test.mjs sdk-compat.test.mjs && node --check ../oauth-connect.js && node dependency-audit.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "3.1194.0",
