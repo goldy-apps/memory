@@ -6,6 +6,7 @@ const stateCollection='goldyMcpDriveLinkV1';
 const site='https://goldy-apps.github.io';
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const token=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{32,256}$/.test(s);
+const googleValue=s=>typeof s==='string'&&s.length>=8&&s.length<=8192&&!/[\\s\\x00-\\x1f]/.test(s);
 const validId=s=>typeof s==='string'&&/^[A-Za-z0-9_-]{1,250}$/.test(s);
 const reply=(status,body)=>({status,body,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
 const fail=(status=400)=>reply(status,{error:status===503?'temporarily_unavailable':'invalid_request'});
@@ -37,7 +38,7 @@ export function createDriveLinkFlow({db,verifyIdentity,saveGrant,clientId,client
    return reply(200,{authorization_url:url.toString(),expires_in:300});
   },
   async complete({state,code,error}={}){
-   if(!token(state)||(!token(code)&&!error))return fail();
+   if(!token(state)||(!googleValue(code)&&!error))return fail();
    let entry;
    try{
     entry=await db.runTransaction(async tx=>{
@@ -49,11 +50,11 @@ export function createDriveLinkFlow({db,verifyIdentity,saveGrant,clientId,client
     });
    }catch{return fail(503)}
    if(!entry)return fail();
-   if(error||!token(code))return fail(403);
+   if(error||!googleValue(code))return fail(403);
    try{
     const form=new URLSearchParams({code,client_id:clientId,client_secret:clientSecret,redirect_uri:callbackUri,grant_type:'authorization_code',code_verifier:entry.verifier});
     const granted=await request('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form});
-    if(!token(granted.access_token)||!token(granted.refresh_token)||!isDriveFileScope(granted.scope))return fail(403);
+    if(!googleValue(granted.access_token)||!googleValue(granted.refresh_token)||!isDriveFileScope(granted.scope))return fail(403);
     const headers={Authorization:'Bearer '+granted.access_token};
     const about=await request('https://www.googleapis.com/drive/v3/about?fields=user(permissionId)',{headers});
     if(!validId(about.user?.permissionId))return fail(403);
