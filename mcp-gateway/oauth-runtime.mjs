@@ -1,5 +1,6 @@
 // Candidate runtime: existing Goldy Account project only. No provisioning or billing changes.
 import {createDriveGrantStore,driveEncryptionKey} from './drive-grants.mjs';
+import {createDriveLinkFlow} from './drive-oauth-link.mjs';
 import {createGrantStore} from './firestore-grants.mjs';
 import {createConsentFlow,createConsentStore} from './oauth-consent.mjs';
 import {createOAuthProtocol} from './oauth-protocol.mjs';
@@ -14,7 +15,9 @@ export function runtimeConfig(env){
  try{key=JSON.parse(env.GOLDY_OAUTH_SERVICE_ACCOUNT_JSON);uris=JSON.parse(env.GOLDY_OAUTH_REDIRECT_URIS)}catch{throw Error('OAuth configuration invalid')}
  if(key.project_id!==project||key.type!=='service_account'||typeof key.client_email!=='string'||typeof key.private_key!=='string'||
     !Array.isArray(uris)||!uris.length||uris.some(x=>{try{const u=new URL(x);return u.protocol!=='https:'||!!u.hash||!!u.username||!!u.password}catch{return true}}))throw Error('OAuth configuration invalid');
- return {project,origin,resource,allowedUid:env.GOLDY_ALLOWED_UID,client:{id:env.GOLDY_OAUTH_CLIENT_ID,redirectUris:uris},key,driveKey:driveEncryptionKey(env.GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY)};
+ const driveLinkEnabled=env.GOLDY_DRIVE_LINK_ENABLED==='true';
+ if(driveLinkEnabled&&(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET||env.GOLDY_DRIVE_REDIRECT_URI!==origin+'/drive/oauth/callback'))throw Error('Drive OAuth callback configuration incomplete');
+ return {project,origin,resource,allowedUid:env.GOLDY_ALLOWED_UID,client:{id:env.GOLDY_OAUTH_CLIENT_ID,redirectUris:uris},key,driveKey:driveEncryptionKey(env.GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY),driveLink:driveLinkEnabled?{clientId:env.GOOGLE_CLIENT_ID,clientSecret:env.GOOGLE_CLIENT_SECRET}:null};
 }
 export function makeRuntime({config,auth,db}){
  const {allowedUid,client,origin,resource}=config;
@@ -40,7 +43,8 @@ export function makeRuntime({config,auth,db}){
    return user?.uid===allowedUid&&user.emailVerified===true&&user.disabled!==true?user.uid:null;
   }catch{return null}
  }});
- return {http,
+ const driveLink=config.driveLink?createDriveLinkFlow({db,origin,clientId:config.driveLink.clientId,clientSecret:config.driveLink.clientSecret,verifyIdentity,saveGrant:(uid,grant)=>drive.save(owner(uid),grant)}):null;
+ return {http,driveLink,
   getDriveGrant:uid=>drive.get(owner(uid)),
   saveDriveGrant:(uid,grant,options)=>drive.save(owner(uid),grant,options),
   revokeDriveGrant:uid=>drive.revoke(owner(uid)),
