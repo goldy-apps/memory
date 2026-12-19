@@ -74,6 +74,20 @@ async function driveConnection(grant){
   if(identity.user?.permissionId!==grant.permissionId)throw problem('The linked Drive account does not match Goldy Account binding.');
   return {headers,api,scope:t.scope};
 }
+
+async function verifiedEmailAccount(req){
+  const bearer=(req.headers.authorization||'').match(/^Bearer ([A-Za-z0-9._-]{20,10000})$/);
+  if(!bearer)throw problem('Goldy Account authentication required.');
+  const token=bearer[1],parts=token.split('.');
+  if(parts.length!==3)throw problem('A valid Firebase ID token is required.');
+  let claim;try{claim=JSON.parse(Buffer.from(parts[1],'base64url').toString('utf8'))}catch{throw problem('Invalid Goldy Account token.')}
+  if(claim.aud!==E.GOLDY_FIREBASE_PROJECT||claim.iss!=='https://securetoken.google.com/'+E.GOLDY_FIREBASE_PROJECT||!claim.sub||!Number.isFinite(claim.exp)||claim.exp<=Date.now()/1000)throw problem('Goldy Account token does not match this project.');
+  const endpoint='https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+encodeURIComponent(E.GOLDY_FIREBASE_API_KEY||'');
+  const lookup=await (await call(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token})})).json();
+  const user=lookup.users?.[0];
+  if(lookup.users?.length!==1||user.localId!==claim.sub||user.emailVerified!==true||user.disabled===true)throw problem('Goldy Account verification failed.');
+  return {uid:user.localId,ownerKey:hash('uid:'+user.localId)};
+}
 async function authorizedDrive(account){
   if(!oauth)throw problem('Per-account Drive authorization is not available.');
   let grant;
@@ -211,12 +225,22 @@ async function emailAccount(req){
     if(!grant)throw problem('Verified Goldy Account authorization required.');
     return {uid:grant.uid,ownerKey:hash('uid:'+grant.uid)};
   }
-  if(staging())return goldyAuth(req);
-  throw problem('Email authorization is locked pending verified integration.');
+  return verifiedEmailAccount(req);
 }
 const gatewayReady=()=>enabled()&&(!!oauth||staging());
 const host=http.createServer(async(req,res)=>{
   const path=(req.url||'').split('?')[0];
+  const origin=String(req.headers.origin||'');
+  if(origin==='https://goldy-apps.github.io'){
+    res.setHeader('Access-Control-Allow-Origin',origin);
+    res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');
+    res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS');
+    res.setHeader('Vary','Origin');
+  }
+  if(path==='/email/send'&&req.method==='OPTIONS'){
+    if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'Invalid Origin'});
+    res.writeHead(204);return res.end();
+  }
   if(path==='/drive/grant'){
     if(!oauth||!gatewayReady())return json(res,503,{error:'Per-account Drive authorization is not available.'});
     if(req.headers.origin&&req.headers.origin!==E.RENDER_EXTERNAL_URL)return json(res,403,{error:'Invalid Origin'});
