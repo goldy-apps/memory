@@ -1,0 +1,114 @@
+import {createCipheriv, createDecipheriv, createHash, randomBytes} from 'node:crypto';
+
+export const QQ_IMAP = Object.freeze({host:'imap.qq.com', port:993});
+export const QQ_SMTP = Object.freeze({host:'smtp.qq.com', port:465});
+const validUid = v => typeof v==='string' && v.length>0 && v.length<=128 && !/[\x00-\x1f\x7f]/.test(v);
+const validAddress = v => typeof v==='string' && v.length<=254 && /^[A-Za-z0-9_+.-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/.test(v);
+const validCode = v => typeof v==='string' && /^[A-Za-z0-9]{12,128}$/.test(v);
+export function validateQQGrant(input) {
+  const email = typeof input?.email==='string' ? input.email.trim().toLowerCase() : '';
+  const code = typeof input?.code==='string' ? input.code.trim() : '';
+  if (!validAddress(email) || !email.endsWith('@qq.com') || !validCode(code)) throw new Error('Invalid QQ mailbox or app authorization code.');
+  return {email,code};
+}
+
+// Call only after the server verifies the user's Firebase ID token and extracts its UID.
+export function createQQGrantStore(db, key) {
+  if (!Buffer.isBuffer(key) || key.length!==32) throw new Error('QQ grant key not configured.');
+  const secret = Buffer.from(key);
+  const aad = uid => Buffer.from(JSON.stringify(['goldy-mcp-qq-mail-grant',1,uid]));
+  const ref = uid => {
+    if (!validUid(uid)) throw new Error('Invalid Goldy Account UID.');
+    return db.collection('goldyMcpQQMailGrantsV1').doc(createHash('sha256').update(uid).digest('hex'));
+  };
+  return {
+    async save(uid, input) {
+      const doc = ref(uid), grant = validateQQGrant(input), iv = randomBytes(12);
+      const cipher = createCipheriv('aes-256-gcm',secret,iv);
+      cipher.setAAD(aad(uid));
+      const encrypted = Buffer.concat([cipher.update(JSON.stringify(grant),'utf8'),cipher.final()]);
+      await doc.set({v:1,iv:iv.toString('base64url'),ciphertext:encrypted.toString('base64url'),tag:cipher.getAuthTag().toString('base64url'),updatedAt:Date.now()});
+    },
+    async get(uid) {
+      const snap = await ref(uid).get();
+      if (!snap.exists) return null;
+      try {
+        const r=snap.data();
+        const iv=Buffer.from(r.iv,'base64url'), tag=Buffer.from(r.tag,'base64url');
+        if (r.v!==1 || iv.length!==12 || tag.length!==16 || typeof r.ciphertext!=='string' || r.ciphertext.length>2048) throw new Error();
+        const cipher=createDecipheriv('aes-256-gcm',secret,iv,{authTagLength:16});
+        cipher.setAAD(aad(uid)); cipher.setAuthTag(tag);
+        return validateQQGrant(JSON.parse(Buffer.concat([cipher.update(Buffer.from(r.ciphertext,'base64url')),cipher.final()]).toString('utf8')));
+      } catch { throw new Error('Stored QQ mailbox credential could not be verified.'); }
+    },
+    async revoke(uid) { await ref(uid).delete(); }
+  };
+}
+
+const string=(v,max)=>String(v??'').slice(0,max);
+const cleanAddress = row => validAddress(row?.address) ? row.address : '';
+const row = values => ({uid:values.uid,from:cleanAddress(values.envelope?.from?.[0]),subject:string(values.envelope?.subject,600),date:(values.internalDate instanceof Date && Number.isFinite(values.internalDate.getTime()))?values.internalDate.toISOString():null});
+
+export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEnabled=false}) {
+  async function imap(input, run) {
+    const {email,code}=validateQQGrant(input);
+    const client=new ImapFlow({...QQ_IMAP,secure:true,auth:{user:email,pass:code},tls:{rejectUnauthorized:true,minVersion:'TLSv1.2'},logger:false,connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000,disableAutoIdle:true});
+    client.on('error',()=>{});
+    try { await client.connect(); return await run(client); }
+    catch { throw new Error('QQ IMAP operation failed.'); }
+    finally { client.close(); }
+  }
+  async function mailbox(client, kind, fn) {
+    let path='INBOX';
+    if(kind==='sent'){
+      const folders=await client.list();
+      path=folders.find(f=>f.specialUse==='\\Sent')?.path;
+      if(!path)throw new Error('Sent mailbox not discovered.');
+    } else if(kind!=='inbox')throw new Error('Unsupported QQ mailbox.');
+    const lock=await client.getMailboxLock(path,{readOnly:true});
+    try { return await fn(); } finally { lock.release(); }
+  }
+  function smtp(input) {
+    if(!sendEnabled)throw new Error('QQ SMTP is not enabled on this host.');
+    const {email,code}=validateQQGrant(input);
+    return createTransport({...QQ_SMTP,secure:true,auth:{user:email,pass:code},tls:{minVersion:'TLSv1.2',rejectUnauthorized:true},logger:false,debug:false,connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000,disableFileAccess:true,disableUrlAccess:true});
+  }
+  return {
+    async verifyRead(grant){ return imap(grant,c=>mailbox(c,'inbox',()=>true)); },
+    async verifySend(grant){const t=smtp(grant);try { if(await t.verify()!==true)throw new Error();return true; }catch{throw new Error('QQ SMTP login failed.');}finally{ t.close(); }},
+    async list(grant,{kind='inbox',limit=25}={}){
+      if(!Number.isInteger(limit)||limit<1||limit>50)throw new Error('Invalid QQ message limit.');
+      return imap(grant,c=>mailbox(c,kind,async()=>{
+        const n=c.mailbox.exists;
+        if(!n)return [];
+        const result=[];
+        for await(const m of c.fetch(`${Math.max(1,n-limit+1)}:${n}`,{uid:true,envelope:true,internalDate:true})) result.push(row(m));
+        return result.reverse();
+      }));
+    },
+    async read(grant,{kind='inbox',uid}={}){
+      if(!Number.isInteger(uid)||uid<=0||uid>0xffffffff)throw new Error('Invalid QQ message ID.');
+      return imap(grant,c=>mailbox(c,kind,async()=>{
+        const max=6*1024*1024;
+        const m=await c.fetchOne(uid,{uid:true,size:true,envelope:true,internalDate:true},{uid:true});
+        if(!m||!Number.isInteger(m.size)||m.size<1||m.size>max)throw new Error('QQ message too large or not found.');
+        const {content}=await c.download(uid,null,{uid:true,maxBytes:max+1});
+        const chunks=[];let total=0;
+        for await(const chunk of content){ total+=chunk.length;if(total>max)throw new Error('QQ message too large.');chunks.push(chunk); }
+        const p=await simpleParser(Buffer.concat(chunks),{skipHtmlToText:true,skipTextToHtml:true,skipImageLinks:true});
+        return {...row(m),text:string(p.text,200000),attachments:p.attachments.map((a,index)=>({index,name:string(a.filename,300),size:a.size}))};
+      }));
+    },
+    async send(grant,{to,subject,text}={}){
+      if(!validAddress(to)||typeof subject!=='string'||!subject.trim()||subject.length>240||/[\r\n]/.test(subject)||typeof text!=='string'||text.length>200000)throw new Error('Invalid QQ outgoing message.');
+      const {email}=validateQQGrant(grant);
+      const t=smtp(grant);
+      try {
+        const r=await t.sendMail({from:email,to,subject,text});
+        if(!r.accepted?.some(v=>typeof v==='string'&&v.toLowerCase()===to.toLowerCase()))throw new Error();
+        return {status:'accepted',provider:'qq-smtp'};
+      } catch { throw new Error('QQ SMTP did not confirm acceptance. Check Sent before retrying.'); }
+      finally { t.close(); }
+    }
+  };
+}
