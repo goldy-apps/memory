@@ -13,10 +13,11 @@ export function handlerFor(transport) {
     return {ok:true,value:{verified:true}};
    }
    if(op==='list')return {ok:true,value:await transport.list(grant,input)};
+   if(op==='increment')return {ok:true,value:await transport.increment(grant,input)};
    if(op==='read')return {ok:true,value:await transport.read(grant,input)};
    if(op==='send')return {ok:true,value:await transport.send(grant,input)};
    return {ok:false,error:'unsupported_operation'};
-  } catch { return {ok:false,error:op==='send'?'send_not_confirmed':'qq_operation_failed'}; }
+  } catch(e) { return {ok:false,error:op==='send'?'send_not_confirmed':['qq_auth_failed','qq_timeout','qq_imap_failed'].includes(e?.code)?e.code:'qq_operation_failed'}; }
  };
 }
 export const handler = handlerFor(createQQTransport({ImapFlow,createTransport:o=>nodemailer.createTransport(o),simpleParser,sendEnabled:true}));

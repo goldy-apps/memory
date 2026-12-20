@@ -29,14 +29,26 @@ export function inspectMailServiceAccount(env){
  try{createPrivateKey(private_key)}catch{return {issue:'invalid_private_key'};}
  return {issue:'none',key:{...key,private_key}};
 }
+// Explicit credentials take precedence; never pair credentials from different clients.
+export function inspectOAuthClient(env){
+ const id=String(env.GOOGLE_CLIENT_ID||'').trim(), secret=String(env.GOOGLE_CLIENT_SECRET||'').trim();
+ if(id||secret)return {clientId:id,clientSecret:secret,issue:!clientIdPattern.test(id)?'invalid_client_id':!secret?'missing_client_secret':'none'};
+ try{
+  const web=JSON.parse(String(env.GOLDY_MAIL_OAUTH_CLIENT_JSON||'')).web;
+  if(!clientIdPattern.test(web?.client_id||'')||!web?.client_secret)return {issue:'invalid_web_client'};
+  if(!web.redirect_uris?.includes(origin+MAIL_CALLBACK_PATH))return {issue:'redirect_uri_mismatch'};
+  return {clientId:web.client_id,clientSecret:web.client_secret,issue:'none'};
+ }catch{return {issue:'missing_or_invalid_web_client'};}
+}
 export function mailRuntimeStatus(env){
- const clientId=String(env.GOOGLE_CLIENT_ID||'').trim(),credential=inspectMailServiceAccount(env);
+ const oauth=inspectOAuthClient(env),credential=inspectMailServiceAccount(env);
  return {
   serviceAccount:Boolean(String(env.GOLDY_MAIL_SERVICE_ACCOUNT_JSON||env.GOLDY_OAUTH_SERVICE_ACCOUNT_JSON||'').trim()),
   serviceAccountValid:credential.issue==='none',
   serviceAccountIssue:credential.issue,
-  clientId:clientIdPattern.test(clientId),
-  clientSecret:Boolean(String(env.GOOGLE_CLIENT_SECRET||'').trim()),
+  clientId:clientIdPattern.test(oauth.clientId||''),
+  clientIssue:oauth.issue,
+  clientSecret:Boolean(oauth.clientSecret),
   firebaseProject:env.GOLDY_FIREBASE_PROJECT===project,
   encryptionKey:Boolean(String(env.GOLDY_MAIL_TOKEN_ENCRYPTION_KEY||env.GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY||'').trim()),
   redirectUri:origin+MAIL_CALLBACK_PATH
@@ -47,13 +59,14 @@ export function mailConfig(env){
  if(credential.issue!=='none')throw Error('Gmail service account invalid: '+credential.issue);
  const status=mailRuntimeStatus(env);
  const missing=Object.entries(status).filter(([k,v])=>typeof v==='boolean'&&!v).map(([k])=>k);
+ if(inspectOAuthClient(env).issue!=='none')throw Error('Gmail OAuth configuration: '+inspectOAuthClient(env).issue);
  if(missing.length)throw Error('Gmail linking configuration incomplete: '+missing.join(','));
  const encryptionKey=mailEncryptionKey({
   dedicated:env.GOLDY_MAIL_TOKEN_ENCRYPTION_KEY,
   driveFallback:env.GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY,
   serviceAccountJson:env.GOLDY_OAUTH_SERVICE_ACCOUNT_JSON||env.GOLDY_MAIL_SERVICE_ACCOUNT_JSON
  });
- return {key:credential.key,clientId:String(env.GOOGLE_CLIENT_ID).trim(),clientSecret:String(env.GOOGLE_CLIENT_SECRET).trim(),origin,encryptionKey};
+ return {key:credential.key,clientId:inspectOAuthClient(env).clientId,clientSecret:inspectOAuthClient(env).clientSecret,origin,encryptionKey};
 }
 export async function initializeMail(env){
  const config=mailConfig(env);

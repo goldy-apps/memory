@@ -5,7 +5,9 @@ import { isDriveFileScope } from './drive-grants.mjs';
 import { initializeOAuth } from './oauth-runtime.mjs';
 import { initializeDriveLink } from './drive-link-runtime.mjs';
 import { initializeQQ } from './qq-runtime.mjs';
-import { initializeMail, mailRuntimeStatus } from './mail-runtime.mjs';
+import { initializeTranslation } from './mail-translate-runtime.mjs';
+import { initializeMailSync } from './mail-sync-runtime.mjs';
+import { initializeMail, mailRuntimeStatus, inspectOAuthClient } from './mail-runtime.mjs';
 import { isOAuthPath } from './oauth-http.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -229,6 +231,8 @@ let mailLink=null;
 try{mailLink=await initializeMail(E)}catch(e){console.error('Gmail linking initialization failed; Gmail linking remains locked: '+String(e?.message||'error'))}
 let qqMail=null;
 try{qqMail=await initializeQQ(E)}catch{console.error('QQ Mail remains disabled: configuration incomplete.');}
+let mailTranslation=null;try{mailTranslation=await initializeTranslation(E)}catch{}
+let mailSync=null;try{mailSync=await initializeMailSync(E,{mailLink,qqMail})}catch{console.error('Mail background configuration incomplete')}
 const staging=()=>E.GOLDY_STAGING_FIREBASE_BEARER==='true'&&E.GOLDY_OAUTH_ENABLED!=='true';
 const gatewayReady=()=>enabled()&&(!!oauth||staging());
 const host=http.createServer(async(req,res)=>{
@@ -241,7 +245,7 @@ const host=http.createServer(async(req,res)=>{
     res.setHeader('Vary','Origin');
   }
   if(path==='/email/oauth-config'&&req.method==='GET'){
-    const publicClientId=String(E.GOOGLE_CLIENT_ID||'').trim();
+    const publicClientId=inspectOAuthClient(E).clientId||'';
     if(!/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(publicClientId))return json(res,503,{error:'Gmail OAuth client is not configured.'});
     return json(res,200,{gmailClientId:publicClientId});
   }
@@ -253,6 +257,22 @@ const host=http.createServer(async(req,res)=>{
       try{return json(res,200,{...base,probe:await mailLink.probe()})}catch{return json(res,200,{...base,probe:{error:'probe_failed'}})}
     }
     return json(res,200,base);
+  }
+  if(path==='/mail/translate'){
+    if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'invalid_origin'});
+    if(req.method==='OPTIONS'){res.writeHead(204);return res.end();}
+    if(req.method!=='POST')return json(res,405,{error:'unsupported_method'});
+    if(!mailTranslation)return json(res,503,{error:'translation_not_configured'});
+    try{const input=await readJsonBody(req,80000);const r=await mailTranslation(req.headers.authorization,input);return json(res,r.status,r.body)}catch{return json(res,503,{error:'translation_unavailable'})}
+  }
+  if(path==='/mail/sync/config'||path==='/mail/sync/register'){
+    if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'invalid_origin'});
+    if(req.method==='OPTIONS'){res.writeHead(204);return res.end();}
+    if(!mailSync)return json(res,503,{error:'background_not_configured'});
+    if(path.endsWith('/config')&&req.method==='GET')return json(res,200,{background:true,push:mailSync.publicConfig});
+    if(path.endsWith('/register')&&req.method==='POST'){
+      try{const input=await readJsonBody(req,8000);if(input.token&&!mailSync.publicConfig)return json(res,503,{error:'push_not_configured'});const r=await mailSync.register(req.headers.authorization,input);return json(res,r.status,r.body)}catch{return json(res,503,{error:'background_unavailable'})}
+    }return json(res,405,{error:'unsupported_method'});
   }
   if(path.startsWith('/mail/qq/')){
     if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'invalid_origin'});

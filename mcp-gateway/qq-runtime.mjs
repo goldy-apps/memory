@@ -27,22 +27,29 @@ export async function initializeQQ(env) {
  const testerUid=selected?.uid||configuredUid;
  if(!testerUid)throw Error('QQ pilot owner verification failed.');
  const aws=new LambdaClient({region,maxAttempts:1,credentials:{accessKeyId,secretAccessKey,...(env.GOLDY_QQ_AWS_SESSION_TOKEN?{sessionToken:env.GOLDY_QQ_AWS_SESSION_TOKEN}:{})}});
- return makeQQGateway({
+ const store=createQQGrantStore(db,bindKey);
+ const options={
   async verifyIdentity(idToken){
    const claims=await auth.verifyIdToken(idToken,true);
    if(claims.uid!==testerUid||claims.aud!==project||claims.iss!=='https://securetoken.google.com/'+project||claims.email_verified!==true)return null;
    const user=await auth.getUser(claims.uid);
    return !user.disabled&&user.emailVerified?user.uid:null;
   },
+  diagnostic(event){console.warn('GOLDY_QQ_DIAGNOSTIC',JSON.stringify(event))},
   async invoke(op,grant,input) {
-   const {Payload,FunctionError}=await aws.send(new InvokeCommand({
+   let response;try{response=await aws.send(new InvokeCommand({
     FunctionName:arn,InvocationType:'RequestResponse',Payload:Buffer.from(JSON.stringify({op,grant,input}))
-   }),{abortSignal:AbortSignal.timeout(op==='verify'?26000:19000)});
-   if(FunctionError||!Payload)throw new Error('QQ function invocation failed');
-   const r=JSON.parse(Buffer.from(Payload).toString('utf8'));
-   if(r?.ok!==true)throw new Error('QQ operation not confirmed');
+   }),{abortSignal:AbortSignal.timeout(28000)});
+   }catch(e){throw Object.assign(Error('QQ invocation unavailable'),{code:e?.name==='AbortError'||e?.name==='TimeoutError'?'lambda_timeout':'lambda_transport'})}
+   const {Payload,FunctionError}=response;
+   if(FunctionError||!Payload)throw Object.assign(Error('QQ invocation failed'),{code:'lambda_function'});
+   let r;try{r=JSON.parse(Buffer.from(Payload).toString('utf8'))}catch{throw Object.assign(Error('QQ response invalid'),{code:'lambda_response'})}
+   if(r?.ok!==true)throw Object.assign(Error('QQ operation not confirmed'),{code:['qq_auth_failed','qq_timeout','qq_imap_failed'].includes(r?.error)?r.error:'lambda_response'});
    return r.value;
   },
-  store:createQQGrantStore(db,bindKey),limit:makeQQLimit(db)
- });
+  store,limit:makeQQLimit(db)
+ };
+ const gateway=makeQQGateway(options);
+ gateway.increment=async(uid,cursor)=>{if(uid!==testerUid)return {unlinked:true};const grant=await store.get(uid);if(!grant)return {unlinked:true};const r=await options.invoke('increment',grant,cursor?.email===grant.email?cursor:null);return {...r,cursor:{...r.cursor,email:grant.email}}};
+ return gateway;
 }

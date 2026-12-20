@@ -13,3 +13,12 @@ test('public status contains only reason code and flags, never credential fields
  assert.equal(s.serviceAccountValid,true);assert.equal(s.serviceAccountIssue,'none');
  assert.ok(!JSON.stringify(s).includes(valid.client_email));assert.ok(!JSON.stringify(s).includes('PRIVATE KEY'));
 });
+test('valid OAuth web JSON only with exact callback; malformed explicit ID cannot silently switch clients',async()=>{
+ const {inspectOAuthClient}=await import('./mail-runtime.mjs');
+ const web={web:{client_id:'test.apps.googleusercontent.com',client_secret:'test-only',redirect_uris:['https://goldy-apps-mcp.onrender.com/mail/oauth/callback']}};
+ const env={GOLDY_MAIL_OAUTH_CLIENT_JSON:JSON.stringify(web)};
+ assert.equal(inspectOAuthClient(env).issue,'none');
+ assert.equal(inspectOAuthClient({...env,GOOGLE_CLIENT_ID:'wrong'}).issue,'invalid_client_id');
+ assert.equal(inspectOAuthClient({GOLDY_MAIL_OAUTH_CLIENT_JSON:JSON.stringify({web:{...web.web,redirect_uris:['https://example.invalid']}})}).issue,'redirect_uri_mismatch');
+ assert.ok(!JSON.stringify(mailRuntimeStatus(env)).includes('test-only'));
+});

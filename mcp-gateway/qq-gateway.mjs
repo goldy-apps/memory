@@ -27,7 +27,7 @@ export function makeQQLimit(db,now=Date.now){
   });
  };
 }
-export function makeQQGateway({verifyIdentity,store,invoke,limit}){
+export function makeQQGateway({verifyIdentity,store,invoke,limit,diagnostic=()=>{}}){
  return async(req)=>{
   const u=new URL(req.url||'/',site), spec=operations[u.pathname];
   if(!Object.hasOwn(operations,u.pathname)||!spec)return result(404,{error:'not_found'});
@@ -38,44 +38,48 @@ export function makeQQGateway({verifyIdentity,store,invoke,limit}){
   let uid;
   try{uid=await verifyIdentity(match[1]);}catch{return result(401,{error:'sign_in_required'});}
   if(typeof uid!=='string'||!uid)return result(401,{error:'verified_account_required'});
+  let stage='grant';const start=Date.now();
   try{
    if(op==='status'){
     const grant=await store.get(uid);
     return result(200,grant?{linked:true,email:grant.email}:{linked:false});
    }
-   if(!await limit(uid,op))return result(429,{error:'retry_later'});
+   stage='limit';if(!await limit(uid,op))return result(429,{error:'retry_later'});
    if(op==='bind'){
     let grant;
     try{grant=validateQQGrant(await readJsonBody(req,2048));}catch{return result(400,{error:'invalid_qq_credentials'});}
-    const validated=await invoke('verify',grant);
+    stage='lambda_verify';const validated=await invoke('verify',grant);
     if(validated?.verified!==true)return result(502,{error:'qq_login_not_verified'});
-    await store.save(uid,grant);
+    stage='grant_save';await store.save(uid,grant);
     return result(200,{linked:true,email:grant.email});
    }
-   if(op==='unbind'){await store.revoke(uid);return result(200,{linked:false});}
-   const grant=await store.get(uid);
+   if(op==='unbind'){stage='grant_revoke';await store.revoke(uid);return result(200,{linked:false});}
+   stage='grant_read';const grant=await store.get(uid);
    if(!grant)return result(409,{error:'qq_not_linked'});
    if(op==='send'){
     let body;
     try{body=await readJsonBody(req,210000);}catch{return result(400,{error:'invalid_message'});}
     const {to,subject,text}=body||{};
     if(typeof to!=='string'||typeof subject!=='string'||typeof text!=='string')return result(400,{error:'invalid_message'});
-    const sent=await invoke('send',grant,{to,subject,text});
+    stage='lambda_send';const sent=await invoke('send',grant,{to,subject,text});
     if(sent?.status!=='accepted'||sent?.provider!=='qq-smtp')return result(502,{error:'send_not_confirmed'});
     return result(200,{status:'accepted'});
    }
    const kind=u.searchParams.get('folder')||'inbox';
    if(kind!=='sent'&&kind!=='inbox')return result(400,{error:'invalid_folder'});
    if(op==='list'){
-    const rows=await invoke('list',grant,{kind,limit:25});
+    stage='lambda_list';const rows=await invoke('list',grant,{kind,limit:25});
     return result(200,{messages:rows.map(m=>({id:kind+'-'+m.uid,from:m.from,subject:m.subject,internalDate:Date.parse(m.date)||0,labelIds:[kind==='sent'?'SENT':'INBOX']}))});
    }
    const index=u.searchParams.get('attachment'), raw=u.searchParams.get('uid');
    if(!boundedUid(raw)||(index!==null&&!/^(0|[1-9][0-9]?)$/.test(index)))return result(400,{error:'invalid_message'});
-   const value=await invoke('read',grant,{kind,uid:Number(raw),...(index!==null?{attachment:Number(index)}:{})});
+   stage='lambda_read';const value=await invoke('read',grant,{kind,uid:Number(raw),...(index!==null?{attachment:Number(index)}:{})});
    return result(200,value);
-  } catch {
-   return result(502,{error:op==='send'?'send_not_confirmed':op==='bind'?'qq_login_not_verified':'qq_operation_failed'});
+  } catch (error) {
+   const allowed=['lambda_timeout','lambda_transport','lambda_function','lambda_response','qq_auth_failed','qq_timeout','qq_imap_failed'];
+   const category=allowed.includes(error?.code)?error.code:'operation_failed';
+   diagnostic({op,stage,category,elapsedMs:Math.max(0,Date.now()-start)});
+   return result(category==='qq_auth_failed'?409:category.includes('timeout')?504:502,{error:op==='send'?'send_not_confirmed':category==='qq_auth_failed'?'qq_auth_failed':op==='bind'?'qq_login_not_verified':'qq_operation_failed',category});
   }
  };
 }

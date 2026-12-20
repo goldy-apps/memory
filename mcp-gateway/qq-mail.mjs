@@ -55,7 +55,7 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
     const client=new ImapFlow({...QQ_IMAP,secure:true,auth:{user:email,pass:code},tls:{rejectUnauthorized:true,minVersion:'TLSv1.2'},logger:false,connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000,disableAutoIdle:true});
     client.on('error',()=>{});
     try { await client.connect(); return await run(client); }
-    catch { throw new Error('QQ IMAP operation failed.'); }
+    catch(e) { throw Object.assign(new Error('QQ IMAP operation failed.'),{code:e?.authenticationFailed?'qq_auth_failed':/timeout/i.test(String(e?.code||''))?'qq_timeout':'qq_imap_failed'}); }
     finally { client.close(); }
   }
   async function mailbox(client, kind, fn) {
@@ -86,6 +86,17 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
         return result.reverse();
       }));
     },
+    async increment(grant,cursor){
+      return imap(grant,c=>mailbox(c,'inbox',async()=>{
+        const validity=String(c.mailbox.uidValidity), next=Number(c.mailbox.uidNext);
+        if(!Number.isSafeInteger(next)||next<1||!/^[0-9]+$/.test(validity))throw Error('QQ cursor unavailable');
+        if(!cursor||cursor.validity!==validity)return {cursor:{validity,next},count:0,gap:Boolean(cursor)};
+        if(next<=cursor.next)return {cursor:{validity,next},count:0};
+        const ids=await c.search({uid:cursor.next+':'+(next-1)},{uid:true});
+        const found=Array.isArray(ids)?ids.filter(id=>Number.isInteger(id)&&id>=cursor.next&&id<next):[];
+        return {cursor:{validity,next},count:new Set(found).size,ids:[...new Set(found)].map(String)};
+      }));
+    },
     async read(grant,{kind='inbox',uid,attachment}={}){
       if(!Number.isInteger(uid)||uid<=0||uid>0xffffffff)throw new Error('Invalid QQ message ID.');
       return imap(grant,c=>mailbox(c,kind,async()=>{
@@ -95,7 +106,7 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
         const {content}=await c.download(uid,null,{uid:true,maxBytes:max+1});
         const chunks=[];let total=0;
         for await(const chunk of content){ total+=chunk.length;if(total>max)throw new Error('QQ message too large.');chunks.push(chunk); }
-        const p=await simpleParser(Buffer.concat(chunks),{skipHtmlToText:true,skipTextToHtml:true,skipImageLinks:true});
+        const p=await simpleParser(Buffer.concat(chunks),{skipHtmlToText:false,skipTextToHtml:true,skipImageLinks:true});
         if(attachment!==undefined){
           const a=Number.isInteger(attachment)&&attachment>=0?p.attachments[attachment]:null;
           if(!Buffer.isBuffer(a?.content)||a.content.length>2*1024*1024)throw new Error('Attachment unavailable.');

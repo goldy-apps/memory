@@ -22,11 +22,11 @@ function headerValue(payload,name){
  const hit=list.find(h=>String(h?.name||'').toLowerCase()===name);
  return typeof hit?.value==='string'?hit.value:'';
 }
-function textBody(payload){
+function textBody(payload,mime='text/plain'){
  if(!payload)return '';
  const walk=node=>{
   if(!node)return null;
-  if(node.mimeType==='text/plain'&&node.body?.data&&!node.filename)return node.body.data;
+  if(node.mimeType===mime&&node.body?.data&&!node.filename)return node.body.data;
   for(const child of node.parts||[]){const found=walk(child);if(found)return found}
   return null;
  };
@@ -35,6 +35,9 @@ function textBody(payload){
  try{return Buffer.from(String(data).replace(/-/g,'+').replace(/_/g,'/'),'base64').toString('utf8')}catch{return ''}
 }
 
+function attachmentMetadata(payload){
+ const rows=[];function walk(p){if(!p)return;if(p.filename)rows.push({name:String(p.filename).slice(0,300),size:Number(p.body?.size)||0});for(const c of p.parts||[])walk(c)}walk(payload);return rows;
+}
 export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecret,origin,site='https://goldy-apps.github.io/mail/',fetcher=fetch,clock=Date.now}){
  if(typeof db?.runTransaction!=='function'||typeof verifyIdentity!=='function'||typeof store?.save!=='function'||
   typeof clientId!=='string'||!clientId||typeof clientSecret!=='string'||!clientSecret||
@@ -67,7 +70,7 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
   const r=await google(tokenEndpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form});
   if(!r.ok||typeof r.data?.access_token!=='string'||!googleValue(r.data.access_token)){
    const reason=String(r.data?.error||'refresh_failed');
-   if(reason==='invalid_grant'){await store.revoke(uid).catch(()=>{});throw Object.assign(Error('Gmail authorization is no longer valid; please reconnect.'),{code:'revoked'});}
+   if(reason==='invalid_grant'){accessCache.delete(uid);throw Object.assign(Error('Gmail authorization is no longer valid; please reconnect.'),{code:'revoked'});}
    throw Object.assign(Error('Gmail authorization could not be refreshed ('+reason+').'),{code:'refresh_failed'});
   }
   const ttl=Number(r.data.expires_in)>0?Number(r.data.expires_in):3000;
@@ -84,6 +87,27 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
 
  return {
   callbackUri,
+  async increment(uid,cursor){
+   const grant=await store.get(uid);
+   if(grant.status!=='active')return {unlinked:true};
+   // Cursor also binds to the mailbox identity; a rebind always baselines.
+   if(!cursor||cursor.email!==grant.email){
+    const p=await gmailGet(uid,'/profile');return {cursor:{email:grant.email,id:String(p.historyId)},count:0};
+   }
+   const ids=new Set();let page='',latest=cursor.id;
+   for(let i=0;i<10;i++){
+    const q=new URLSearchParams({startHistoryId:cursor.id,historyTypes:'messageAdded',labelId:'INBOX',maxResults:'100'});
+    if(page)q.set('pageToken',page);
+    let h;try{h=await gmailGet(uid,'/history?'+q)}catch(e){
+     if(e.status!==404)throw e;
+     const p=await gmailGet(uid,'/profile');return {cursor:{email:grant.email,id:String(p.historyId)},count:0,gap:true};
+    }
+    for(const item of h.history||[])for(const a of item.messagesAdded||[])if(messageId(a.message?.id))ids.add(a.message.id);
+    latest=String(h.historyId||latest);page=h.nextPageToken||'';
+    if(!page)return {cursor:{email:grant.email,id:latest},count:ids.size,ids:[...ids]};
+   }
+   throw Error('Gmail history backlog exceeds bounded job; cursor retained');
+  },
   async ready(){return true},
   async status(bearer){
    const identity=await identityFromBearer(bearer);
@@ -189,17 +213,18 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
     if(pageToken)params.set('pageToken',String(pageToken).slice(0,2048));
     const listing=await gmailGet(identity.uid,'/messages?'+params);
     const ids=(Array.isArray(listing.messages)?listing.messages:[]).map(m=>m?.id).filter(messageId).slice(0,size);
-    const messages=[];
+    const messages=[];let incomplete=false;
     for(let i=0;i<ids.length;i+=8){
      const batch=ids.slice(i,i+8);
      const rows=await Promise.all(batch.map(async id=>{
       try{
        const one=await gmailGet(identity.uid,'/messages/'+encodeURIComponent(id)+'?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date');
        return {id:one.id,threadId:one.threadId,labelIds:one.labelIds||[],internalDate:one.internalDate,snippet:String(one.snippet||'').slice(0,300),subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),date:headerValue(one.payload,'date')};
-      }catch{return null}
+      }catch{incomplete=true;return null}
      }));
      messages.push(...rows.filter(Boolean));
     }
+    if(incomplete)return fail(503,'partial_list_retry');
     return reply(200,{messages,next:typeof listing.nextPageToken==='string'?listing.nextPageToken:''});
    }catch(e){return fail(e.code==='missing'||e.code==='revoked'?409:503,e.code||'gmail_error')}
   },
@@ -209,7 +234,7 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
    if(!messageId(id))return fail(400,'invalid_message');
    try{
     const one=await gmailGet(identity.uid,'/messages/'+encodeURIComponent(id)+'?format=full');
-    return reply(200,{id:one.id,labelIds:one.labelIds||[],subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),to:headerValue(one.payload,'to'),date:headerValue(one.payload,'date'),text:textBody(one.payload).slice(0,200000)});
+    return reply(200,{id:one.id,labelIds:one.labelIds||[],subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),to:headerValue(one.payload,'to'),date:headerValue(one.payload,'date'),text:textBody(one.payload).slice(0,200000),html:textBody(one.payload,'text/html').slice(0,200000),attachments:attachmentMetadata(one.payload)});
    }catch(e){return fail(e.code==='missing'||e.code==='revoked'?409:503,e.code||'gmail_error')}
   }
  };
