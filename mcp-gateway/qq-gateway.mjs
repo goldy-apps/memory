@@ -1,0 +1,81 @@
+import { createHash } from 'node:crypto';
+import { validateQQGrant } from './qq-mail.mjs';
+import { readJsonBody } from './request-utils.mjs';
+
+const operations = {
+ '/mail/qq/status':['GET','status'],
+ '/mail/qq/bind':['POST','bind'],
+ '/mail/qq/unbind':['POST','unbind'],
+ '/mail/qq/messages':['GET','list'],
+ '/mail/qq/message':['GET','read'],
+ '/mail/qq/send':['POST','send']
+};
+const site='https://goldy-apps.github.io';
+const boundedUid=v=>typeof v==='string'&&/^[1-9][0-9]{0,9}$/.test(v)&&Number(v)<=0xffffffff;
+const result=(status,body)=>({status,body});
+const bucket={bind:[2,60000],unbind:[8,60000],list:[30,60000],read:[30,60000],send:[5,3600000]};
+export function makeQQLimit(db,now=Date.now){
+ return (uid,op)=>{
+  const [max,period]=bucket[op];
+  const time=now(),ref=db.collection('goldyMcpQQMailLimitsV1').doc(createHash('sha256').update(uid+'|'+op).digest('hex'));
+  return db.runTransaction(async tx=>{
+   const snap=await tx.get(ref),row=snap.exists?snap.data():null;
+   const start=Math.floor(time/period)*period, count=row?.start===start?row.count:0;
+   if(count>=max)return false;
+   tx.set(ref,{start,count:count+1});
+   return true;
+  });
+ };
+}
+export function makeQQGateway({verifyIdentity,store,invoke,limit}){
+ return async(req)=>{
+  const u=new URL(req.url||'/',site), spec=operations[u.pathname];
+  if(!Object.hasOwn(operations,u.pathname)||!spec)return result(404,{error:'not_found'});
+  const [method,op]=spec;
+  if(req.method!==method)return result(405,{error:'method_not_allowed'});
+  const match=String(req.headers.authorization||'').match(/^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
+  if(!match||match[1].length>12000)return result(401,{error:'sign_in_required'});
+  let uid;
+  try{uid=await verifyIdentity(match[1]);}catch{return result(401,{error:'sign_in_required'});}
+  if(typeof uid!=='string'||!uid)return result(401,{error:'verified_account_required'});
+  try{
+   if(op==='status'){
+    const grant=await store.get(uid);
+    return result(200,grant?{linked:true,email:grant.email}:{linked:false});
+   }
+   if(!await limit(uid,op))return result(429,{error:'retry_later'});
+   if(op==='bind'){
+    let grant;
+    try{grant=validateQQGrant(await readJsonBody(req,2048));}catch{return result(400,{error:'invalid_qq_credentials'});}
+    const validated=await invoke('verify',grant);
+    if(validated?.verified!==true)return result(502,{error:'qq_login_not_verified'});
+    await store.save(uid,grant);
+    return result(200,{linked:true,email:grant.email});
+   }
+   if(op==='unbind'){await store.revoke(uid);return result(200,{linked:false});}
+   const grant=await store.get(uid);
+   if(!grant)return result(409,{error:'qq_not_linked'});
+   if(op==='send'){
+    let body;
+    try{body=await readJsonBody(req,210000);}catch{return result(400,{error:'invalid_message'});}
+    const {to,subject,text}=body||{};
+    if(typeof to!=='string'||typeof subject!=='string'||typeof text!=='string')return result(400,{error:'invalid_message'});
+    const sent=await invoke('send',grant,{to,subject,text});
+    if(sent?.status!=='accepted'||sent?.provider!=='qq-smtp')return result(502,{error:'send_not_confirmed'});
+    return result(200,{status:'accepted'});
+   }
+   const kind=u.searchParams.get('folder')||'inbox';
+   if(kind!=='sent'&&kind!=='inbox')return result(400,{error:'invalid_folder'});
+   if(op==='list'){
+    const rows=await invoke('list',grant,{kind,limit:25});
+    return result(200,{messages:rows.map(m=>({id:kind+'-'+m.uid,from:m.from,subject:m.subject,internalDate:Date.parse(m.date)||0,labelIds:[kind==='sent'?'SENT':'INBOX']}))});
+   }
+   const index=u.searchParams.get('attachment'), raw=u.searchParams.get('uid');
+   if(!boundedUid(raw)||(index!==null&&!/^(0|[1-9][0-9]?)$/.test(index)))return result(400,{error:'invalid_message'});
+   const value=await invoke('read',grant,{kind,uid:Number(raw),...(index!==null?{attachment:Number(index)}:{})});
+   return result(200,value);
+  } catch {
+   return result(502,{error:op==='send'?'send_not_confirmed':op==='bind'?'qq_login_not_verified':'qq_operation_failed'});
+  }
+ };
+}
