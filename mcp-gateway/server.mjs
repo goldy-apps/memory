@@ -4,13 +4,14 @@ import { readJsonBody, publicRecord } from './request-utils.mjs';
 import { isDriveFileScope } from './drive-grants.mjs';
 import { initializeOAuth } from './oauth-runtime.mjs';
 import { initializeDriveLink } from './drive-link-runtime.mjs';
+import { initializeMail, mailRuntimeStatus } from './mail-runtime.mjs';
 import { isOAuthPath } from './oauth-http.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 
-const E = process.env, version = '20261219-2137';
+const E = process.env, version = '20261220-1141';
 const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID'];
 const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
 const sesReady = () => Boolean(E.AWS_REGION && E.AWS_ACCESS_KEY_ID && E.AWS_SECRET_ACCESS_KEY && E.SES_FROM_EMAIL);
@@ -45,6 +46,7 @@ const hash = s=>createHash('sha256').update(s).digest('hex');
 const validId = s=>typeof s==='string' && /^[a-zA-Z0-9_-]{1,250}$/.test(s);
 const safeId=s=>{if(!validId(s))throw new Error('Invalid identifier');return s};
 const json=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(value))};
+const callbackQuery=u=>new URL(u||'/', 'https://goldy-apps-mcp.onrender.com').searchParams;
 const problem=(message)=>new Error(message);
 const call=async(url,options={})=>{
   const r=await fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(15000)});
@@ -222,6 +224,8 @@ let oauth=null;
 try{oauth=await initializeOAuth(E)}catch{console.error('OAuth initialization failed; gateway remains locked.')}
 let driveLink=null;
 try{driveLink=await initializeDriveLink(E)}catch{console.error('Drive linking initialization failed; Drive linking remains locked.')}
+let mailLink=null;
+try{mailLink=await initializeMail(E)}catch(e){console.error('Gmail linking initialization failed; Gmail linking remains locked: '+String(e?.message||'error'))}
 const staging=()=>E.GOLDY_STAGING_FIREBASE_BEARER==='true'&&E.GOLDY_OAUTH_ENABLED!=='true';
 const gatewayReady=()=>enabled()&&(!!oauth||staging());
 const host=http.createServer(async(req,res)=>{
@@ -230,13 +234,53 @@ const host=http.createServer(async(req,res)=>{
   if(origin==='https://goldy-apps.github.io'){
     res.setHeader('Access-Control-Allow-Origin',origin);
     res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');
-    res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');
     res.setHeader('Vary','Origin');
   }
   if(path==='/email/oauth-config'&&req.method==='GET'){
     const publicClientId=String(E.GOOGLE_CLIENT_ID||'').trim();
     if(!/^[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$/.test(publicClientId))return json(res,503,{error:'Gmail OAuth client is not configured.'});
     return json(res,200,{gmailClientId:publicClientId});
+  }
+  if(path==='/mail/ready'&&req.method==='GET'){
+    // Booleans only: never echo a secret, client secret or token.
+    const base={configured:Boolean(mailLink),...mailRuntimeStatus(E)};
+    if(callbackQuery(req.url).get('probe')==='1'){
+      if(!mailLink)return json(res,200,{...base,probe:{error:'not_configured'}});
+      try{return json(res,200,{...base,probe:await mailLink.probe()})}catch{return json(res,200,{...base,probe:{error:'probe_failed'}})}
+    }
+    return json(res,200,base);
+  }
+  if(path.startsWith('/mail/')){
+    const site='https://goldy-apps.github.io';
+    const sitePage=site+'/mail/';
+    if(path==='/mail/oauth/callback'){
+      if(req.method!=='GET'){res.setHeader('Allow','GET');return json(res,405,{error:'Unsupported method'});}
+      if(!mailLink)return json(res,503,{error:'Gmail linking is not configured.'});
+      let callbackUrl;
+      try{callbackUrl=new URL(req.url,sitePage)}catch{return json(res,400,{error:'Invalid callback'});}
+      if(['state','code','error'].some(k=>callbackUrl.searchParams.getAll(k).length>1))return json(res,400,{error:'Invalid callback'});
+      const result=await mailLink.complete({state:callbackUrl.searchParams.get('state'),code:callbackUrl.searchParams.get('code'),error:callbackUrl.searchParams.get('error')});
+      const ok=result.status===200;
+      const target=ok?sitePage+'?mail=linked':sitePage+'?mail=error&reason='+encodeURIComponent(String(result.body?.reason||result.body?.error||'link_failed'));
+      res.writeHead(303,{'Location':target,'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'});
+      return res.end();
+    }
+    if(origin!==site)return json(res,403,{error:'Invalid Origin'});
+    if(req.method==='OPTIONS'){res.writeHead(204);return res.end();}
+    const need=(method)=>{
+      if(req.method!==method){res.setHeader('Allow',method+', OPTIONS');json(res,405,{error:'Unsupported method'});return false}
+      return true;
+    };
+    if(!mailLink)return json(res,503,{error:'Gmail linking is not configured.'});
+    const bearer=req.headers.authorization;
+    if(path==='/mail/oauth/status'){if(!need('POST'))return true;const r=await mailLink.status(bearer);return json(res,r.status,r.body);}
+    if(path==='/mail/oauth/start'){if(!need('POST'))return true;const r=await mailLink.begin(bearer);return json(res,r.status,r.body);}
+    if(path==='/mail/unbind'){if(!need('POST'))return true;const r=await mailLink.unbind(bearer);return json(res,r.status,r.body);}
+    if(path==='/mail/profile'){if(!need('GET'))return true;const r=await mailLink.mailbox(bearer);return json(res,r.status,r.body);}
+    if(path==='/mail/messages'){if(!need('GET'))return true;const q=callbackQuery(req.url);const r=await mailLink.list(bearer,{limit:q.get('limit')||25,pageToken:q.get('page')||''});return json(res,r.status,r.body);}
+    if(path.startsWith('/mail/messages/')){if(!need('GET'))return true;const r=await mailLink.message(bearer,decodeURIComponent(path.slice('/mail/messages/'.length)));return json(res,r.status,r.body);}
+    return json(res,404,{error:'Not found'});
   }
   if(path==='/email/send'&&req.method==='OPTIONS'){
     if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'Invalid Origin'});
