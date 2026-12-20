@@ -8,6 +8,8 @@ import { makeQQGateway,makeQQLimit } from './qq-gateway.mjs';
 
 export async function initializeQQ(env) {
  if(env.GOLDY_QQ_MAIL_ENABLED!=='true')return null;
+ const testerUid=String(env.GOLDY_QQ_TEST_UID||env.GOLDY_ALLOWED_UID||'').trim();
+ if(!testerUid)throw new Error('QQ pilot owner is not configured.');
  const project='goldy-apps-account';
  const arn=String(env.GOLDY_QQ_LAMBDA_ARN||'').trim();
  const region=arn.match(/^arn:aws:lambda:(ap-southeast-2):[0-9]{12}:function:goldy-qq-connection-test:[A-Za-z][A-Za-z0-9_-]{0,63}$/)?.[1];
@@ -22,7 +24,7 @@ export async function initializeQQ(env) {
  return makeQQGateway({
   async verifyIdentity(idToken){
    const claims=await auth.verifyIdToken(idToken,true);
-   if(claims.aud!==project||claims.iss!=='https://securetoken.google.com/'+project||claims.email_verified!==true)return null;
+   if(claims.uid!==testerUid||claims.aud!==project||claims.iss!=='https://securetoken.google.com/'+project||claims.email_verified!==true)return null;
    const user=await auth.getUser(claims.uid);
    return !user.disabled&&user.emailVerified?user.uid:null;
   },
