@@ -86,7 +86,7 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
         return result.reverse();
       }));
     },
-    async read(grant,{kind='inbox',uid}={}){
+    async read(grant,{kind='inbox',uid,attachment}={}){
       if(!Number.isInteger(uid)||uid<=0||uid>0xffffffff)throw new Error('Invalid QQ message ID.');
       return imap(grant,c=>mailbox(c,kind,async()=>{
         const max=6*1024*1024;
@@ -96,6 +96,11 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
         const chunks=[];let total=0;
         for await(const chunk of content){ total+=chunk.length;if(total>max)throw new Error('QQ message too large.');chunks.push(chunk); }
         const p=await simpleParser(Buffer.concat(chunks),{skipHtmlToText:true,skipTextToHtml:true,skipImageLinks:true});
+        if(attachment!==undefined){
+          const a=Number.isInteger(attachment)&&attachment>=0?p.attachments[attachment]:null;
+          if(!Buffer.isBuffer(a?.content)||a.content.length>2*1024*1024)throw new Error('Attachment unavailable.');
+          return {name:string(a.filename,300),data:a.content.toString('base64')};
+        }
         return {...row(m),text:string(p.text,200000),attachments:p.attachments.map((a,index)=>({index,name:string(a.filename,300),size:a.size}))};
       }));
     },
