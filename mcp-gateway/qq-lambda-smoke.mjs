@@ -1,7 +1,11 @@
 // Inert by default. Optional one-off Render build probe: no mailbox data, no send.
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 
-if(process.env.GOLDY_QQ_LAMBDA_SMOKE==='true'){
+if(process.env.GOLDY_QQ_LAMBDA_FORMAT_ONLY==='true'){
+ const id=String(process.env.GOLDY_QQ_AWS_ACCESS_KEY_ID||'').trim(), secret=String(process.env.GOLDY_QQ_AWS_SECRET_ACCESS_KEY||'').trim();
+ const idOk=/^(AKIA|ASIA)[A-Z0-9]{16}$/.test(id), secretOk=/^[A-Za-z0-9/+]{40}$/.test(secret);
+ console.log('GOLDY_QQ_FORMAT_SAFE:'+JSON.stringify({idOk,secretOk,idLength:id.length,secretLength:secret.length}));
+}else if(process.env.GOLDY_QQ_LAMBDA_SMOKE==='true'){
  const env=name=>String(process.env[name]||'').trim();
  const arn=env('GOLDY_QQ_LAMBDA_ARN'),accessKeyId=env('GOLDY_QQ_AWS_ACCESS_KEY_ID'),secretAccessKey=env('GOLDY_QQ_AWS_SECRET_ACCESS_KEY'),sessionToken=env('GOLDY_QQ_AWS_SESSION_TOKEN');
  const formatOk=/^(AKIA|ASIA)[A-Z0-9]{16}$/.test(accessKeyId)&&/^[A-Za-z0-9/+]{40}$/.test(secretAccessKey);
