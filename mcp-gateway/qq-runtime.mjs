@@ -14,7 +14,7 @@ export async function initializeQQ(env) {
  const raw=String(env.GOLDY_QQ_ENCRYPTION_KEY||'');
  const bindKey=/^[0-9a-f]{64}$/i.test(raw)?Buffer.from(raw,'hex'):null;
  const {key}=inspectMailServiceAccount(env);
- const accessKeyId=String(env.GOLDY_QQ_AWS_ACCESS_KEY_ID||'').trim(),secretAccessKey=String(env.GOLDY_QQ_AWS_SECRET_ACCESS_KEY||'').trim();
+ const accessKeyId=String(env.GOLDY_QQ_AWS_ACCESS_KEY_ID||'').trim(),secretAccessKey=String((env.GOLDY_QQ_AWS_SECRET_V2??env.GOLDY_QQ_AWS_SECRET_ACCESS_KEY)||'').trim();
  if(env.GOLDY_FIREBASE_PROJECT!==project||!key||!bindKey||!region||!accessKeyId||!secretAccessKey)throw new Error('QQ runtime configuration incomplete.');
  const app=getApps().find(x=>x.name==='goldy-mcp-qq')||initializeApp({projectId:project,credential:cert(key)},'goldy-mcp-qq');
  const auth=getAuth(app), db=getFirestore(app);
