@@ -2,9 +2,12 @@
 import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 
 if(process.env.GOLDY_QQ_LAMBDA_SMOKE==='true'){
- const {GOLDY_QQ_LAMBDA_ARN:arn,GOLDY_QQ_AWS_ACCESS_KEY_ID:accessKeyId,GOLDY_QQ_AWS_SECRET_ACCESS_KEY:secretAccessKey,GOLDY_QQ_AWS_SESSION_TOKEN:sessionToken}=process.env;
+ const env=name=>String(process.env[name]||'').trim();
+ const arn=env('GOLDY_QQ_LAMBDA_ARN'),accessKeyId=env('GOLDY_QQ_AWS_ACCESS_KEY_ID'),secretAccessKey=env('GOLDY_QQ_AWS_SECRET_ACCESS_KEY'),sessionToken=env('GOLDY_QQ_AWS_SESSION_TOKEN');
+ const formatOk=/^(AKIA|ASIA)[A-Z0-9]{16}$/.test(accessKeyId)&&/^[A-Za-z0-9/+]{40}$/.test(secretAccessKey);
+ if(!formatOk)console.log('GOLDY_QQ_LAMBDA_SMOKE:KEY_FORMAT_INVALID');
  let code='CONFIG_INVALID';
- if(/^arn:aws:lambda:ap-southeast-2:\d{12}:function:goldy-qq-connection-test:qq-mail$/.test(arn||'')&&accessKeyId&&secretAccessKey){
+ if(/^arn:aws:lambda:ap-southeast-2:\d{12}:function:goldy-qq-connection-test:qq-mail$/.test(arn||'')&&formatOk){
   const client=new LambdaClient({region:'ap-southeast-2',maxAttempts:1,credentials:{accessKeyId,secretAccessKey,...(sessionToken?{sessionToken}:{})}});
   try{
    const r=await client.send(new InvokeCommand({FunctionName:arn,InvocationType:'RequestResponse',Payload:Buffer.from('{"op":"smoke_noop"}')}),{abortSignal:AbortSignal.timeout(17000)});
