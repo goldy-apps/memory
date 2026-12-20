@@ -10,7 +10,7 @@ export async function initializeQQ(env) {
  if(env.GOLDY_QQ_MAIL_ENABLED!=='true')return null;
  const project='goldy-apps-account';
  const arn=String(env.GOLDY_QQ_LAMBDA_ARN||'');
- const region=arn.match(/^arn:aws:lambda:(ap-southeast-2):[0-9]{12}:function:goldy-qq-mail:[A-Za-z][A-Za-z0-9_-]{0,63}$/)?.[1];
+ const region=arn.match(/^arn:aws:lambda:(ap-southeast-2):[0-9]{12}:function:goldy-qq-connection-test:[A-Za-z][A-Za-z0-9_-]{0,63}$/)?.[1];
  const raw=String(env.GOLDY_QQ_ENCRYPTION_KEY||'');
  const bindKey=/^[0-9a-f]{64}$/i.test(raw)?Buffer.from(raw,'hex'):null;
  const {key}=inspectMailServiceAccount(env);
