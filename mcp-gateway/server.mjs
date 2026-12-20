@@ -4,6 +4,7 @@ import { readJsonBody, publicRecord } from './request-utils.mjs';
 import { isDriveFileScope } from './drive-grants.mjs';
 import { initializeOAuth } from './oauth-runtime.mjs';
 import { initializeDriveLink } from './drive-link-runtime.mjs';
+import { initializeQQ } from './qq-runtime.mjs';
 import { initializeMail, mailRuntimeStatus } from './mail-runtime.mjs';
 import { isOAuthPath } from './oauth-http.mjs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -226,6 +227,8 @@ let driveLink=null;
 try{driveLink=await initializeDriveLink(E)}catch{console.error('Drive linking initialization failed; Drive linking remains locked.')}
 let mailLink=null;
 try{mailLink=await initializeMail(E)}catch(e){console.error('Gmail linking initialization failed; Gmail linking remains locked: '+String(e?.message||'error'))}
+let qqMail=null;
+try{qqMail=await initializeQQ(E)}catch{console.error('QQ Mail remains disabled: configuration incomplete.');}
 const staging=()=>E.GOLDY_STAGING_FIREBASE_BEARER==='true'&&E.GOLDY_OAUTH_ENABLED!=='true';
 const gatewayReady=()=>enabled()&&(!!oauth||staging());
 const host=http.createServer(async(req,res)=>{
@@ -250,6 +253,13 @@ const host=http.createServer(async(req,res)=>{
       try{return json(res,200,{...base,probe:await mailLink.probe()})}catch{return json(res,200,{...base,probe:{error:'probe_failed'}})}
     }
     return json(res,200,base);
+  }
+  if(path.startsWith('/mail/qq/')){
+    if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'invalid_origin'});
+    if(req.method==='OPTIONS'){res.writeHead(204);return res.end();}
+    if(!qqMail)return json(res,503,{error:'qq_disabled'});
+    try { const r=await qqMail(req);return json(res,r.status,r.body); }
+    catch { return json(res,500,{error:'qq_operation_failed'}); }
   }
   if(path.startsWith('/mail/')){
     const site='https://goldy-apps.github.io';
