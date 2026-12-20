@@ -34,13 +34,16 @@ export async function initializeQQ(env) {
    const user=await auth.getUser(claims.uid);
    return !user.disabled&&user.emailVerified?user.uid:null;
   },
+  diagnostic(event){console.warn('GOLDY_QQ_DIAGNOSTIC',JSON.stringify(event))},
   async invoke(op,grant,input) {
-   const {Payload,FunctionError}=await aws.send(new InvokeCommand({
+   let response;try{response=await aws.send(new InvokeCommand({
     FunctionName:arn,InvocationType:'RequestResponse',Payload:Buffer.from(JSON.stringify({op,grant,input}))
    }),{abortSignal:AbortSignal.timeout(op==='verify'?26000:19000)});
-   if(FunctionError||!Payload)throw new Error('QQ function invocation failed');
-   const r=JSON.parse(Buffer.from(Payload).toString('utf8'));
-   if(r?.ok!==true)throw new Error('QQ operation not confirmed');
+   }catch(e){throw Object.assign(Error('QQ invocation unavailable'),{code:e?.name==='AbortError'||e?.name==='TimeoutError'?'lambda_timeout':'lambda_transport'})}
+   const {Payload,FunctionError}=response;
+   if(FunctionError||!Payload)throw Object.assign(Error('QQ invocation failed'),{code:'lambda_function'});
+   let r;try{r=JSON.parse(Buffer.from(Payload).toString('utf8'))}catch{throw Object.assign(Error('QQ response invalid'),{code:'lambda_response'})}
+   if(r?.ok!==true)throw Object.assign(Error('QQ operation not confirmed'),{code:'lambda_response'});
    return r.value;
   },
   store:createQQGrantStore(db,bindKey),limit:makeQQLimit(db)
