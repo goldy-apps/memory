@@ -47,6 +47,7 @@ export function createQQGrantStore(db, key) {
 
 const string=(v,max)=>String(v??'').slice(0,max);
 const cleanAddress = row => validAddress(row?.address) ? row.address : '';
+const addresses = field => (Array.isArray(field)?field:[]).map(cleanAddress).filter(Boolean).join(', ').slice(0,4000);
 const row = values => ({uid:values.uid,from:cleanAddress(values.envelope?.from?.[0]),subject:string(values.envelope?.subject,600),date:(values.internalDate instanceof Date && Number.isFinite(values.internalDate.getTime()))?values.internalDate.toISOString():null});
 
 export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEnabled=false}) {
@@ -112,7 +113,16 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
           if(!Buffer.isBuffer(a?.content)||a.content.length>2*1024*1024)throw new Error('Attachment unavailable.');
           return {name:string(a.filename,300),data:a.content.toString('base64')};
         }
-        return {...row(m),text:string(p.text,200000),attachments:p.attachments.map((a,index)=>({index,name:string(a.filename,300),size:a.size}))};
+        // Keep text and HTML separately; only the browser's inert renderer may display HTML.
+        const inlineImages=[];let imageBytes=0;
+        for(const a of p.attachments||[]){
+          const mime=String(a.contentType||'').toLowerCase(),cid=String(a.cid||'').replace(/^<|>$/g,'');
+          if(!cid||cid.length>300||!/^image\/(png|jpeg|gif|webp)$/.test(mime)||!Buffer.isBuffer(a.content)||!a.content.length||a.content.length>256*1024||imageBytes+a.content.length>512*1024||inlineImages.length>=12)continue;
+          imageBytes+=a.content.length;inlineImages.push({cid,mime,data:a.content.toString('base64')});
+        }
+        return {...row(m),to:addresses(m.envelope?.to)||addresses(p.to?.value),cc:addresses(m.envelope?.cc)||addresses(p.cc?.value),
+          text:string(p.text,200000),html:typeof p.html==='string'?p.html.slice(0,500000):'',inlineImages,
+          attachments:(p.attachments||[]).map((a,index)=>({index,name:string(a.filename,300),size:a.size}))};
       }));
     },
     async send(grant,{to,subject,text}={}){
@@ -128,3 +138,4 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
     }
   };
 }
+

@@ -36,7 +36,7 @@ test('grant encrypted, different accounts isolated, copied ciphertext rejected, 
 
 const setup = (options={}) => {
  const calls=[], size=options.size ?? 200;
- const msg={uid:42,envelope:{from:[{address:'1@qq.com'}],subject:'hi'},size};
+ const msg={uid:42,envelope:{from:[{address:'1@qq.com'}],to:[{address:'12345@qq.com'}],cc:[{address:'2@qq.com'}],subject:'hi'},size};
  const ImapFlow=class {
   constructor(opts){calls.push(['imap',opts]);this.mailbox={exists:100};}
   on(){} async connect(){if(options.fail)throw new Error(grant.code);}
@@ -50,7 +50,7 @@ const setup = (options={}) => {
  const t=createQQTransport({ImapFlow,sendEnabled:options.sendEnabled,createTransport:opts=>{
  calls.push(['smtp',opts]);
  return {verify:async()=>true,sendMail:async x=>{calls.push(['send',x]);return {accepted:options.reject?[]:[x.to]};},close:()=>calls.push(['smtpClosed'])};
- },simpleParser:async()=>({text:'A message',html:'<script>bad</script>',attachments:[{filename:'test.txt',size:10}]})});
+ },simpleParser:async()=>options.parsed||({text:'A message',html:'<script>bad</script>',attachments:[{filename:'test.txt',size:10}]})});
  return {calls,t};
 };
 test('list uses bounded read-only IMAP over TLS, discovers Sent, and closes',async()=>{
@@ -63,11 +63,12 @@ test('list uses bounded read-only IMAP over TLS, discovers Sent, and closes',asy
  assert.deepEqual(calls[2],['fetch','98:100']);
  assert.deepEqual(calls.slice(-2),[['released'],['closed']]);
 });
-test('message read uses UID, returns text and attachment metadata, not raw HTML',async()=>{
+test('message read uses UID, returns text, HTML for safe rendering, recipient and attachment metadata',async()=>{
  const {calls,t}=setup();
  const r=await t.read(grant,{uid:42});
  assert.equal(r.text,'A message');
- assert.equal(r.html,undefined);
+ assert.equal(r.html,'<script>bad</script>');
+ assert.equal(r.to,'12345@qq.com');assert.equal(r.cc,'2@qq.com');
  assert.deepEqual(r.attachments,[{index:0,name:'test.txt',size:10}]);
  assert.deepEqual(calls[2],['one',42,{uid:true}]);
 });
@@ -90,3 +91,6 @@ test('SMTP off by default; enabled host forces verified QQ sender and requires a
  const c=setup({sendEnabled:true,reject:true});
  await assert.rejects(c.t.send(grant,payload),/did not confirm/);
 });
+
+
+test('HTML-only QQ message and bounded inline images survive transport',async()=>{const {t}=setup({parsed:{html:'<p>Promotion</p><img src=\"cid:pic\">',attachments:[{cid:'pic',contentType:'image/png',content:Buffer.from('fake'),size:4},{cid:'bad',contentType:'image/svg+xml',content:Buffer.from('bad')}]}});const m=await t.read(grant,{uid:42});assert.equal(m.text,'');assert.match(m.html,/Promotion/);assert.deepEqual(m.inlineImages,[{cid:'pic',mime:'image/png',data:'ZmFrZQ=='}]);});

@@ -22,19 +22,27 @@ function headerValue(payload,name){
  const hit=list.find(h=>String(h?.name||'').toLowerCase()===name);
  return typeof hit?.value==='string'?hit.value:'';
 }
-function textBody(payload,mime='text/plain'){
- if(!payload)return '';
- const walk=node=>{
-  if(!node)return null;
-  if(node.mimeType===mime&&node.body?.data&&!node.filename)return node.body.data;
-  for(const child of node.parts||[]){const found=walk(child);if(found)return found}
-  return null;
- };
- const data=walk(payload);
- if(!data)return '';
- try{return Buffer.from(String(data).replace(/-/g,'+').replace(/_/g,'/'),'base64').toString('utf8')}catch{return ''}
+// Read body parts, including Gmail's attachment-backed MIME body; never load arbitrary attachments.
+async function textBody(payload,mime,loadPart){
+ let seen=0,attempts=0,failed=false;
+ async function walk(node,depth=0){
+  if(!node||depth>12||++seen>120)return '';
+  if(String(node.mimeType||'').toLowerCase()===mime&&!node.filename&&!/^attachment\b/i.test(headerValue(node,'content-disposition'))){
+   let data=node.body?.data;
+   if(!data&&node.body?.attachmentId&&attempts++<3){
+    try{const id=node.body.attachmentId;if(typeof id!=='string'||!/^[-_A-Za-z0-9]{1,2048}$/.test(id)||Number(node.body.size)>2*1024*1024)throw Error('body_limit');data=(await loadPart(id)).data}catch{failed=true}
+   }
+   if(typeof data==='string'&&data.length<=2800000){
+    const bytes=Buffer.from(data,'base64url'),charset=headerValue(node,'content-type').match(/charset\s*=\s*["']?([^;"'\s]+)/i)?.[1]||'utf-8';
+    let decoded;try{decoded=new TextDecoder(charset).decode(bytes)}catch{decoded=bytes.toString('utf8')}
+    if(decoded.trim())return decoded;
+   }
+  }
+  for(const child of Array.isArray(node.parts)?node.parts.slice(0,120):[]){const found=await walk(child,depth+1);if(found)return found}
+  return '';
+ }
+ const value=await walk(payload);return {value,failed};
 }
-
 function attachmentMetadata(payload){
  const rows=[];function walk(p){if(!p)return;if(p.filename)rows.push({name:String(p.filename).slice(0,300),size:Number(p.body?.size)||0});for(const c of p.parts||[])walk(c)}walk(payload);return rows;
 }
@@ -234,9 +242,13 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
    if(!messageId(id))return fail(400,'invalid_message');
    try{
     const one=await gmailGet(identity.uid,'/messages/'+encodeURIComponent(id)+'?format=full');
-    return reply(200,{id:one.id,labelIds:one.labelIds||[],subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),to:headerValue(one.payload,'to'),date:headerValue(one.payload,'date'),text:textBody(one.payload).slice(0,200000),html:textBody(one.payload,'text/html').slice(0,200000),attachments:attachmentMetadata(one.payload)});
+    const loadPart=part=>gmailGet(identity.uid,'/messages/'+encodeURIComponent(id)+'/attachments/'+encodeURIComponent(part));
+    const [plain,rich]=await Promise.all([textBody(one.payload,'text/plain',loadPart),textBody(one.payload,'text/html',loadPart)]);
+    if(!plain.value&&!rich.value&&(plain.failed||rich.failed))return fail(503,'body_part_unavailable');
+    return reply(200,{id:one.id,labelIds:one.labelIds||[],subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),to:headerValue(one.payload,'to'),cc:headerValue(one.payload,'cc'),date:headerValue(one.payload,'date'),text:plain.value.slice(0,200000),html:rich.value.slice(0,500000),attachments:attachmentMetadata(one.payload)});
    }catch(e){return fail(e.code==='missing'||e.code==='revoked'?409:503,e.code||'gmail_error')}
   }
  };
 }
 export const MAIL_CALLBACK_PATH=callbackPath;
+
