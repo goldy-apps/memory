@@ -68,3 +68,8 @@ No paid plan or new storage is required for the locked candidate; Render free us
 - Unit tests are mocked; passing tests do not establish a successful real Google consent or production Drive write.
 
 - Separate `drive-link-runtime.mjs` initializes only when the Drive linking gate and existing Firebase service account, account allowlist, Google client, exact callback URI and encryption key are configured. It does not enable the MCP OAuth or email tool. The website bind flow still requires integration and testing.
+
+## 20261221-1834｜Google 云翻译后台验证候选
+- 基准 267982d5aa6be3abd3f66491b9bb92a04c2bfca7。仅调整 Mail 翻译模块、检查脚本及版本，不修改账号、Drive、QQ/Gmail 授权或其他业务。
+- 现有 Render 私有翻译密钥，标准 v2；经已验证 Goldy Account、明确点击和云端同意才发送文字。全应用每月40万字符 Firestore 事务预扣，失败不回退计数；无邮件正文日志。
+- 可选构建 smoke（GOLDY_MAIL_GOOGLE_TRANSLATION_SMOKE=true）只发送两段合成问候，不使用真实邮件。先验证后台，正式功能开关另行启用。禁止将密钥写入仓库。
