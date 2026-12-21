@@ -31,7 +31,8 @@ export function createTranslator({config,verify,limit,fetcher=fetch}){
   // LibreTranslate-compatible private endpoint chosen and reviewed by DOT; no logs/cache on gateway.
   try{
    const google=config.provider==='google';
-   const r=await fetcher(config.url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',...(google?{'X-Goog-Api-Key':config.key}:{})},body:JSON.stringify({q:texts,source,target,format:'text',...(!google&&config.key?{api_key:config.key}:{})}),signal:AbortSignal.timeout(20000)});
+   const toGoogleLang=lang=>lang==='zh'?'zh-CN':lang;
+   const r=await fetcher(config.url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',...(google?{'X-Goog-Api-Key':config.key}:{})},body:JSON.stringify({q:texts,source:google?toGoogleLang(source):source,target:google?toGoogleLang(target):target,format:'text',...(!google&&config.key?{api_key:config.key}:{})}),signal:AbortSignal.timeout(20000)});
    if(!r.ok)throw Error();const d=await r.json(),out=google?d?.data?.translations?.map(item=>item?.translatedText):d.translatedText;
    if(!Array.isArray(out)||out.length!==texts.length||out.some(x=>typeof x!=='string'||x.length>64000))throw Error();
    return {status:200,body:{texts:out}};

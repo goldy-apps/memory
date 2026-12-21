@@ -25,7 +25,7 @@ test('Google requires approved switch, verified account, consent, click and budg
  const run=createTranslator({config,verify:async b=>b==='fake-valid'?'uid':null,limit:async(uid,n)=>{assert.equal(uid,'uid');spent+=n;return spent>4?'monthly':true},fetcher:async(url,o)=>{
   calls++;assert.equal(url,'https://translation.googleapis.com/language/translate/v2');assert.equal(o.redirect,'error');
   assert.equal(o.headers['X-Goog-Api-Key'],env.GOLDY_MAIL_GOOGLE_TRANSLATION_API_KEY);
-  assert.deepEqual(JSON.parse(o.body),{q:['Hi😀'],source:'en',target:'zh',format:'text'});
+  assert.deepEqual(JSON.parse(o.body),{q:['Hi😀'],source:'en',target:'zh-CN',format:'text'});
   return {ok:true,json:async()=>({data:{translations:[{translatedText:'你好😀'}]}})};
  }});
  const p={source:'en',target:'zh',texts:['Hi😀']};
