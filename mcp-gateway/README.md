@@ -73,3 +73,8 @@ No paid plan or new storage is required for the locked candidate; Render free us
 - 基准 267982d5aa6be3abd3f66491b9bb92a04c2bfca7。仅调整 Mail 翻译模块、检查脚本及版本，不修改账号、Drive、QQ/Gmail 授权或其他业务。
 - 现有 Render 私有翻译密钥，标准 v2；经已验证 Goldy Account、明确点击和云端同意才发送文字。全应用每月40万字符 Firestore 事务预扣，失败不回退计数；无邮件正文日志。
 - 可选构建 smoke（GOLDY_MAIL_GOOGLE_TRANSLATION_SMOKE=true）只发送两段合成问候，不使用真实邮件。先验证后台，正式功能开关另行启用。禁止将密钥写入仓库。
+
+
+## 20261221-1902｜1848 邮件正文修复（Render 部分）
+- Gmail 补取 attachmentId 正文、To/CC 和字符集；QQ MIME 修复源代码保留，AWS Lambda 尚未更新，不能宣称 QQ 正文已经修复。
+- 64 项后台测试、11 项 QQ/Gmail 专项测试通过（合成数据）。真实邮箱及 iPhone 未验；翻译保持关闭，无额外费用配置变化。
