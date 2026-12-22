@@ -4,7 +4,7 @@ import { readJsonBody, publicRecord } from './request-utils.mjs';
 import { isDriveFileScope } from './drive-grants.mjs';
 import { inspectDriveClient } from './drive-client-config.mjs';
 import { initializeOAuth } from './oauth-runtime.mjs';
-import { initializeDriveLink } from './drive-link-runtime.mjs';
+import { initializeDriveLink, driveLinkDiagnosticCodes } from './drive-link-runtime.mjs';
 import { initializeQQ } from './qq-runtime.mjs';
 import { initializeTranslation } from './mail-translate-runtime.mjs';
 import { initializeMailSync } from './mail-sync-runtime.mjs';
@@ -15,7 +15,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 
-const E = process.env, version = '20261222-1315';
+const E = process.env, version = '20261222-1342';
 const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID'];
 const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
 const sesReady = () => Boolean(E.AWS_REGION && E.AWS_ACCESS_KEY_ID && E.AWS_SECRET_ACCESS_KEY && E.SES_FROM_EMAIL);
@@ -228,7 +228,7 @@ function makeServer(account){
 let oauth=null;
 try{oauth=await initializeOAuth(E)}catch{console.error('OAuth initialization failed; gateway remains locked.')}
 let driveLink=null;
-try{driveLink=await initializeDriveLink(E)}catch{console.error('Drive linking initialization failed; Drive linking remains locked.')}
+try{driveLink=await initializeDriveLink(E)}catch{const codes=driveLinkDiagnosticCodes(E);console.error('Drive linking remains locked; safe diagnostics: '+(codes.length?codes.join(','):'firebase_sdk_initialization_failed'))}
 let mailLink=null;
 try{mailLink=await initializeMail(E)}catch(e){console.error('Gmail linking initialization failed; Gmail linking remains locked: '+String(e?.message||'error'))}
 let qqMail=null;

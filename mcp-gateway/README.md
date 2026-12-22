@@ -91,3 +91,8 @@ No paid plan or new storage is required for the locked candidate; Render free us
 
 ### Restore the original Google Web client download
 The operator can securely paste the existing, unedited Google Web OAuth client JSON into Render's `GOLDY_DRIVE_OAUTH_CLIENT_JSON`. With an explicitly pinned public Drive client ID, the exact current callback URL and the verified active secret suffix allow reuse even if an older JSON export predates the new callback. Google still independently validates the credential pair and redirect during real authorization. Do not upload the credential file to GitHub or expose tokens. The existing generic keys used by other services are unchanged.
+
+
+## 20261222-1342 — safe operator diagnostics
+- Google web client validation now passes on the live 1315 candidate after the owner restored the existing JSON. The Drive link remains locked pending Firebase/runtime initialization.
+- Report fixed diagnostic codes only in private Render application logs, never credential values or exception messages; do not change existing keys, data, scopes, access gates, or public APIs. No production MCP authorization is enabled.

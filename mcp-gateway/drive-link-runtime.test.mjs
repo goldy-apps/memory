@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {driveLinkConfig} from './drive-link-runtime.mjs';
+import {driveLinkConfig,driveLinkDiagnosticCodes} from './drive-link-runtime.mjs';
 const origin='https://goldy-apps-mcp.onrender.com';
 const configured={GOLDY_DRIVE_LINK_ENABLED:'true',GOLDY_FIREBASE_PROJECT:'goldy-apps-account',RENDER_EXTERNAL_URL:origin,GOLDY_ALLOWED_UID:'uid-a',GOLDY_OAUTH_SERVICE_ACCOUNT_JSON:JSON.stringify({project_id:'goldy-apps-account',type:'service_account',client_email:'svc@test.invalid',private_key:'test-only'}),GOOGLE_CLIENT_ID:'example.apps.googleusercontent.com',GOOGLE_CLIENT_SECRET:'test-only',GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY:Buffer.alloc(32,7).toString('base64'),GOLDY_DRIVE_REDIRECT_URI:origin+'/drive/oauth/callback'};
 test('Drive consent can remain locked independently of ChatGPT OAuth',()=>{
@@ -37,4 +37,11 @@ test('Original Google web credentials can be restored without editing a historic
  assert.throws(()=>driveLinkConfig({...cfg,GOLDY_DRIVE_OAUTH_CLIENT_JSON:JSON.stringify({web:{...web,client_secret:'GOCSPX-synthetic-test-onlyZZZZ'}})}),/existing_secret_unverified/);
  assert.throws(()=>driveLinkConfig({...cfg,GOLDY_DRIVE_REDIRECT_URI:'https://example.test/forged'}),/incomplete/);
  assert.throws(()=>driveLinkConfig({...cfg,GOLDY_DRIVE_OAUTH_CLIENT_ID:''}),/redirect_uri_mismatch/);
+});
+
+test('private diagnostics report only fixed codes without credential values',()=>{
+ const codes=driveLinkDiagnosticCodes({...configured,GOLDY_OAUTH_SERVICE_ACCOUNT_JSON:'secret-not-json',GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY:'private-invalid-key',GOLDY_ALLOWED_UID:''});
+ assert.deepEqual(codes,['owner_uid_missing','service_account_json_invalid','drive_encryption_key_invalid']);
+ assert.deepEqual(driveLinkDiagnosticCodes(configured),['service_account_private_key_invalid']);
+ assert.ok(!JSON.stringify(codes).includes('secret-not-json'));
 });
