@@ -57,3 +57,18 @@ test('accepts only supported representations of 32-byte server keys',()=>{
  for(const e of ['base64','base64url','hex'])assert.deepEqual(driveEncryptionKey(key.toString(e)),key);
  for(const v of [null,'abc',Buffer.alloc(31).toString('base64')])assert.throws(()=>driveEncryptionKey(v),/32-byte/);
 });
+
+test('root-pinned v2 grants authenticate the folder ID and preserve existing account binding',async()=>{
+ const {rows,store}=make();
+ await store.save('uid-a',fixture);
+ assert.deepEqual(await store.get('uid-a'),{status:'active',...fixture});
+ const v2={...fixture,rootId:'existing-memory-root'};
+ await store.save('uid-a',v2,{preserveBinding:true});
+ assert.deepEqual(await store.get('uid-a'),{status:'active',...v2});
+ await assert.rejects(store.save('uid-a',{...v2,rootId:'different'},{preserveBinding:true}),/binding/);
+ await assert.rejects(store.save('uid-a',{...v2,permissionId:'other'},{preserveBinding:true}),/binding/);
+ await assert.rejects(store.save('uid-a',{...v2,rootId:123}),/scoped/);
+ const k=[...rows.keys()][0],old=rows.get(k);
+ rows.set(k,{...old,rootId:'different'});
+ await assert.rejects(store.get('uid-a'),/verified/);
+});

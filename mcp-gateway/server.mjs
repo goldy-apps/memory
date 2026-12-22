@@ -2,6 +2,7 @@ import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { readJsonBody, publicRecord } from './request-utils.mjs';
 import { isDriveFileScope } from './drive-grants.mjs';
+import { memoryRootQuery, validMemoryRoot } from './drive-oauth-link.mjs';
 import { inspectDriveClient } from './drive-client-config.mjs';
 import { initializeOAuth } from './oauth-runtime.mjs';
 import { initializeDriveLink, driveLinkDiagnosticCodes } from './drive-link-runtime.mjs';
@@ -15,7 +16,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 
-const E = process.env, version = '20261222-1343';
+const E = process.env, version = '20261222-1348';
 const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID'];
 const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
 const sesReady = () => Boolean(E.AWS_REGION && E.AWS_ACCESS_KEY_ID && E.AWS_SECRET_ACCESS_KEY && E.SES_FROM_EMAIL);
@@ -128,12 +129,16 @@ async function authorizedDrive(account){
     return rows;
   }
   const googleRoot=await api('files/root?fields=id');
-  const roots=await list("'"+safeId(googleRoot.id)+"' in parents and mimeType = '"+folderType+"' and appProperties has { key='goldyMemoryOwner' and value='"+account.ownerKey+"' } and appProperties has { key='goldyMemoryRole' and value='root' }",2);
-  if(roots.length!==1)throw problem('Existing authorized Goldy Memory root is not uniquely accessible. No new root or wider permission has been requested.');
+  // Legacy system-only root is allowed only for the explicitly linked and
+  // pinned single-owner pilot. Existing v1 grants require an owner-tagged root.
+  const allowSystem=oauth?.pilot===true&&account.uid===E.GOLDY_ALLOWED_UID&&!!grant.rootId;
+  const roots=await list(memoryRootQuery(safeId(googleRoot.id),account.ownerKey,allowSystem),2);
+  if(roots.length!==1||!validMemoryRoot(roots[0],googleRoot.id,account.ownerKey,allowSystem))throw problem('Existing authorized Goldy Memory root is not uniquely accessible. No new root or wider permission has been requested.');
   const root=safeId(roots[0].id);
+  if(grant.rootId&&grant.rootId!==root)throw problem('Linked memory root changed.');
   async function verifyRoot(){
     const f=await api('files/'+root+'?fields='+encodeURIComponent(fields));
-    if(f.trashed||f.mimeType!==folderType||f.appProperties?.goldyMemoryOwner!==account.ownerKey||f.appProperties?.goldyMemoryRole!=='root'||f.parents?.length!==1||f.parents[0]!==googleRoot.id)throw problem('Memory root identity changed.');
+    if(f.id!==root||!validMemoryRoot(f,googleRoot.id,account.ownerKey,allowSystem))throw problem('Memory root identity changed.');
   }
   await verifyRoot();
   async function find(recordId){
@@ -345,8 +350,11 @@ const host=http.createServer(async(req,res)=>{
     if(['state','code','error'].some(k=>url.searchParams.getAll(k).length>1))return json(res,400,{error:'Invalid callback'});
     const result=await driveLink.complete({state:url.searchParams.get('state'),code:url.searchParams.get('code'),error:url.searchParams.get('error')});
     const success=result.status===200;
+    const reasons={invalid_callback:'授权回调格式无效。',state_storage_failed:'后台授权状态暂不可用。',state_expired:'授权页面已过期，请重新打开。',google_consent_denied:'Google 尚未允许此次授权。',token_exchange_failed:'Google 授权令牌交换失败。',limited_grant_missing:'Google 未返回所需的指定文件授权。',drive_identity_failed:'无法验证 Google Drive 账号。',root_lookup_failed:'无法检查原有魔法记忆文件夹。',root_ambiguous:'检测到多个魔法记忆文件夹，已停止。',root_not_accessible:'本次授权看不到原有魔法记忆文件夹。',root_identity_mismatch:'文件夹不属于本次绑定身份。',grant_storage_failed:'后台安全保存授权失败。',existing_binding_mismatch:'现有绑定使用不同的云盘或文件夹，已保留原授权。'};
+    const reason=Object.hasOwn(reasons,result.body?.reason)?result.body.reason:'invalid_callback';
+    console.info('Drive OAuth callback '+(success?'linked':reason));
     res.writeHead(success?200:400,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"});
-    return res.end('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Goldy Apps 云端授权</title><body><main><h1>'+ (success?'Google Drive 绑定成功':'Google Drive 绑定未完成')+'</h1><p>'+(success?'已安全绑定至当前 Goldy Account，可以关闭此页面。':'授权未成功，请返回 Goldy Apps 检查权限后重试。')+'</p></main></body></html>');
+    return res.end('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Goldy Apps 云端授权</title><body><main><h1>'+ (success?'Google Drive 绑定成功':'Google Drive 绑定未完成')+'</h1><p>'+(success?'已安全绑定至当前 Goldy Account，可以关闭此页面。':reasons[reason]+' 请返回 Goldy Apps。')+'</p></main></body></html>');
   }
   if(path==='/drive/grant'){
     if(!oauth||!gatewayReady())return json(res,503,{error:'Per-account Drive authorization is not available.'});

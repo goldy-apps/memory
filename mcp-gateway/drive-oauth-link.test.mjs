@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createDriveLinkFlow,DRIVE_LINK_CALLBACK_PATH} from './drive-oauth-link.mjs';
 import {DRIVE_FILE_SCOPE} from './drive-grants.mjs';
 
-async function setup({scope=DRIVE_FILE_SCOPE,identity='account-a',root=true}={}){
+async function setup({scope=DRIVE_FILE_SCOPE,identity='account-a',root=true,system=false,allowSystemRoot=false,foreign=false,duplicate=false}={}){
  const rows=new Map(),saved=[];
  const db={collection:name=>({doc:key=>name+':'+key}),runTransaction:fn=>fn({
   get:async key=>({exists:rows.has(key),data:()=>rows.get(key)}),
@@ -26,8 +26,8 @@ async function setup({scope=DRIVE_FILE_SCOPE,identity='account-a',root=true}={})
  };
  // Drive root ownership is checked against the exact SHA-256 of the verified UID.
  const owner=(await import('node:crypto')).createHash('sha256').update('uid:uid-a').digest('hex');
- const wrapped=async(u,o)=>{const r=await fetcher(u,o);if(String(u).includes('/files?')){const x=await r.json();if(x.files?.[0])x.files[0].appProperties.goldyMemoryOwner=owner;return {ok:true,json:async()=>x}}return r};
- const flow=createDriveLinkFlow({db,clientId:'existing-client',clientSecret:'test-secret',origin:'https://gateway.test',verifyIdentity:async token=>token==='valid-firebase-token'?{uid:'uid-a',emailVerified:true,disabled:false}:null,getGrant:async uid=>{assert.equal(uid,'uid-a');return saved.length?{status:'active',refreshToken:'not-for-browser'}:{status:'missing'}},saveGrant:async(uid,grant)=>saved.push({uid,grant}),fetcher:wrapped});
+ const wrapped=async(u,o)=>{const r=await fetcher(u,o);if(String(u).includes('/files?')){const x=await r.json();if(x.files?.[0]){if(system)x.files[0].appProperties={goldySystemRole:'app:memory',...(foreign?{goldyMemoryOwner:'bad-owner'}:{})};else x.files[0].appProperties.goldyMemoryOwner=owner;if(duplicate)x.files.push({...x.files[0],id:'second-root'});}return {ok:true,json:async()=>x}}return r};
+ const flow=createDriveLinkFlow({db,allowSystemRoot,clientId:'existing-client',clientSecret:'test-secret',origin:'https://gateway.test',verifyIdentity:async token=>token==='valid-firebase-token'?{uid:'uid-a',emailVerified:true,disabled:false}:null,getGrant:async uid=>{assert.equal(uid,'uid-a');return saved.length?{status:'active',refreshToken:'not-for-browser'}:{status:'missing'}},saveGrant:async(uid,grant)=>saved.push({uid,grant}),fetcher:wrapped});
  return {flow,rows,saved};
 }
 test('Drive link uses authenticated identity, 5-minute one-time state and PKCE',async()=>{
@@ -78,4 +78,21 @@ test('Drive linking status requires a verified account and never returns Google 
  r=await flow.status('Bearer valid-firebase-token');
  assert.deepEqual(r.body,{status:'active'});
  assert.equal(JSON.stringify(r).includes('not-for-browser'),false);
+});
+
+test('owner pilot can link existing system Memory root, not duplicates or foreign owner markers',async()=>{
+ for(const [opts,expected,reason] of [
+  [{system:true,allowSystemRoot:true},200,null],
+  [{system:true},403,'root_identity_mismatch'],
+  [{system:true,allowSystemRoot:true,foreign:true},403,'root_identity_mismatch'],
+  [{system:true,allowSystemRoot:true,duplicate:true},403,'root_ambiguous'],
+  [{root:false,allowSystemRoot:true},403,'root_not_accessible']
+ ]){
+  const {flow,saved}=await setup(opts);
+  const begin=await flow.begin('Bearer valid-firebase-token');
+  const result=await flow.complete({state:new URL(begin.body.authorization_url).searchParams.get('state'),code:'4/google-code'});
+  assert.equal(result.status,expected);
+  if(expected===200){assert.equal(saved[0].grant.rootId,'memory-root');assert.equal(saved.length,1)}
+  else{assert.equal(result.body.reason,reason);assert.equal(saved.length,0)}
+ }
 });

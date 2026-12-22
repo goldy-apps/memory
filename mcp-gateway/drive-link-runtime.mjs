@@ -47,7 +47,7 @@ export async function initializeDriveLink(env){
  const app=initializeApp({projectId:project,credential:cert(config.key)},'goldy-mcp-drive-link');
  const auth=getAuth(app),db=getFirestore(app);
  const store=createDriveGrantStore(db,config.encryptionKey);
- return createDriveLinkFlow({db,origin:config.origin,clientId:config.clientId,clientSecret:config.clientSecret,
+ return createDriveLinkFlow({db,origin:config.origin,allowSystemRoot:true,clientId:config.clientId,clientSecret:config.clientSecret,
   verifyIdentity:async idToken=>{
    const claims=await auth.verifyIdToken(idToken,true);
    if(claims.uid!==config.uid||claims.email_verified!==true||claims.aud!==project||claims.iss!=='https://securetoken.google.com/'+project)return null;
@@ -55,6 +55,6 @@ export async function initializeDriveLink(env){
    return user.uid===config.uid&&user.emailVerified===true&&user.disabled!==true?{uid:user.uid,emailVerified:true,disabled:false}:null;
   },
   getGrant:uid=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.get(uid)},
-  saveGrant:(uid,grant)=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.save(uid,grant)}
+  saveGrant:(uid,grant)=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.save(uid,grant,{preserveBinding:true})}
  });
 }

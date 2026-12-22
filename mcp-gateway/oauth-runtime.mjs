@@ -49,7 +49,7 @@ export function makeRuntime({config,auth,db}){
    return user?.uid===allowedUid&&user.emailVerified===true&&user.disabled!==true?user.uid:null;
   }catch{return null}
  }});
- const driveLink=config.driveLink?createDriveLinkFlow({db,origin,clientId:config.driveLink.clientId,clientSecret:config.driveLink.clientSecret,verifyIdentity,saveGrant:(uid,grant)=>drive.save(owner(uid),grant)}):null;
+ const driveLink=config.driveLink?createDriveLinkFlow({db,origin,allowSystemRoot:config.pilot===true,clientId:config.driveLink.clientId,clientSecret:config.driveLink.clientSecret,verifyIdentity,getGrant:uid=>drive.get(owner(uid)),saveGrant:(uid,grant)=>drive.save(owner(uid),grant,{preserveBinding:true})}):null;
  return {http,driveLink,pilot:config.pilot===true,
   getDriveGrant:uid=>drive.get(owner(uid)),
   saveDriveGrant:(uid,grant,options)=>drive.save(owner(uid),grant,options),

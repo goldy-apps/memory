@@ -22,24 +22,24 @@ export function createDriveGrantStore(db,key){
   if(!textId(uid,128))throw Error('Invalid Goldy Account UID');
   return db.collection('goldyMcpDriveGrantsV1').doc(createHash('sha256').update(uid).digest('hex'));
  };
- const context=(uid,permissionId)=>Buffer.from(JSON.stringify(['goldy-mcp-drive-grant',1,uid,permissionId,DRIVE_FILE_SCOPE]));
- function seal(uid,{refreshToken,permissionId,scope}={}){
-  if(!textId(refreshToken,8192)||!textId(permissionId,250)||!isDriveFileScope(scope))throw Error('Invalid scoped Drive grant');
+ const context=(uid,permissionId,rootId)=>Buffer.from(JSON.stringify(rootId?['goldy-mcp-drive-grant',2,uid,permissionId,DRIVE_FILE_SCOPE,rootId]:['goldy-mcp-drive-grant',1,uid,permissionId,DRIVE_FILE_SCOPE]));
+ function seal(uid,{refreshToken,permissionId,scope,rootId}={}){
+  if(!textId(refreshToken,8192)||!textId(permissionId,250)||!isDriveFileScope(scope)||(rootId!==undefined&&(typeof rootId!=='string'||!/^[A-Za-z0-9_-]{1,250}$/.test(rootId))))throw Error('Invalid scoped Drive grant');
   const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key,iv);
-  cipher.setAAD(context(uid,permissionId));
+  cipher.setAAD(context(uid,permissionId,rootId));
   const ciphertext=Buffer.concat([cipher.update(refreshToken,'utf8'),cipher.final()]);
-  return {v:1,scope:DRIVE_FILE_SCOPE,permissionId,iv:iv.toString('base64url'),tag:cipher.getAuthTag().toString('base64url'),ciphertext:ciphertext.toString('base64url')};
+  return {v:rootId?2:1,...(rootId?{rootId}:{}),scope:DRIVE_FILE_SCOPE,permissionId,iv:iv.toString('base64url'),tag:cipher.getAuthTag().toString('base64url'),ciphertext:ciphertext.toString('base64url')};
  }
  function open(uid,r){
-  if(r.v!==1||!isDriveFileScope(r.scope)||!textId(r.permissionId,250))throw Error('Invalid stored Drive grant');
+  if(![1,2].includes(r.v)||!isDriveFileScope(r.scope)||!textId(r.permissionId,250)||(r.v===2&&(typeof r.rootId!=='string'||!/^[A-Za-z0-9_-]{1,250}$/.test(r.rootId)))||(r.v===1&&r.rootId!==undefined))throw Error('Invalid stored Drive grant');
   try{
    const iv=decode(r.iv),tag=decode(r.tag);
    if(iv.length!==12||tag.length!==16)throw Error();
    const decipher=createDecipheriv('aes-256-gcm',key,iv,{authTagLength:16});
-   decipher.setAAD(context(uid,r.permissionId));decipher.setAuthTag(tag);
+   decipher.setAAD(context(uid,r.permissionId,r.v===2?r.rootId:undefined));decipher.setAuthTag(tag);
    const refreshToken=Buffer.concat([decipher.update(decode(r.ciphertext)),decipher.final()]).toString('utf8');
    if(!textId(refreshToken,8192))throw Error();
-   return {refreshToken,permissionId:r.permissionId,scope:r.scope};
+   return {refreshToken,permissionId:r.permissionId,scope:r.scope,...(r.v===2?{rootId:r.rootId}:{})};
   }catch{throw Error('Stored Drive grant could not be verified')}
  }
  return {
@@ -52,10 +52,10 @@ export function createDriveGrantStore(db,key){
     return r.revoked===true?{status:'revoked'}:{status:'active',...open(uid,r)};
    });
   },
-  async save(uid,grant,{ifMissing=false}={}){
+  async save(uid,grant,{ifMissing=false,preserveBinding=false}={}){
    const doc=ref(uid), row=seal(uid,grant);
    return db.runTransaction(async tx=>{
-    if(ifMissing&&(await tx.get(doc)).exists)return false;
+    if(ifMissing||preserveBinding){const prior=await tx.get(doc);if(prior.exists){if(ifMissing)return false;const previous=prior.data();if(previous.revoked!==true){const linked=open(uid,previous);if(linked.permissionId!==grant.permissionId||(linked.rootId&&linked.rootId!==grant.rootId))throw Error('Existing Drive binding differs');}}}
     tx.set(doc,{...row,updatedAt:Date.now()});
     return true;
    });
