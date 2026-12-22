@@ -48,7 +48,7 @@ export function createQQGrantStore(db, key) {
 const string=(v,max)=>String(v??'').slice(0,max);
 const cleanAddress = row => validAddress(row?.address) ? row.address : '';
 const addresses = field => (Array.isArray(field)?field:[]).map(cleanAddress).filter(Boolean).join(', ').slice(0,4000);
-const row = values => ({uid:values.uid,from:cleanAddress(values.envelope?.from?.[0]),subject:string(values.envelope?.subject,600),date:(values.internalDate instanceof Date && Number.isFinite(values.internalDate.getTime()))?values.internalDate.toISOString():null});
+const row = values => ({to:addresses(values.envelope?.to),uid:values.uid,from:cleanAddress(values.envelope?.from?.[0]),subject:string(values.envelope?.subject,600),date:(values.internalDate instanceof Date && Number.isFinite(values.internalDate.getTime()))?values.internalDate.toISOString():null});
 
 export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEnabled=false}) {
   async function imap(input, run) {
@@ -56,7 +56,7 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
     const client=new ImapFlow({...QQ_IMAP,secure:true,auth:{user:email,pass:code},tls:{rejectUnauthorized:true,minVersion:'TLSv1.2'},logger:false,connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000,disableAutoIdle:true});
     client.on('error',()=>{});
     try { await client.connect(); return await run(client); }
-    catch(e) { throw Object.assign(new Error('QQ IMAP operation failed.'),{code:e?.authenticationFailed?'qq_auth_failed':/timeout/i.test(String(e?.code||''))?'qq_timeout':'qq_imap_failed'}); }
+    catch(e) { throw Object.assign(new Error('QQ IMAP operation failed.'),{code:['qq_message_missing','qq_message_limit','qq_source_incomplete','qq_mime_failed','qq_cursor_unavailable'].includes(e?.code)?e.code:e?.authenticationFailed?'qq_auth_failed':/timeout/i.test(String(e?.code||''))?'qq_timeout':'qq_imap_failed'}); }
     finally { client.close(); }
   }
   async function mailbox(client, kind, fn) {
@@ -90,7 +90,7 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
     async increment(grant,cursor){
       return imap(grant,c=>mailbox(c,'inbox',async()=>{
         const validity=String(c.mailbox.uidValidity), next=Number(c.mailbox.uidNext);
-        if(!Number.isSafeInteger(next)||next<1||!/^[0-9]+$/.test(validity))throw Error('QQ cursor unavailable');
+        if(!Number.isSafeInteger(next)||next<1||!/^[0-9]+$/.test(validity))throw Object.assign(Error('QQ cursor unavailable'),{code:'qq_cursor_unavailable'});
         if(!cursor||cursor.validity!==validity)return {cursor:{validity,next},count:0,gap:Boolean(cursor)};
         if(next<=cursor.next)return {cursor:{validity,next},count:0};
         const ids=await c.search({uid:cursor.next+':'+(next-1)},{uid:true});
@@ -102,7 +102,7 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
     async changes(grant,{kind='inbox',cursor=null,known=[]}={}){
       return imap(grant,c=>mailbox(c,kind,async()=>{
         const validity=String(c.mailbox.uidValidity),next=Number(c.mailbox.uidNext);
-        if(!Number.isSafeInteger(next)||next<1||!/^[0-9]+$/.test(validity))throw Error('QQ cursor unavailable');
+        if(!Number.isSafeInteger(next)||next<1||!/^[0-9]+$/.test(validity))throw Object.assign(Error('QQ cursor unavailable'),{code:'qq_cursor_unavailable'});
         const gap=Boolean(cursor&&cursor.validity!==validity), baseline=!cursor||gap;
         const valid=known.filter(id=>Number.isInteger(id)&&id>0&&id<=0xffffffff).slice(0,500);
         const out={cursor:{validity,next},rows:[],removed:gap?valid:[],gap};
@@ -131,11 +131,15 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
       return imap(grant,c=>mailbox(c,kind,async()=>{
         const max=6*1024*1024;
         const m=await c.fetchOne(uid,{uid:true,size:true,envelope:true,internalDate:true},{uid:true});
-        if(!m||!Number.isInteger(m.size)||m.size<1||m.size>max)throw new Error('QQ message too large or not found.');
-        const {content}=await c.download(uid,null,{uid:true,maxBytes:max+1});
-        const chunks=[];let total=0;
-        for await(const chunk of content){ total+=chunk.length;if(total>max)throw new Error('QQ message too large.');chunks.push(chunk); }
-        const p=await simpleParser(Buffer.concat(chunks),{skipHtmlToText:false,skipTextToHtml:true,skipImageLinks:true});
+        if(!m)throw Object.assign(Error('QQ message not found'),{code:'qq_message_missing'});
+        if(!Number.isInteger(m.size)||m.size<1||m.size>max)throw Object.assign(Error('QQ message size limit'),{code:'qq_message_limit'});
+        // IMAP BODY.PEEK[] source avoids multipart-part download ambiguity.
+        const raw=await c.fetchOne(uid,{source:true},{uid:true});
+        const source=raw?.source;
+        if(!Buffer.isBuffer(source)||!source.length||source.length>max||source.length<m.size)throw Object.assign(Error('QQ incomplete source'),{code:'qq_source_incomplete'});
+        let p;
+        try{p=await simpleParser(source,{skipHtmlToText:false,skipTextToHtml:true,skipImageLinks:true})}
+        catch{throw Object.assign(Error('QQ MIME parsing failed'),{code:'qq_mime_failed'})}
         if(attachment!==undefined){
           const a=Number.isInteger(attachment)&&attachment>=0?p.attachments[attachment]:null;
           if(!Buffer.isBuffer(a?.content)||a.content.length>2*1024*1024)throw new Error('Attachment unavailable.');

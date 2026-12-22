@@ -44,7 +44,7 @@ export async function initializeQQ(env) {
    const {Payload,FunctionError}=response;
    if(FunctionError||!Payload)throw Object.assign(Error('QQ invocation failed'),{code:'lambda_function'});
    let r;try{r=JSON.parse(Buffer.from(Payload).toString('utf8'))}catch{throw Object.assign(Error('QQ response invalid'),{code:'lambda_response'})}
-   if(r?.ok!==true)throw Object.assign(Error('QQ operation not confirmed'),{code:['qq_auth_failed','qq_timeout','qq_imap_failed'].includes(r?.error)?r.error:'lambda_response'});
+   if(r?.ok!==true)throw Object.assign(Error('QQ operation not confirmed'),{code:['qq_auth_failed','qq_timeout','qq_imap_failed','qq_message_missing','qq_message_limit','qq_source_incomplete','qq_mime_failed','qq_cursor_unavailable','unsupported_operation'].includes(r?.error)?r.error:'lambda_response'});
    return r.value;
   },
   store,limit:makeQQLimit(db)

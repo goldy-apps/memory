@@ -44,7 +44,7 @@ const setup = (options={}) => {
   async list(){return [{specialUse:'\\Sent',path:'Sent Messages'}];}
   async getMailboxLock(path,opts){calls.push(['lock',path,opts]);return {release:()=>calls.push(['released'])};}
   async *fetch(range){calls.push(['fetch',range]);yield msg;}
-  async fetchOne(id,q,opts){calls.push(['one',id,opts]);return msg;}
+  async fetchOne(id,q,opts){calls.push(['one',id,opts]);return q.source?{source:Buffer.alloc(size,65)}:msg;}
   async download(){calls.push(['download']);return {content:Readable.from([Buffer.from('MIME input')])};}
  };
  const t=createQQTransport({ImapFlow,sendEnabled:options.sendEnabled,createTransport:opts=>{
