@@ -55,6 +55,8 @@ export async function initializeDriveLink(env){
    return user.uid===config.uid&&user.emailVerified===true&&user.disabled!==true?{uid:user.uid,emailVerified:true,disabled:false}:null;
   },
   getGrant:uid=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.get(uid)},
-  saveGrant:(uid,grant)=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.save(uid,grant,{preserveBinding:true})}
+  saveGrant:(uid,grant)=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.save(uid,grant,{preserveBinding:true})},
+  savePending:(uid,grant)=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.savePending(uid,grant)},
+  activatePending:(uid,grant,root)=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.activatePending(uid,grant,root)}
  });
 }

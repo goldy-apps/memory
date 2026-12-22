@@ -22,15 +22,46 @@ export function validMemoryRoot(f,rootId,owner,allowSystem=false){
  return (p.goldyMemoryOwner===owner&&p.goldyMemoryRole==='root')||
   (allowSystem&&p.goldySystemRole==='app:memory'&&(!p.goldyMemoryOwner||p.goldyMemoryOwner===owner)&&(!p.goldyMemoryRole||p.goldyMemoryRole==='root'));
 }
-export function createDriveLinkFlow({db,verifyIdentity,saveGrant,getGrant,clientId,clientSecret,origin,callbackUri=origin+callbackPath,fetcher=fetch,clock=Date.now,allowSystemRoot=false}){
+export function createDriveLinkFlow({db,verifyIdentity,saveGrant,getGrant,savePending,activatePending,clientId,clientSecret,origin,callbackUri=origin+callbackPath,fetcher=fetch,clock=Date.now,allowSystemRoot=false}){
  if(typeof db?.runTransaction!=='function'||typeof verifyIdentity!=='function'||typeof saveGrant!=='function'||
   !clientId||!clientSecret||!origin?.startsWith('https://')||callbackUri!==origin+callbackPath)throw Error('Drive OAuth linking configuration invalid');
  const row=state=>db.collection(stateCollection).doc(hash(state));
  const request=async(url,options)=>{
   const response=await fetcher(url,{...options,redirect:'error',signal:AbortSignal.timeout(15000)});
-  if(!response.ok)throw Error('Google authorization unavailable');
+  if(!response.ok){const e=Error('Google authorization unavailable');e.httpStatus=Number(response.status)||0;throw e}
   return response.json();
  };
+ // Google Drive documents the root alias ('root' in parents). Do not request
+ // root itself, because a drive.file grant may not cover the root metadata.
+ async function locateRoot(uid,headers){
+  const owner=hash('uid:'+uid),q='trashed = false and ('+memoryRootQuery('root',owner,allowSystemRoot)+')';
+  let list;
+  try{list=await request('https://www.googleapis.com/drive/v3/files?'+new URLSearchParams({q,pageSize:'2',fields:'nextPageToken,incompleteSearch,files(id,mimeType,parents,trashed,appProperties)'}),{headers})}catch(e){return {reason:'root_lookup_failed',httpStatus:e.httpStatus||0}}
+  if(list.incompleteSearch||list.nextPageToken||!Array.isArray(list.files)||list.files.length>1)return {reason:'root_ambiguous'};
+  if(!list.files.length)return {reason:'root_not_accessible'};
+  const selected=list.files[0],parent=selected.parents?.[0];
+  if(!validId(parent)||!validMemoryRoot(selected,parent,owner,allowSystemRoot))return {reason:'root_identity_mismatch'};
+  return {rootId:selected.id};
+ }
+ async function inspectGoogleIdentity(accessToken){
+  const headers={Authorization:'Bearer '+accessToken};
+  const about=await request('https://www.googleapis.com/drive/v3/about?fields=user(permissionId)',{headers});
+  return {headers,permissionId:about.user?.permissionId};
+ }
+ async function retryPending(uid,record){
+  if(typeof activatePending!=='function')return {status:'pending'};
+  try{
+   const body=new URLSearchParams({client_id:clientId,client_secret:clientSecret,refresh_token:record.refreshToken,grant_type:'refresh_token'});
+   const granted=await request('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+   if(!googleValue(granted.access_token)||!isDriveFileScope(granted.scope))return {status:'pending',reason:'limited_grant_missing'};
+   const {headers,permissionId}=await inspectGoogleIdentity(granted.access_token);
+   if(permissionId!==record.permissionId)return {status:'pending',reason:'drive_identity_failed'};
+   const root=await locateRoot(uid,headers);
+   if(!root.rootId){console.info('Drive OAuth pending root '+root.reason+(root.httpStatus?' HTTP '+root.httpStatus:''));return {status:'pending',reason:root.reason}}
+   if(!await activatePending(uid,record,root.rootId))return {status:'pending',reason:'grant_storage_failed'};
+   return {status:'active'};
+  }catch(e){console.info('Drive OAuth pending retry HTTP '+(e.httpStatus||0));return {status:'pending',reason:'root_lookup_failed'}}
+ }
  async function identityFromBearer(bearer){
   const m=String(bearer||'').match(/^Bearer ([A-Za-z0-9._-]{20,10000})$/);
   if(!m)return null;
@@ -46,6 +77,7 @@ export function createDriveLinkFlow({db,verifyIdentity,saveGrant,getGrant,client
    if(!identity)return fail(401);
    try{
     const record=await getGrant(identity.uid);
+    if(record?.status==='pending')return reply(200,await retryPending(identity.uid,record));
     // Never return the encrypted or decrypted Google credential to a browser.
     return reply(200,{status:['active','missing','revoked'].includes(record?.status)?record.status:'missing'});
    }catch{return fail(503)}
@@ -83,23 +115,25 @@ export function createDriveLinkFlow({db,verifyIdentity,saveGrant,getGrant,client
     const granted=await request('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form});
     if(!googleValue(granted.access_token)||!googleValue(granted.refresh_token)||!isDriveFileScope(granted.scope))return fail(403,'limited_grant_missing');
     stage='drive_identity_failed';
-    const headers={Authorization:'Bearer '+granted.access_token};
-    const about=await request('https://www.googleapis.com/drive/v3/about?fields=user(permissionId)',{headers});
-    if(!validId(about.user?.permissionId))return fail(403,'drive_identity_failed');
+    const {headers,permissionId}=await inspectGoogleIdentity(granted.access_token);
+    if(!validId(permissionId))return fail(403,'drive_identity_failed');
     stage='root_lookup_failed';
-    const root=await request('https://www.googleapis.com/drive/v3/files/root?fields=id',{headers});
-    if(!validId(root.id))return fail(403,'root_lookup_failed');
-    const owner=hash('uid:'+entry.uid);
-    const q='trashed = false and ('+memoryRootQuery(root.id,owner,allowSystemRoot)+')';
-    const list=await request('https://www.googleapis.com/drive/v3/files?'+new URLSearchParams({q,pageSize:'2',fields:'nextPageToken,incompleteSearch,files(id,mimeType,parents,trashed,appProperties)'}),{headers});
-    if(list.incompleteSearch||list.nextPageToken||!Array.isArray(list.files)||list.files.length>1)return fail(403,'root_ambiguous');
-    if(!list.files.length)return fail(403,'root_not_accessible');
-    const selected=list.files[0];
-    if(!validMemoryRoot(selected,root.id,owner,allowSystemRoot))return fail(403,'root_identity_mismatch');
-    stage='grant_storage_failed';
+    const root=await locateRoot(entry.uid,headers);
     const prior=typeof getGrant==='function'?await getGrant(entry.uid):null;
-    if(prior?.status==='active'&&(prior.permissionId!==about.user.permissionId||(prior.rootId&&prior.rootId!==selected.id)))return fail(403,'existing_binding_mismatch');
-    await saveGrant(entry.uid,{refreshToken:granted.refresh_token,permissionId:about.user.permissionId,scope:DRIVE_FILE_SCOPE,rootId:selected.id});
+    if((prior?.status==='active'||prior?.status==='pending')&&(prior.permissionId!==permissionId||(prior.rootId&&root.rootId&&prior.rootId!==root.rootId)))return fail(403,'existing_binding_mismatch');
+    const grant={refreshToken:granted.refresh_token,permissionId,scope:DRIVE_FILE_SCOPE};
+    if(!root.rootId){
+     console.info('Drive OAuth root '+root.reason+(root.httpStatus?' HTTP '+root.httpStatus:''));
+     // Persist a short-lived, independently encrypted pending credential only
+     // for a verified account. It cannot be used by memory tools.
+     if(typeof savePending==='function'&&prior?.status!=='active'){
+      stage='grant_storage_failed';
+      if(await savePending(entry.uid,grant))return reply(202,{status:'pending',reason:root.reason});
+     }
+     return fail(root.reason==='root_lookup_failed'?503:403,root.reason);
+    }
+    stage='grant_storage_failed';
+    await saveGrant(entry.uid,{...grant,rootId:root.rootId});
     return reply(200,{status:'linked'});
    }catch{return fail(503,stage)}
   }

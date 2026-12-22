@@ -72,3 +72,20 @@ test('root-pinned v2 grants authenticate the folder ID and preserve existing acc
  rows.set(k,{...old,rootId:'different'});
  await assert.rejects(store.get('uid-a'),/verified/);
 });
+test('pending credential cannot be used as active and promotion requires the exact retained grant',async()=>{
+ const {rows,store}=make();
+ assert.equal(await store.savePending('uid-a',fixture),true);
+ const pending=await store.get('uid-a');
+ assert.equal(pending.status,'pending');
+ assert.ok(pending.pendingUntil>Date.now());
+ assert.ok(!JSON.stringify([...rows.values()]).includes(fixture.refreshToken));
+ assert.equal(await store.activatePending('uid-a',{...pending,refreshToken:'different'},'root-a'),false);
+ assert.equal(await store.activatePending('uid-a',pending,'root-a'),true);
+ assert.deepEqual(await store.get('uid-a'),{status:'active',...fixture,rootId:'root-a'});
+ assert.equal(await store.savePending('uid-a',fixture),false);
+ assert.equal(await store.activatePending('uid-a',pending,'root-b'),false);
+ await store.savePending('uid-b',fixture);
+ const b=[...rows.keys()][1],prior=rows.get(b);
+ rows.set(b,{...prior,v:1,pendingUntil:undefined});
+ await assert.rejects(store.get('uid-b'),/verified/);
+});

@@ -96,3 +96,36 @@ test('owner pilot can link existing system Memory root, not duplicates or foreig
   else{assert.equal(result.body.reason,reason);assert.equal(saved.length,0)}
  }
 });
+test('root alias avoids direct root get; failed lookup saves only pending and retries with refresh token',async()=>{
+ const rows=new Map();let pending=null,listed=0,rootGets=0,activation=0;
+ const db={collection:n=>({doc:k=>n+':'+k}),runTransaction:fn=>fn({
+  get:async k=>({exists:rows.has(k),data:()=>rows.get(k)}),
+  create:(k,v)=>rows.set(k,v),delete:k=>rows.delete(k)
+ })};
+ const fetcher=async(u,opts)=>{
+  const url=String(u);let data;
+  if(url.includes('oauth2.googleapis.com/token')){
+   const form=new URLSearchParams(opts.body);
+   if(listed)assert.equal(form.get('grant_type'),'refresh_token');
+   data={access_token:'ya29.google-access-token',refresh_token:'1//google-refresh-token',scope:DRIVE_FILE_SCOPE};
+  }else if(url.includes('/about?'))data={user:{permissionId:'drive-identity'}};
+  else if(url.includes('/files/root?')){rootGets++;throw Error('root not available')}
+  else if(url.includes('/files?')){
+   assert.match(new URL(url).searchParams.get('q'),/'root' in parents/);
+   if(++listed===1)return {ok:false,status:403};
+   data={files:[{id:'memory-root',mimeType:'application/vnd.google-apps.folder',parents:['actual-root-id'],appProperties:{goldySystemRole:'app:memory'}}]};
+  }else throw Error('unexpected');
+  return {ok:true,json:async()=>data};
+ };
+ const flow=createDriveLinkFlow({db,allowSystemRoot:true,clientId:'existing-client',clientSecret:'test-secret',origin:'https://gateway.test',verifyIdentity:async token=>token==='valid-firebase-token'?{uid:'uid-a',emailVerified:true,disabled:false}:null,
+ getGrant:async()=>pending||{status:'missing'},saveGrant:async()=>{throw Error('must not save active on failure')},
+ savePending:async(uid,grant)=>{pending={status:'pending',...grant,pendingUntil:Date.now()+1000};return true},
+ activatePending:async(uid,grant,root)=>{assert.equal(root,'memory-root');assert.equal(grant.permissionId,'drive-identity');activation++;pending={status:'active'};return true},fetcher});
+ const b=await flow.begin('Bearer valid-firebase-token'),state=new URL(b.body.authorization_url).searchParams.get('state');
+ const callback=await flow.complete({state,code:'4/google-code'});
+ assert.equal(callback.status,202);assert.equal(callback.body.reason,'root_lookup_failed');
+ assert.equal((await flow.status('Bearer invalid')).status,401);assert.equal(activation,0);
+ const status=await flow.status('Bearer valid-firebase-token');
+ assert.deepEqual(status.body,{status:'active'});assert.equal(activation,1);assert.equal(rootGets,0);
+ assert.ok(!JSON.stringify(status).includes('google-refresh-token'));
+});
