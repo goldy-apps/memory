@@ -88,3 +88,6 @@ No paid plan or new storage is required for the locked candidate; Render free us
 - Unit suite 68 passed, dependency audit zero; mocked private-pilot browser flow passed without writing business records. This is not an actual Google authorization or ChatGPT tool-call acceptance.
 
 - Optional public-ID-only repair requires an explicit existing-secret suffix allowlist and valid Google secret format, never replaces legacy values. A suffix check is not proof of a usable credential; actual Google token exchange is required.
+
+### Restore the original Google Web client download
+The operator can securely paste the existing, unedited Google Web OAuth client JSON into Render's `GOLDY_DRIVE_OAUTH_CLIENT_JSON`. With an explicitly pinned public Drive client ID, the exact current callback URL and the verified active secret suffix allow reuse even if an older JSON export predates the new callback. Google still independently validates the credential pair and redirect during real authorization. Do not upload the credential file to GitHub or expose tokens. The existing generic keys used by other services are unchanged.

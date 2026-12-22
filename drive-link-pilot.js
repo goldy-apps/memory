@@ -44,5 +44,5 @@
   },'mkt-primary');
   box.append(connect,check,link('返回账号',()=>show('account'),'mkt-secondary'));
  }
- window.GoldyAccount.whenReady().then(u=>u?.emailVerified?confirm():show('account')).catch(()=>show('account'));
+ window.GoldyAccount.whenReady().then(()=>window.GoldyAccount.state()?.emailVerified?confirm():show('account')).catch(()=>show('account'));
 })();

@@ -27,3 +27,14 @@ test('Scoped public ID repair reuses only explicitly checked legacy secret',()=>
  assert.throws(()=>driveLinkConfig({...config,GOLDY_DRIVE_REUSE_EXISTING_SECRET_SUFFIXES:'["WXYZ"]'}),/existing_secret_unverified/);
  assert.throws(()=>driveLinkConfig({...config,GOOGLE_CLIENT_SECRET:'not-a-google-secretABCD'}),/existing_secret_unverified/);
 });
+
+test('Original Google web credentials can be restored without editing a historical JSON download',()=>{
+ const web={client_id:'valid.apps.googleusercontent.com',client_secret:'GOCSPX-synthetic-test-onlyABCD',redirect_uris:['https://example.test/original']};
+ const cfg={...configured,GOLDY_DRIVE_OAUTH_CLIENT_ID:web.client_id,GOLDY_DRIVE_REUSE_EXISTING_SECRET_SUFFIXES:'["ABCD","WXYZ"]',GOLDY_DRIVE_OAUTH_CLIENT_JSON:JSON.stringify({web})};
+ assert.equal(driveLinkConfig(cfg).clientId,web.client_id);
+ assert.equal(driveLinkConfig(cfg).clientSecret,web.client_secret);
+ assert.throws(()=>driveLinkConfig({...cfg,GOLDY_DRIVE_OAUTH_CLIENT_JSON:JSON.stringify({web:{...web,client_id:'other.apps.googleusercontent.com'}})}),/client_id_mismatch/);
+ assert.throws(()=>driveLinkConfig({...cfg,GOLDY_DRIVE_OAUTH_CLIENT_JSON:JSON.stringify({web:{...web,client_secret:'GOCSPX-synthetic-test-onlyZZZZ'}})}),/existing_secret_unverified/);
+ assert.throws(()=>driveLinkConfig({...cfg,GOLDY_DRIVE_REDIRECT_URI:'https://example.test/forged'}),/incomplete/);
+ assert.throws(()=>driveLinkConfig({...cfg,GOLDY_DRIVE_OAUTH_CLIENT_ID:''}),/redirect_uri_mismatch/);
+});
