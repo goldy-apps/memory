@@ -13,12 +13,24 @@ test('public status contains only reason code and flags, never credential fields
  assert.equal(s.serviceAccountValid,true);assert.equal(s.serviceAccountIssue,'none');
  assert.ok(!JSON.stringify(s).includes(valid.client_email));assert.ok(!JSON.stringify(s).includes('PRIVATE KEY'));
 });
-test('valid OAuth web JSON only with exact callback; malformed explicit ID cannot silently switch clients',async()=>{
+test('dedicated Mail OAuth JSON takes precedence over the Drive pair and requires the exact callback',async()=>{
  const {inspectOAuthClient}=await import('./mail-runtime.mjs');
  const web={web:{client_id:'test.apps.googleusercontent.com',client_secret:'test-only',redirect_uris:['https://goldy-apps-mcp.onrender.com/mail/oauth/callback']}};
  const env={GOLDY_MAIL_OAUTH_CLIENT_JSON:JSON.stringify(web)};
  assert.equal(inspectOAuthClient(env).issue,'none');
- assert.equal(inspectOAuthClient({...env,GOOGLE_CLIENT_ID:'wrong'}).issue,'invalid_client_id');
+ const drive={GOOGLE_CLIENT_ID:'drive.apps.googleusercontent.com',GOOGLE_CLIENT_SECRET:'drive-only'};
+ const before={...drive};
+ assert.deepEqual(inspectOAuthClient({...env,...drive}),{clientId:web.web.client_id,clientSecret:web.web.client_secret,issue:'none',source:'mail_dedicated'});
+ assert.equal(inspectOAuthClient({...env,GOOGLE_CLIENT_ID:'wrong'}).issue,'none');
+ assert.deepEqual(drive,before);
+ assert.deepEqual(inspectOAuthClient(drive),{clientId:drive.GOOGLE_CLIENT_ID,clientSecret:drive.GOOGLE_CLIENT_SECRET,issue:'none',source:'legacy_shared'});
+ assert.equal(inspectOAuthClient({GOOGLE_CLIENT_ID:'wrong',GOOGLE_CLIENT_SECRET:'drive-only'}).issue,'invalid_client_id');
+ for(const bad of ['{','{}',JSON.stringify({web:{...web.web,client_secret:''}}),JSON.stringify({web:{...web.web,redirect_uris:'https://goldy-apps-mcp.onrender.com/mail/oauth/callback'}})]){
+  const invalid=inspectOAuthClient({...drive,GOLDY_MAIL_OAUTH_CLIENT_JSON:bad});
+  assert.notEqual(invalid.issue,'none');
+  assert.equal(invalid.clientSecret,undefined);
+ }
+ assert.ok(!JSON.stringify(mailRuntimeStatus({...env,...drive})).includes('drive-only'));
  assert.equal(inspectOAuthClient({GOLDY_MAIL_OAUTH_CLIENT_JSON:JSON.stringify({web:{...web.web,redirect_uris:['https://example.invalid']}})}).issue,'redirect_uri_mismatch');
  assert.ok(!JSON.stringify(mailRuntimeStatus(env)).includes('test-only'));
 });

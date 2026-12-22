@@ -16,7 +16,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 
-const E = process.env, version = '20261222-1353';
+const E = process.env, version = '20261222-2018';
 const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID'];
 const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
 const sesReady = () => Boolean(E.AWS_REGION && E.AWS_ACCESS_KEY_ID && E.AWS_SECRET_ACCESS_KEY && E.SES_FROM_EMAIL);
@@ -315,6 +315,8 @@ const host=http.createServer(async(req,res)=>{
     if(path==='/mail/oauth/start'){if(!need('POST'))return true;const r=await mailLink.begin(bearer);return json(res,r.status,r.body);}
     if(path==='/mail/unbind'){if(!need('POST'))return true;const r=await mailLink.unbind(bearer);return json(res,r.status,r.body);}
     if(path==='/mail/profile'){if(!need('GET'))return true;const r=await mailLink.mailbox(bearer);return json(res,r.status,r.body);}
+    if(path==='/mail/changes'){if(!need('GET'))return true;const q=callbackQuery(req.url);const r=await mailLink.changes(bearer,{cursor:q.get('cursor')||''});return json(res,r.status,r.body);}
+    if(path==='/mail/reconcile'){if(!need('POST'))return true;let input;try{input=await readJsonBody(req,4096)}catch{return json(res,400,{error:'Invalid request'})}const r=await mailLink.reconcile(bearer,input?.ids);return json(res,r.status,r.body);}
     if(path==='/mail/messages'){if(!need('GET'))return true;const q=callbackQuery(req.url);const r=await mailLink.list(bearer,{limit:q.get('limit')||25,pageToken:q.get('page')||''});return json(res,r.status,r.body);}
     if(path.startsWith('/mail/messages/')){if(!need('GET'))return true;const r=await mailLink.message(bearer,decodeURIComponent(path.slice('/mail/messages/'.length)));return json(res,r.status,r.body);}
     return json(res,404,{error:'Not found'});

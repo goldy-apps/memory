@@ -7,13 +7,14 @@ const operations = {
  '/mail/qq/bind':['POST','bind'],
  '/mail/qq/unbind':['POST','unbind'],
  '/mail/qq/messages':['GET','list'],
+ '/mail/qq/changes':['POST','changes'],
  '/mail/qq/message':['GET','read'],
  '/mail/qq/send':['POST','send']
 };
 const site='https://goldy-apps.github.io';
 const boundedUid=v=>typeof v==='string'&&/^[1-9][0-9]{0,9}$/.test(v)&&Number(v)<=0xffffffff;
 const result=(status,body)=>({status,body});
-const bucket={bind:[2,60000],unbind:[8,60000],list:[30,60000],read:[30,60000],send:[5,3600000]};
+const bucket={bind:[2,60000],unbind:[8,60000],list:[30,60000],changes:[30,60000],read:[30,60000],send:[5,3600000]};
 export function makeQQLimit(db,now=Date.now){
  return (uid,op)=>{
   const [max,period]=bucket[op];
@@ -67,6 +68,14 @@ export function makeQQGateway({verifyIdentity,store,invoke,limit,diagnostic=()=>
    }
    const kind=u.searchParams.get('folder')||'inbox';
    if(kind!=='sent'&&kind!=='inbox')return result(400,{error:'invalid_folder'});
+   if(op==='changes'){
+    let body;try{body=await readJsonBody(req,12000)}catch{return result(400,{error:'invalid_cursor'})}
+    const cursor=body?.cursor||null,known=body?.known||[];
+    if(cursor&&(!/^[0-9]{1,32}$/.test(cursor.validity)||!Number.isSafeInteger(cursor.next)||cursor.next<1||cursor.next>0x100000000)||!Array.isArray(known)||known.length>500||known.some(x=>!boundedUid(String(x))))return result(400,{error:'invalid_cursor'});
+    stage='lambda_changes';const d=await invoke('changes',grant,{kind,cursor,known:known.map(Number)});
+    if(!d?.cursor||!Array.isArray(d.rows)||!Array.isArray(d.removed))return result(502,{error:'qq_delta_unavailable'});
+    return result(200,{cursor:d.cursor,gap:d.gap,messages:d.rows.map(m=>({id:kind+'-'+m.uid,from:m.from,subject:m.subject,internalDate:Date.parse(m.date)||0,labelIds:[kind==='sent'?'SENT':'INBOX']})),removed:d.removed.map(id=>kind+'-'+id)});
+   }
    if(op==='list'){
     stage='lambda_list';const rows=await invoke('list',grant,{kind,limit:25});
     return result(200,{messages:rows.map(m=>({id:kind+'-'+m.uid,from:m.from,subject:m.subject,internalDate:Date.parse(m.date)||0,labelIds:[kind==='sent'?'SENT':'INBOX']}))});

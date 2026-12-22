@@ -212,6 +212,56 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
     return reply(200,{email:String(data.emailAddress||'')});
    }catch(e){return fail(e.code==='missing'||e.code==='revoked'?409:503,e.code||'gmail_error')}
   },
+  // Reader sync cursor is separate from the notification-only increment cursor.
+  async changes(bearer,{cursor=''}={}){
+   const identity=await identityFromBearer(bearer);
+   if(!identity)return fail(401,'account_required');
+   if(cursor&&!/^[0-9]{1,32}$/.test(cursor))return fail(400,'invalid_cursor');
+   const uid=identity.uid;
+   try{
+    if(!cursor){const p=await gmailGet(uid,'/profile');return reply(200,{cursor:String(p.historyId),messages:[],removed:[]});}
+    const ids=new Set();let page='',latest=cursor;
+    for(let i=0;i<10;i++){
+     const q=new URLSearchParams({startHistoryId:cursor,maxResults:'100'});
+     if(page)q.set('pageToken',page);
+     let h;
+     try{h=await gmailGet(uid,'/history?'+q)}catch(e){
+      if(e.status!==404)throw e;
+      return reply(200,{gap:true});
+     }
+     for(const event of h.history||[]){
+      for(const name of ['messagesAdded','messagesDeleted','labelsAdded','labelsRemoved'])
+       for(const a of event[name]||[])if(messageId(a.message?.id))ids.add(a.message.id);
+     }
+     latest=String(h.historyId||latest);page=h.nextPageToken||'';
+     if(!page)break;
+    }
+    if(page||ids.size>500)return reply(200,{gap:true});
+    const messages=[],removed=[],all=[...ids];
+    for(let i=0;i<all.length;i+=8)await Promise.all(all.slice(i,i+8).map(async id=>{
+     let one;
+     try{one=await gmailGet(uid,'/messages/'+encodeURIComponent(id)+'?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date');}
+     catch(e){if(e.status===404){removed.push(id);return}throw e}
+     messages.push({id:one.id,threadId:one.threadId,labelIds:one.labelIds||[],internalDate:one.internalDate,snippet:String(one.snippet||'').slice(0,300),subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),date:headerValue(one.payload,'date')});
+    }));
+    return reply(200,{cursor:latest,messages,removed});
+   }catch(e){return fail(e.code==='missing'||e.code==='revoked'?409:503,e.code||'gmail_error')}
+  },
+  async reconcile(bearer,ids){
+   const identity=await identityFromBearer(bearer);
+   if(!identity)return fail(401,'account_required');
+   if(!Array.isArray(ids)||ids.length>40||ids.some(id=>!messageId(id)))return fail(400,'invalid_message');
+   const messages=[],removed=[],all=[...new Set(ids)];
+   try{
+    for(let i=0;i<all.length;i+=8)await Promise.all(all.slice(i,i+8).map(async id=>{
+     let one;
+     try{one=await gmailGet(identity.uid,'/messages/'+encodeURIComponent(id)+'?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date')}
+     catch(e){if(e.status===404){removed.push(id);return}throw e}
+     messages.push({id:one.id,threadId:one.threadId,labelIds:one.labelIds||[],internalDate:one.internalDate,snippet:String(one.snippet||'').slice(0,300),subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),date:headerValue(one.payload,'date')});
+    }));
+    return reply(200,{messages,removed});
+   }catch(e){return fail(e.code==='missing'||e.code==='revoked'?409:503,e.code||'gmail_error')}
+  },
   async list(bearer,{limit=25,pageToken=''}={}){
    const identity=await identityFromBearer(bearer);
    if(!identity)return fail(401,'account_required');
@@ -251,4 +301,3 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
  };
 }
 export const MAIL_CALLBACK_PATH=callbackPath;
-

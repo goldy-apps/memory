@@ -29,16 +29,23 @@ export function inspectMailServiceAccount(env){
  try{createPrivateKey(private_key)}catch{return {issue:'invalid_private_key'};}
  return {issue:'none',key:{...key,private_key}};
 }
-// Explicit credentials take precedence; never pair credentials from different clients.
+// An explicitly configured Mail Web client is isolated from the legacy shared
+// Google pair used by Drive. A malformed dedicated config fails closed; do
+// not mix clients, secrets or silently fall back to a different OAuth client.
 export function inspectOAuthClient(env){
+ const dedicated=String(env.GOLDY_MAIL_OAUTH_CLIENT_JSON||'').trim();
+ if(dedicated){
+  try{
+   const web=JSON.parse(dedicated).web;
+   const id=String(web?.client_id||'').trim(),secret=String(web?.client_secret||'').trim();
+   if(!clientIdPattern.test(id)||!secret)return {issue:'invalid_web_client'};
+   if(!Array.isArray(web.redirect_uris)||!web.redirect_uris.includes(origin+MAIL_CALLBACK_PATH))return {issue:'redirect_uri_mismatch'};
+   return {clientId:id,clientSecret:secret,issue:'none',source:'mail_dedicated'};
+  }catch{return {issue:'missing_or_invalid_web_client'};}
+ }
  const id=String(env.GOOGLE_CLIENT_ID||'').trim(), secret=String(env.GOOGLE_CLIENT_SECRET||'').trim();
- if(id||secret)return {clientId:id,clientSecret:secret,issue:!clientIdPattern.test(id)?'invalid_client_id':!secret?'missing_client_secret':'none'};
- try{
-  const web=JSON.parse(String(env.GOLDY_MAIL_OAUTH_CLIENT_JSON||'')).web;
-  if(!clientIdPattern.test(web?.client_id||'')||!web?.client_secret)return {issue:'invalid_web_client'};
-  if(!web.redirect_uris?.includes(origin+MAIL_CALLBACK_PATH))return {issue:'redirect_uri_mismatch'};
-  return {clientId:web.client_id,clientSecret:web.client_secret,issue:'none'};
- }catch{return {issue:'missing_or_invalid_web_client'};}
+ if(id||secret)return {clientId:id,clientSecret:secret,issue:!clientIdPattern.test(id)?'invalid_client_id':!secret?'missing_client_secret':'none',source:'legacy_shared'};
+ return {issue:'missing_or_invalid_web_client'};
 }
 export function mailRuntimeStatus(env){
  const oauth=inspectOAuthClient(env),credential=inspectMailServiceAccount(env);

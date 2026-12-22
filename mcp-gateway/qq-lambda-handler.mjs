@@ -14,6 +14,7 @@ export function handlerFor(transport) {
    }
    if(op==='list')return {ok:true,value:await transport.list(grant,input)};
    if(op==='increment')return {ok:true,value:await transport.increment(grant,input)};
+   if(op==='changes')return {ok:true,value:await transport.changes(grant,input)};
    if(op==='read')return {ok:true,value:await transport.read(grant,input)};
    if(op==='send')return {ok:true,value:await transport.send(grant,input)};
    return {ok:false,error:'unsupported_operation'};

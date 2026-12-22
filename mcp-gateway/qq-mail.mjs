@@ -98,6 +98,34 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
         return {cursor:{validity,next},count:new Set(found).size,ids:[...new Set(found)].map(String)};
       }));
     },
+    // Reader-specific delta; existing push increment remains unchanged.
+    async changes(grant,{kind='inbox',cursor=null,known=[]}={}){
+      return imap(grant,c=>mailbox(c,kind,async()=>{
+        const validity=String(c.mailbox.uidValidity),next=Number(c.mailbox.uidNext);
+        if(!Number.isSafeInteger(next)||next<1||!/^[0-9]+$/.test(validity))throw Error('QQ cursor unavailable');
+        const gap=Boolean(cursor&&cursor.validity!==validity), baseline=!cursor||gap;
+        const valid=known.filter(id=>Number.isInteger(id)&&id>0&&id<=0xffffffff).slice(0,500);
+        const out={cursor:{validity,next},rows:[],removed:gap?valid:[],gap};
+        if(baseline){
+          const n=c.mailbox.exists;
+          if(n)for await(const m of c.fetch(`${Math.max(1,n-24)}:${n}`,{uid:true,envelope:true,internalDate:true}))out.rows.push(row(m));
+          return out;
+        }
+        if(next>cursor.next){
+          const ids=await c.search({uid:cursor.next+':'+(next-1)},{uid:true});
+          const found=[...new Set(ids)].filter(id=>Number.isInteger(id)&&id>=cursor.next&&id<next);
+          // Bound each batch without advancing beyond messages actually retrieved.
+          const batch=found.sort((a,b)=>a-b).slice(0,100);
+          if(found.length>batch.length)out.cursor.next=batch[batch.length-1]+1;
+          if(batch.length)for await(const m of c.fetch(batch.join(','),{uid:true,envelope:true,internalDate:true},{uid:true}))out.rows.push(row(m));
+        }
+        if(valid.length){
+          const present=new Set(await c.search({uid:valid.join(',')},{uid:true}));
+          out.removed=valid.filter(id=>!present.has(id));
+        }
+        return out;
+      }));
+    },
     async read(grant,{kind='inbox',uid,attachment}={}){
       if(!Number.isInteger(uid)||uid<=0||uid>0xffffffff)throw new Error('Invalid QQ message ID.');
       return imap(grant,c=>mailbox(c,kind,async()=>{
@@ -138,4 +166,3 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
     }
   };
 }
-
