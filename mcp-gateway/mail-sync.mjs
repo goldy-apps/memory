@@ -1,7 +1,7 @@
 // Server-only incremental mailbox poller. No message bodies or authorization codes in registry.
 import {createHash,randomUUID} from 'node:crypto';
 const hash=s=>createHash('sha256').update(s).digest('hex');
-const providers=new Set(['gmail','qq']);
+const providers=new Set(['gmail','qq','ali']);
 const col='goldyMcpMailSyncV1';
 export function createSync({db,verify,active,increment,notify,clock=Date.now,maxAccounts=2}){
  const ref=(uid,p)=>db.collection(col).doc(hash(uid+'|'+p));

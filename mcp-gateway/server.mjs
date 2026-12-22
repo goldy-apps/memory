@@ -6,7 +6,7 @@ import { memoryRootQuery, validMemoryRoot } from './drive-oauth-link.mjs';
 import { inspectDriveClient } from './drive-client-config.mjs';
 import { initializeOAuth } from './oauth-runtime.mjs';
 import { initializeDriveLink, driveLinkDiagnosticCodes } from './drive-link-runtime.mjs';
-import { initializeQQ } from './qq-runtime.mjs';
+import { initializeQQ,initializeAli } from './qq-runtime.mjs';
 import { initializeTranslation } from './mail-translate-runtime.mjs';
 import { initializeMailSync } from './mail-sync-runtime.mjs';
 import { initializeMail, mailRuntimeStatus, inspectOAuthClient } from './mail-runtime.mjs';
@@ -16,7 +16,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 
-const E = process.env, version = '20261222-2018';
+const E = process.env, version = '20261223-0127';
 const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID'];
 const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
 const sesReady = () => Boolean(E.AWS_REGION && E.AWS_ACCESS_KEY_ID && E.AWS_SECRET_ACCESS_KEY && E.SES_FROM_EMAIL);
@@ -238,8 +238,9 @@ let mailLink=null;
 try{mailLink=await initializeMail(E)}catch(e){console.error('Gmail linking initialization failed; Gmail linking remains locked: '+String(e?.message||'error'))}
 let qqMail=null;
 try{qqMail=await initializeQQ(E)}catch{console.error('QQ Mail remains disabled: configuration incomplete.');}
+let aliMail=null;try{aliMail=await initializeAli(E)}catch{console.error('Ali Mail remains disabled: configuration incomplete.');}
 let mailTranslation=null;try{mailTranslation=await initializeTranslation(E)}catch{}
-let mailSync=null;try{mailSync=await initializeMailSync(E,{mailLink,qqMail})}catch{console.error('Mail background configuration incomplete')}
+let mailSync=null;try{mailSync=await initializeMailSync(E,{mailLink,qqMail,aliMail})}catch{console.error('Mail background configuration incomplete')}
 const staging=()=>E.GOLDY_STAGING_FIREBASE_BEARER==='true'&&E.GOLDY_OAUTH_ENABLED!=='true';
 const gatewayReady=()=>((oauth?.pilot===true&&E.GOLDY_OAUTH_PILOT_ENABLED==='true')||(enabled()&&(!!oauth||staging())));
 const host=http.createServer(async(req,res)=>{
@@ -281,11 +282,12 @@ const host=http.createServer(async(req,res)=>{
       try{const input=await readJsonBody(req,8000);if(input.token&&!mailSync.publicConfig)return json(res,503,{error:'push_not_configured'});const r=await mailSync.register(req.headers.authorization,input);return json(res,r.status,r.body)}catch{return json(res,503,{error:'background_unavailable'})}
     }return json(res,405,{error:'unsupported_method'});
   }
-  if(path.startsWith('/mail/qq/')){
+  if(path.startsWith('/mail/qq/')||path.startsWith('/mail/ali/')){
+    const route=path.startsWith('/mail/qq/')?qqMail:aliMail;
     if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'invalid_origin'});
     if(req.method==='OPTIONS'){res.writeHead(204);return res.end();}
-    if(!qqMail)return json(res,503,{error:'qq_disabled'});
-    try { const r=await qqMail(req);return json(res,r.status,r.body); }
+    if(!route)return json(res,503,{error:'mail_provider_disabled'});
+    try { const r=await route(req);return json(res,r.status,r.body); }
     catch { return json(res,500,{error:'qq_operation_failed'}); }
   }
   if(path.startsWith('/mail/')){

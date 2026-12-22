@@ -15,10 +15,10 @@ const site='https://goldy-apps.github.io';
 const boundedUid=v=>typeof v==='string'&&/^[1-9][0-9]{0,9}$/.test(v)&&Number(v)<=0xffffffff;
 const result=(status,body)=>({status,body});
 const bucket={bind:[2,60000],unbind:[8,60000],list:[30,60000],changes:[30,60000],read:[30,60000],send:[5,3600000]};
-export function makeQQLimit(db,now=Date.now){
+export function makeQQLimit(db,now=Date.now,provider='qq'){
  return (uid,op)=>{
   const [max,period]=bucket[op];
-  const time=now(),ref=db.collection('goldyMcpQQMailLimitsV1').doc(createHash('sha256').update(uid+'|'+op).digest('hex'));
+  const time=now(),ref=db.collection(provider==='qq'?'goldyMcpQQMailLimitsV1':'goldyMcpAliMailLimitsV1').doc(createHash('sha256').update(uid+'|'+op).digest('hex'));
   return db.runTransaction(async tx=>{
    const snap=await tx.get(ref),row=snap.exists?snap.data():null;
    const start=Math.floor(time/period)*period, count=row?.start===start?row.count:0;
@@ -28,10 +28,12 @@ export function makeQQLimit(db,now=Date.now){
   });
  };
 }
-export function makeQQGateway({verifyIdentity,store,invoke,limit,diagnostic=()=>{}}){
+export function makeQQGateway({verifyIdentity,store,invoke,limit,diagnostic=()=>{},provider='qq'}){
+ if(!['qq','ali'].includes(provider))throw Error('Unsupported mailbox provider');
+ const routes=provider==='qq'?operations:Object.fromEntries(Object.entries(operations).map(([path,value])=>[path.replace('/mail/qq/','/mail/ali/'),value]));
  return async(req)=>{
-  const u=new URL(req.url||'/',site), spec=operations[u.pathname];
-  if(!Object.hasOwn(operations,u.pathname)||!spec)return result(404,{error:'not_found'});
+  const u=new URL(req.url||'/',site), spec=routes[u.pathname];
+  if(!Object.hasOwn(routes,u.pathname)||!spec)return result(404,{error:'not_found'});
   const [method,op]=spec;
   if(req.method!==method)return result(405,{error:'method_not_allowed'});
   const match=String(req.headers.authorization||'').match(/^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/);
@@ -48,7 +50,7 @@ export function makeQQGateway({verifyIdentity,store,invoke,limit,diagnostic=()=>
    stage='limit';if(!await limit(uid,op))return result(429,{error:'retry_later'});
    if(op==='bind'){
     let grant;
-    try{grant=validateQQGrant(await readJsonBody(req,2048));}catch{return result(400,{error:'invalid_qq_credentials'});}
+    try{grant=validateQQGrant(await readJsonBody(req,2048),provider);}catch{return result(400,{error:'invalid_qq_credentials'});}
     stage='lambda_verify';const validated=await invoke('verify',grant);
     if(validated?.verified!==true)return result(502,{error:'qq_login_not_verified'});
     stage='grant_save';await store.save(uid,grant);
@@ -63,7 +65,7 @@ export function makeQQGateway({verifyIdentity,store,invoke,limit,diagnostic=()=>
     const {to,subject,text}=body||{};
     if(typeof to!=='string'||typeof subject!=='string'||typeof text!=='string')return result(400,{error:'invalid_message'});
     stage='lambda_send';const sent=await invoke('send',grant,{to,subject,text});
-    if(sent?.status!=='accepted'||sent?.provider!=='qq-smtp')return result(502,{error:'send_not_confirmed'});
+    if(sent?.status!=='accepted'||sent?.provider!==provider+'-smtp')return result(502,{error:'send_not_confirmed'});
     return result(200,{status:'accepted'});
    }
    const kind=u.searchParams.get('folder')||'inbox';
@@ -85,10 +87,10 @@ export function makeQQGateway({verifyIdentity,store,invoke,limit,diagnostic=()=>
    stage='lambda_read';const value=await invoke('read',grant,{kind,uid:Number(raw),...(index!==null?{attachment:Number(index)}:{})});
    return result(200,value);
   } catch (error) {
-   const allowed=['lambda_timeout','lambda_transport','lambda_function','lambda_response','qq_auth_failed','qq_timeout','qq_imap_failed','qq_message_missing','qq_message_limit','qq_source_incomplete','qq_mime_failed','qq_cursor_unavailable','unsupported_operation'];
+   const allowed=['lambda_timeout','lambda_transport','lambda_function','lambda_response','qq_auth_failed','qq_timeout','qq_imap_failed','qq_message_missing','qq_message_limit','qq_source_incomplete','qq_mime_failed','qq_cursor_unavailable','unsupported_operation','relay_budget_limit'];
    const category=allowed.includes(error?.code)?error.code:'operation_failed';
    diagnostic({op,stage,category,elapsedMs:Math.max(0,Date.now()-start)});
-   return result(category==='qq_auth_failed'?409:category==='qq_message_missing'?404:category==='qq_message_limit'?413:category.includes('timeout')?504:502,{error:op==='send'?'send_not_confirmed':category==='qq_auth_failed'?'qq_auth_failed':op==='bind'?'qq_login_not_verified':'qq_operation_failed',category});
+   return result(category==='relay_budget_limit'?429:category==='qq_auth_failed'?409:category==='qq_message_missing'?404:category==='qq_message_limit'?413:category.includes('timeout')?504:502,{error:op==='send'?'send_not_confirmed':category==='qq_auth_failed'?'qq_auth_failed':op==='bind'?'qq_login_not_verified':'qq_operation_failed',category});
   }
  };
 }
