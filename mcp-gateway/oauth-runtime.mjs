@@ -1,20 +1,22 @@
 // Candidate runtime: existing Goldy Account project only. No provisioning or billing changes.
 import {createDriveGrantStore,driveEncryptionKey} from './drive-grants.mjs';
 import {inspectDriveClient} from './drive-client-config.mjs';
+import {resolveGoldyServiceAccount} from './drive-link-runtime.mjs';
 import {createDriveLinkFlow} from './drive-oauth-link.mjs';
 import {createGrantStore} from './firestore-grants.mjs';
 import {createConsentFlow,createConsentStore} from './oauth-consent.mjs';
 import {createOAuthProtocol} from './oauth-protocol.mjs';
 import {createOAuthHttp} from './oauth-http.mjs';
 const project='goldy-apps-account',origin='https://goldy-apps-mcp.onrender.com',resource=origin+'/mcp';
-const required=['GOLDY_ALLOWED_UID','GOLDY_OAUTH_CLIENT_ID','GOLDY_OAUTH_REDIRECT_URIS','GOLDY_OAUTH_SERVICE_ACCOUNT_JSON'];
+const required=['GOLDY_ALLOWED_UID','GOLDY_OAUTH_CLIENT_ID','GOLDY_OAUTH_REDIRECT_URIS'];
 export function runtimeConfig(env){
  // Explicit release lock separate from staging configuration.
  const pilot=env.GOLDY_OAUTH_PILOT_ENABLED==='true'&&env.GOLDY_OAUTH_INTEGRATION_VERIFIED!=='true'&&env.GOLDY_OAUTH_ENABLED!=='true';
  if(!pilot&&(env.GOLDY_OAUTH_ENABLED!=='true'||env.GOLDY_OAUTH_INTEGRATION_VERIFIED!=='true'))return null;
  if(env.GOLDY_FIREBASE_PROJECT!==project||env.RENDER_EXTERNAL_URL!==origin||required.some(k=>typeof env[k]!=='string'||!env[k].trim()))throw Error('OAuth configuration incomplete');
- let key,uris;
- try{key=JSON.parse(env.GOLDY_OAUTH_SERVICE_ACCOUNT_JSON);uris=JSON.parse(env.GOLDY_OAUTH_REDIRECT_URIS)}catch{throw Error('OAuth configuration invalid')}
+ const credential=resolveGoldyServiceAccount(env);if(credential.issue!=='none')throw Error('OAuth service account invalid');
+ const key=credential.key;let uris;
+ try{uris=JSON.parse(env.GOLDY_OAUTH_REDIRECT_URIS)}catch{throw Error('OAuth configuration invalid')}
  if(key.project_id!==project||key.type!=='service_account'||typeof key.client_email!=='string'||typeof key.private_key!=='string'||
     !Array.isArray(uris)||!uris.length||uris.some(x=>{try{const u=new URL(x);return u.protocol!=='https:'||!!u.hash||!!u.username||!!u.password}catch{return true}}))throw Error('OAuth configuration invalid');
  const driveLinkEnabled=env.GOLDY_DRIVE_LINK_ENABLED==='true',driveClient=inspectDriveClient(env);

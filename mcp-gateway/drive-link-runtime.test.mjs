@@ -1,8 +1,10 @@
 import test from 'node:test';
+import {generateKeyPairSync} from 'node:crypto';
+const testPem=generateKeyPairSync('rsa',{modulusLength:2048,privateKeyEncoding:{type:'pkcs8',format:'pem'},publicKeyEncoding:{type:'spki',format:'pem'}}).privateKey;
 import assert from 'node:assert/strict';
-import {driveLinkConfig,driveLinkDiagnosticCodes} from './drive-link-runtime.mjs';
+import {driveLinkConfig,driveLinkDiagnosticCodes,resolveGoldyServiceAccount} from './drive-link-runtime.mjs';
 const origin='https://goldy-apps-mcp.onrender.com';
-const configured={GOLDY_DRIVE_LINK_ENABLED:'true',GOLDY_FIREBASE_PROJECT:'goldy-apps-account',RENDER_EXTERNAL_URL:origin,GOLDY_ALLOWED_UID:'uid-a',GOLDY_OAUTH_SERVICE_ACCOUNT_JSON:JSON.stringify({project_id:'goldy-apps-account',type:'service_account',client_email:'svc@test.invalid',private_key:'test-only'}),GOOGLE_CLIENT_ID:'example.apps.googleusercontent.com',GOOGLE_CLIENT_SECRET:'test-only',GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY:Buffer.alloc(32,7).toString('base64'),GOLDY_DRIVE_REDIRECT_URI:origin+'/drive/oauth/callback'};
+const configured={GOLDY_DRIVE_LINK_ENABLED:'true',GOLDY_FIREBASE_PROJECT:'goldy-apps-account',RENDER_EXTERNAL_URL:origin,GOLDY_ALLOWED_UID:'uid-a',GOLDY_OAUTH_SERVICE_ACCOUNT_JSON:JSON.stringify({project_id:'goldy-apps-account',type:'service_account',client_email:'svc@test.invalid',private_key:testPem}),GOOGLE_CLIENT_ID:'example.apps.googleusercontent.com',GOOGLE_CLIENT_SECRET:'test-only',GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY:Buffer.alloc(32,7).toString('base64'),GOLDY_DRIVE_REDIRECT_URI:origin+'/drive/oauth/callback'};
 test('Drive consent can remain locked independently of ChatGPT OAuth',()=>{
  assert.equal(driveLinkConfig({}),null);
  assert.equal(driveLinkConfig({...configured,GOLDY_DRIVE_LINK_ENABLED:'false'}),null);
@@ -41,7 +43,16 @@ test('Original Google web credentials can be restored without editing a historic
 
 test('private diagnostics report only fixed codes without credential values',()=>{
  const codes=driveLinkDiagnosticCodes({...configured,GOLDY_OAUTH_SERVICE_ACCOUNT_JSON:'secret-not-json',GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY:'private-invalid-key',GOLDY_ALLOWED_UID:''});
- assert.deepEqual(codes,['owner_uid_missing','service_account_json_invalid','drive_encryption_key_invalid']);
- assert.deepEqual(driveLinkDiagnosticCodes(configured),['service_account_private_key_invalid']);
+ assert.deepEqual(codes,['owner_uid_missing','service_account_invalid_json','drive_encryption_key_invalid']);
+ assert.deepEqual(driveLinkDiagnosticCodes(configured),[]);
  assert.ok(!JSON.stringify(codes).includes('secret-not-json'));
+});
+
+test('same-project existing Firebase account is reused only when primary is invalid',()=>{
+ const fallback={...configured,GOLDY_OAUTH_SERVICE_ACCOUNT_JSON:'{}',GOLDY_MAIL_SERVICE_ACCOUNT_JSON:configured.GOLDY_OAUTH_SERVICE_ACCOUNT_JSON};
+ assert.equal(resolveGoldyServiceAccount(fallback).source,'existing_mail');
+ assert.equal(driveLinkConfig(fallback).key.project_id,'goldy-apps-account');
+ assert.equal(resolveGoldyServiceAccount({...fallback,GOLDY_OAUTH_SERVICE_ACCOUNT_JSON:configured.GOLDY_OAUTH_SERVICE_ACCOUNT_JSON}).source,'oauth');
+ const wrong=JSON.parse(configured.GOLDY_OAUTH_SERVICE_ACCOUNT_JSON);wrong.project_id='different';
+ assert.throws(()=>driveLinkConfig({...fallback,GOLDY_MAIL_SERVICE_ACCOUNT_JSON:JSON.stringify(wrong)}),/service account/);
 });

@@ -96,3 +96,8 @@ The operator can securely paste the existing, unedited Google Web OAuth client J
 ## 20261222-1342 — safe operator diagnostics
 - Google web client validation now passes on the live 1315 candidate after the owner restored the existing JSON. The Drive link remains locked pending Firebase/runtime initialization.
 - Report fixed diagnostic codes only in private Render application logs, never credential values or exception messages; do not change existing keys, data, scopes, access gates, or public APIs. No production MCP authorization is enabled.
+
+
+## 20261222-1343 — reuse existing Goldy Account Firebase credential
+- The existing OAuth service account value failed field validation; the already configured mail Firebase credential passed the same-project format and private-key checks. Both Drive linking and OAuth now prefer a valid original credential and otherwise reuse the existing valid same-project credential, without writing either value, changing permissions or affecting mail. All UID, scope, callback and encryption gates remain unchanged.
+- Actual Firebase identity, Firestore access and Google token exchange remain subject to owner authorization and real pilot checks; no production gateway switch enabled.
