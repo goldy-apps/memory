@@ -27,7 +27,7 @@
   let busy=false;
   const check=link('检查后台授权状态',async()=>{
    if(busy)return;busy=true;check.disabled=true;status.textContent='正在检查…';
-   try{const x=await request(u,'status');status.textContent=x.status==='active'?'已保存安全授权；仍需真实接口读写联测。':x.status==='revoked'?'已撤销授权。':'尚未绑定后台授权。'}
+   try{const x=await request(u,'status');status.textContent=x.status==='active'?'已保存安全授权；仍需真实接口读写联测。':x.status==='revoked'?'已撤销或已过期授权。':x.status==='pending'?'Google 授权已安全暂存，文件夹待核实。不用重新授权；稍后点击检查状态。':'尚未绑定后台授权。'}
    catch(e){status.textContent=e.message||'检查未完成。'}finally{busy=false;check.disabled=false}
   },'mkt-secondary');
   const connect=link('继续 Google Drive 授权',async()=>{
