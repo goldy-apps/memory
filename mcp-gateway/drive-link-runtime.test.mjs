@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {driveLinkConfig} from './drive-link-runtime.mjs';
 const origin='https://goldy-apps-mcp.onrender.com';
-const configured={GOLDY_DRIVE_LINK_ENABLED:'true',GOLDY_FIREBASE_PROJECT:'goldy-apps-account',RENDER_EXTERNAL_URL:origin,GOLDY_ALLOWED_UID:'uid-a',GOLDY_OAUTH_SERVICE_ACCOUNT_JSON:JSON.stringify({project_id:'goldy-apps-account',type:'service_account',client_email:'svc@test.invalid',private_key:'test-only'}),GOOGLE_CLIENT_ID:'existing-web-client',GOOGLE_CLIENT_SECRET:'test-only',GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY:Buffer.alloc(32,7).toString('base64'),GOLDY_DRIVE_REDIRECT_URI:origin+'/drive/oauth/callback'};
+const configured={GOLDY_DRIVE_LINK_ENABLED:'true',GOLDY_FIREBASE_PROJECT:'goldy-apps-account',RENDER_EXTERNAL_URL:origin,GOLDY_ALLOWED_UID:'uid-a',GOLDY_OAUTH_SERVICE_ACCOUNT_JSON:JSON.stringify({project_id:'goldy-apps-account',type:'service_account',client_email:'svc@test.invalid',private_key:'test-only'}),GOOGLE_CLIENT_ID:'example.apps.googleusercontent.com',GOOGLE_CLIENT_SECRET:'test-only',GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY:Buffer.alloc(32,7).toString('base64'),GOLDY_DRIVE_REDIRECT_URI:origin+'/drive/oauth/callback'};
 test('Drive consent can remain locked independently of ChatGPT OAuth',()=>{
  assert.equal(driveLinkConfig({}),null);
  assert.equal(driveLinkConfig({...configured,GOLDY_DRIVE_LINK_ENABLED:'false'}),null);
@@ -11,4 +11,19 @@ test('Drive consent can remain locked independently of ChatGPT OAuth',()=>{
  assert.throws(()=>driveLinkConfig({...configured,GOLDY_ALLOWED_UID:''}),/incomplete/);
  assert.throws(()=>driveLinkConfig({...configured,GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY:'bad'}),/encryption key/);
  assert.throws(()=>driveLinkConfig({...configured,GOLDY_OAUTH_SERVICE_ACCOUNT_JSON:'{}'}),/service account/);
+});
+
+test('Dedicated Drive JSON overrides malformed legacy settings without mixing secrets',()=>{
+ const env={...configured,GOOGLE_CLIENT_ID:'invalid',GOLDY_DRIVE_OAUTH_CLIENT_JSON:JSON.stringify({web:{client_id:'valid.apps.googleusercontent.com',client_secret:'test-key',redirect_uris:[origin+'/drive/oauth/callback']}})};
+ assert.equal(driveLinkConfig(env).clientId,'valid.apps.googleusercontent.com');
+ assert.equal(driveLinkConfig(env).clientSecret,'test-key');
+ assert.throws(()=>driveLinkConfig({...env,GOLDY_DRIVE_OAUTH_CLIENT_JSON:'{}'}),/redirect_uri_mismatch/);
+ assert.throws(()=>driveLinkConfig({...configured,GOOGLE_CLIENT_ID:'invalid'}),/invalid_client_id/);
+});
+
+test('Scoped public ID repair reuses only explicitly checked legacy secret',()=>{
+ const config={...configured,GOOGLE_CLIENT_ID:'invalid',GOOGLE_CLIENT_SECRET:'GOCSPX-synthetic-only-testABCD',GOLDY_DRIVE_OAUTH_CLIENT_ID:'valid.apps.googleusercontent.com',GOLDY_DRIVE_REUSE_EXISTING_SECRET_SUFFIXES:'["ABCD","WXYZ"]'};
+ assert.equal(driveLinkConfig(config).clientId,'valid.apps.googleusercontent.com');
+ assert.throws(()=>driveLinkConfig({...config,GOLDY_DRIVE_REUSE_EXISTING_SECRET_SUFFIXES:'["WXYZ"]'}),/existing_secret_unverified/);
+ assert.throws(()=>driveLinkConfig({...config,GOOGLE_CLIENT_SECRET:'not-a-google-secretABCD'}),/existing_secret_unverified/);
 });

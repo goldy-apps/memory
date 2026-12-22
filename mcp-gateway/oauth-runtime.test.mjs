@@ -43,3 +43,11 @@ test('OAuth revocation requires a verified current Goldy Account bearer',async()
  assert.equal(await revoke('Bearer valid-firebase-token'),200);
  assert.equal(checks,2);
 });
+
+test('Private owner pilot is explicitly enabled without claiming integration verified',()=>{
+ const locked={...env,GOLDY_OAUTH_ENABLED:'false',GOLDY_OAUTH_INTEGRATION_VERIFIED:'false'};
+ assert.equal(runtimeConfig(locked),null);
+ assert.equal(runtimeConfig({...locked,GOLDY_OAUTH_PILOT_ENABLED:'true'}).pilot,true);
+ assert.throws(()=>runtimeConfig({...locked,GOLDY_OAUTH_PILOT_ENABLED:'true',GOLDY_ALLOWED_UID:''}),/incomplete/);
+ assert.equal(runtimeConfig({...locked,GOLDY_OAUTH_PILOT_ENABLED:'true',GOLDY_OAUTH_ENABLED:'true'}),null);
+});

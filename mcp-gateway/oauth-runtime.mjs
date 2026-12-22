@@ -1,5 +1,6 @@
 // Candidate runtime: existing Goldy Account project only. No provisioning or billing changes.
 import {createDriveGrantStore,driveEncryptionKey} from './drive-grants.mjs';
+import {inspectDriveClient} from './drive-client-config.mjs';
 import {createDriveLinkFlow} from './drive-oauth-link.mjs';
 import {createGrantStore} from './firestore-grants.mjs';
 import {createConsentFlow,createConsentStore} from './oauth-consent.mjs';
@@ -9,15 +10,18 @@ const project='goldy-apps-account',origin='https://goldy-apps-mcp.onrender.com',
 const required=['GOLDY_ALLOWED_UID','GOLDY_OAUTH_CLIENT_ID','GOLDY_OAUTH_REDIRECT_URIS','GOLDY_OAUTH_SERVICE_ACCOUNT_JSON'];
 export function runtimeConfig(env){
  // Explicit release lock separate from staging configuration.
- if(env.GOLDY_OAUTH_ENABLED!=='true'||env.GOLDY_OAUTH_INTEGRATION_VERIFIED!=='true')return null;
+ const pilot=env.GOLDY_OAUTH_PILOT_ENABLED==='true'&&env.GOLDY_OAUTH_INTEGRATION_VERIFIED!=='true'&&env.GOLDY_OAUTH_ENABLED!=='true';
+ if(!pilot&&(env.GOLDY_OAUTH_ENABLED!=='true'||env.GOLDY_OAUTH_INTEGRATION_VERIFIED!=='true'))return null;
  if(env.GOLDY_FIREBASE_PROJECT!==project||env.RENDER_EXTERNAL_URL!==origin||required.some(k=>typeof env[k]!=='string'||!env[k].trim()))throw Error('OAuth configuration incomplete');
  let key,uris;
  try{key=JSON.parse(env.GOLDY_OAUTH_SERVICE_ACCOUNT_JSON);uris=JSON.parse(env.GOLDY_OAUTH_REDIRECT_URIS)}catch{throw Error('OAuth configuration invalid')}
  if(key.project_id!==project||key.type!=='service_account'||typeof key.client_email!=='string'||typeof key.private_key!=='string'||
     !Array.isArray(uris)||!uris.length||uris.some(x=>{try{const u=new URL(x);return u.protocol!=='https:'||!!u.hash||!!u.username||!!u.password}catch{return true}}))throw Error('OAuth configuration invalid');
- const driveLinkEnabled=env.GOLDY_DRIVE_LINK_ENABLED==='true';
- if(driveLinkEnabled&&(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET||env.GOLDY_DRIVE_REDIRECT_URI!==origin+'/drive/oauth/callback'))throw Error('Drive OAuth callback configuration incomplete');
- return {project,origin,resource,allowedUid:env.GOLDY_ALLOWED_UID,client:{id:env.GOLDY_OAUTH_CLIENT_ID,redirectUris:uris},key,driveKey:driveEncryptionKey(env.GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY),driveLink:driveLinkEnabled?{clientId:env.GOOGLE_CLIENT_ID,clientSecret:env.GOOGLE_CLIENT_SECRET}:null};
+ const driveLinkEnabled=env.GOLDY_DRIVE_LINK_ENABLED==='true',driveClient=inspectDriveClient(env);
+ if(driveLinkEnabled&&(driveClient.issue!=='none'||env.GOLDY_DRIVE_REDIRECT_URI!==origin+'/drive/oauth/callback'))throw Error('Drive OAuth callback configuration incomplete');
+ const issuerIdentification=env.GOLDY_OAUTH_ISSUER_IDENTIFICATION==='true';
+ if(issuerIdentification&&(!uris.includes('https://chatgpt.com/connector_platform_oauth_redirect')||uris.some(u=>u!=='https://chatgpt.com/connector_platform_oauth_redirect')))throw Error('OAuth stable callback configuration incomplete');
+ return {project,origin,resource,pilot,allowedUid:env.GOLDY_ALLOWED_UID,client:{id:env.GOLDY_OAUTH_CLIENT_ID,redirectUris:uris,issuerIdentification},key,driveKey:driveEncryptionKey(env.GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY),driveLink:driveLinkEnabled?driveClient:null};
 }
 export function makeRuntime({config,auth,db}){
  const {allowedUid,client,origin,resource}=config;
@@ -44,7 +48,7 @@ export function makeRuntime({config,auth,db}){
   }catch{return null}
  }});
  const driveLink=config.driveLink?createDriveLinkFlow({db,origin,clientId:config.driveLink.clientId,clientSecret:config.driveLink.clientSecret,verifyIdentity,saveGrant:(uid,grant)=>drive.save(owner(uid),grant)}):null;
- return {http,driveLink,
+ return {http,driveLink,pilot:config.pilot===true,
   getDriveGrant:uid=>drive.get(owner(uid)),
   saveDriveGrant:(uid,grant,options)=>drive.save(owner(uid),grant,options),
   revokeDriveGrant:uid=>drive.revoke(owner(uid)),

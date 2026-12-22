@@ -1,17 +1,19 @@
 // Independently gated Drive linking allows consent verification before enabling ChatGPT MCP.
 import {createDriveLinkFlow} from './drive-oauth-link.mjs';
 import {createDriveGrantStore,driveEncryptionKey} from './drive-grants.mjs';
+import {inspectDriveClient} from './drive-client-config.mjs';
 const project='goldy-apps-account';
 const origin='https://goldy-apps-mcp.onrender.com';
 export function driveLinkConfig(env){
  if(env.GOLDY_DRIVE_LINK_ENABLED!=='true')return null;
- const names=['GOLDY_ALLOWED_UID','GOLDY_OAUTH_SERVICE_ACCOUNT_JSON','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY'];
+ const names=['GOLDY_ALLOWED_UID','GOLDY_OAUTH_SERVICE_ACCOUNT_JSON','GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY'];
  if(env.GOLDY_FIREBASE_PROJECT!==project||env.RENDER_EXTERNAL_URL!==origin||names.some(k=>!env[k]?.trim())||
   env.GOLDY_DRIVE_REDIRECT_URI!==origin+'/drive/oauth/callback')throw Error('Drive linking configuration incomplete');
  let key;
  try{key=JSON.parse(env.GOLDY_OAUTH_SERVICE_ACCOUNT_JSON)}catch{throw Error('Drive service account invalid')}
  if(key?.project_id!==project||key?.type!=='service_account'||typeof key.client_email!=='string'||typeof key.private_key!=='string')throw Error('Drive service account invalid');
- return {key,uid:env.GOLDY_ALLOWED_UID,clientId:env.GOOGLE_CLIENT_ID,clientSecret:env.GOOGLE_CLIENT_SECRET,origin,encryptionKey:driveEncryptionKey(env.GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY)};
+ const client=inspectDriveClient(env);if(client.issue!=='none')throw Error('Drive client configuration: '+client.issue);
+ return {key,uid:env.GOLDY_ALLOWED_UID,clientId:client.clientId,clientSecret:client.clientSecret,origin,encryptionKey:driveEncryptionKey(env.GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY)};
 }
 export async function initializeDriveLink(env){
  const config=driveLinkConfig(env);

@@ -22,8 +22,15 @@ export function createOAuthProtocol({issuer,resource,client,store,verifyConsent,
     !['insertCode','transactCode','transactRefresh','readAccess','revokeToken'].every(k=>typeof store?.[k]==='function'))
   throw Error('OAuth configuration incomplete');
  const origin=base.origin;
+ const authorizationRedirect=(request,params)=>{
+  const redirect=new URL(request.redirectUri);for(const [key,value] of Object.entries(params))redirect.searchParams.set(key,value);
+  redirect.searchParams.set('state',request.state);
+  if(client.issuerIdentification===true)redirect.searchParams.set('iss',origin);
+  return {status:303,headers:{...noStore,Location:redirect.href,'Referrer-Policy':'no-referrer'},body:null};
+ };
+ const denial=(request,error,status)=>client.issuerIdentification===true?authorizationRedirect(request,{error}):json(status,{error});
  return {
-  authorizationMetadata(){return json(200,{issuer:origin,authorization_endpoint:origin+'/oauth/authorize',
+  authorizationMetadata(){return json(200,{issuer:origin,...(client.issuerIdentification===true?{authorization_response_iss_parameter_supported:true}:{}),authorization_endpoint:origin+'/oauth/authorize',
    token_endpoint:origin+'/oauth/token',revocation_endpoint:origin+'/oauth/revoke',
    response_types_supported:['code'],grant_types_supported:['authorization_code','refresh_token'],
    code_challenge_methods_supported:['S256'],token_endpoint_auth_methods_supported:['none'],
@@ -35,13 +42,11 @@ export function createOAuthProtocol({issuer,resource,client,store,verifyConsent,
    try{request=validateAuthorization(input,client,resource)}catch{return bad()}
    // Verified one-time consent must be tied to this exact request. Never trust a UID from request input.
    let consent;
-   try{consent=await verifyConsent(request,serverContext)}catch{return json(403,{error:'access_denied'})}
-   if(!consent?.uid||consent.approved!==true)return json(403,{error:'access_denied'});
-   const {code,state,record}=issueCode(request,consent.uid,clock());
-   try{await store.insertCode(record)}catch{return json(503,{error:'temporarily_unavailable'})}
-   const redirect=new URL(request.redirectUri);
-   redirect.searchParams.set('code',code);redirect.searchParams.set('state',state);
-   return {status:303,headers:{...noStore,Location:redirect.href,'Referrer-Policy':'no-referrer'},body:null};
+   try{consent=await verifyConsent(request,serverContext)}catch{return denial(request,'access_denied',403)}
+   if(!consent?.uid||consent.approved!==true)return denial(request,'access_denied',403);
+   const {code,record}=issueCode(request,consent.uid,clock());
+   try{await store.insertCode(record)}catch{return denial(request,'temporarily_unavailable',503)}
+   return authorizationRedirect(request,{code});
   },
   async token(raw,contentType){
    let input;

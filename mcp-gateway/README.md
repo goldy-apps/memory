@@ -78,3 +78,13 @@ No paid plan or new storage is required for the locked candidate; Render free us
 ## 20261221-1902｜1848 邮件正文修复（Render 部分）
 - Gmail 补取 attachmentId 正文、To/CC 和字符集；QQ MIME 修复源代码保留，AWS Lambda 尚未更新，不能宣称 QQ 正文已经修复。
 - 64 项后台测试、11 项 QQ/Gmail 专项测试通过（合成数据）。真实邮箱及 iPhone 未验；翻译保持关闭，无额外费用配置变化。
+
+
+## 20261222-1209 — private memory authorization pilot (formal gateway remains locked)
+- Added whole-pair dedicated Drive client JSON precedence with strict callback and public-client format validation; no changes to existing credentials or mail configuration.
+- Added configuration-only /drive/ready, no secret values and no write; optional explicitly owner-allowlisted OAuth pilot flag preserves the formal integration verification lock; pilot test writes remain disabled by default.
+- Added RFC 9207 issuer identification for an exact ChatGPT stable redirect, optional and disabled unless explicitly configured. The pilot omits SES send tool; existing email endpoints unchanged.
+- Unlisted website pilot entry reuses the official Goldy Account UI. No production app UI/data changes. Actual scoped Google consent and root visibility still require the owner account and credential configuration; do not claim an integrated release before real checks.
+- Unit suite 68 passed, dependency audit zero; mocked private-pilot browser flow passed without writing business records. This is not an actual Google authorization or ChatGPT tool-call acceptance.
+
+- Optional public-ID-only repair requires an explicit existing-secret suffix allowlist and valid Google secret format, never replaces legacy values. A suffix check is not proof of a usable credential; actual Google token exchange is required.
