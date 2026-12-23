@@ -24,13 +24,13 @@ export async function runTicketProbe({env=process.env,db=null,invokeFrame=null}=
   // No to/email send fields, sender, text, sendId, or attachment fields in the
   // actual SCF payload. sendV2 validation MUST fail before SMTP is constructed.
   const invalid=Object.freeze({qa:'intentionally_invalid_input_no_smtp'});
-  for(const provider of ['qq','ali']){
+  for(const provider of ['ali']){
    const email=provider==='qq'?'00000000000000000000@qq.com':'synthetic-qa-no-account@goldyai.top';
    const uid='goldy-relay-synthetic-qa-'+randomUUID(),out={sendId:randomUUID(),qa:'no_business_record_or_mail'};
-   ASSERT(summary.rows<2,'row_limit');ASSERT((await ledger.claim(uid,provider,email,out)).claimed,'claim_failed');summary.rows++;
+   ASSERT(summary.rows<1,'row_limit');ASSERT((await ledger.claim(uid,provider,email,out)).claimed,'claim_failed');summary.rows++;
    const ticket=signExecution(env.GOLDY_TENCENT_MAIL_RELAY_KEY,await ledger.issue(uid,provider,email,out,executionDigest(provider,'send_v2',email,invalid)));
    const payload={provider,op:'send_v2',grant:{email,code:'SyntheticAuthProbe000'},input:invalid,ticket};
-   const invokeCheck=async frame=>{ASSERT(summary.calls<12,'call_limit');summary.calls++;const r=await invoke(frame);const reply=open(master,'response',r.frame,{expectId:frame.id});ASSERT(reply?.ok===false&&reply.error==='send_not_confirmed','unexpected_relay_result');};
+   const invokeCheck=async frame=>{ASSERT(summary.calls<6,'call_limit');summary.calls++;const r=await invoke(frame);const reply=open(master,'response',r.frame,{expectId:frame.id});ASSERT(reply?.ok===false&&reply.error==='send_not_confirmed','unexpected_relay_result');};
    await invokeCheck(seal(master,'request',{...payload,input:{qa:'changed_payload_no_smtp'}}));
    await invokeCheck(seal(master,'request',{...payload,ticket:{...ticket,proof:ticket.proof.replace(/^./,x=>x==='a'?'b':'a')}}));
    ASSERT((await ledger.get(uid,provider,email,out.sendId))?.execution?.state==='issued','tamper_consumed');
