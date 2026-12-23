@@ -48,3 +48,15 @@ test('Gmail scope check accepts only the read-only Gmail scope',()=>{
  assert.equal(isGmailReadScope('https://mail.google.com/'),false);
  assert.equal(isGmailReadScope(undefined),false);
 });
+
+test('send-scope upgrade preserves the old grant until same-account CAS succeeds',async()=>{
+ const db=fakeDb(),store=createMailGrantStore(db,key),email='owner@example.com',scope=GMAIL_READ_SCOPE+' https://www.googleapis.com/auth/gmail.send';
+ await store.save('uid-a',{refreshToken:'old-token',email});
+ assert.equal(await store.upgrade('uid-a',{refreshToken:'new-token',email,scope},email,'wrong-token'),false);
+ assert.equal((await store.get('uid-a')).refreshToken,'old-token');
+ assert.equal(await store.upgrade('uid-a',{refreshToken:'new-token',email,scope},email,'old-token'),true);
+ assert.equal((await store.get('uid-a')).scope,scope);
+ assert.equal((await store.get('uid-a')).refreshToken,'new-token');
+ assert.equal(await store.upgrade('uid-a',{refreshToken:'bad-token',email,scope},email,'old-token'),false);
+ assert.equal((await store.get('uid-b')).status,'missing');
+});

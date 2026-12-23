@@ -38,7 +38,7 @@ export function driveLinkConfig(env){
  if(credential.issue!=='none')throw Error('Drive service account invalid');
  const key=credential.key;
  const client=inspectDriveClient(env);if(client.issue!=='none')throw Error('Drive client configuration: '+client.issue);
- return {key,uid:env.GOLDY_ALLOWED_UID,clientId:client.clientId,clientSecret:client.clientSecret,origin,encryptionKey:driveEncryptionKey(env.GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY)};
+ return {key,multiuser:env.GOLDY_MEMORY_MULTIUSER_DRIVE_VERIFIED==='true',uid:env.GOLDY_ALLOWED_UID,clientId:client.clientId,clientSecret:client.clientSecret,origin,encryptionKey:driveEncryptionKey(env.GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY)};
 }
 export async function initializeDriveLink(env){
  const config=driveLinkConfig(env);
@@ -47,16 +47,17 @@ export async function initializeDriveLink(env){
  const app=initializeApp({projectId:project,credential:cert(config.key)},'goldy-mcp-drive-link');
  const auth=getAuth(app),db=getFirestore(app);
  const store=createDriveGrantStore(db,config.encryptionKey);
- return createDriveLinkFlow({db,origin:config.origin,allowSystemRoot:true,clientId:config.clientId,clientSecret:config.clientSecret,
+ return createDriveLinkFlow({db,origin:config.origin,allowSystemRoot:!config.multiuser,clientId:config.clientId,clientSecret:config.clientSecret,
   verifyIdentity:async idToken=>{
    const claims=await auth.verifyIdToken(idToken,true);
-   if(claims.uid!==config.uid||claims.email_verified!==true||claims.aud!==project||claims.iss!=='https://securetoken.google.com/'+project)return null;
+   if((!config.multiuser&&claims.uid!==config.uid)||claims.email_verified!==true||claims.aud!==project||claims.iss!=='https://securetoken.google.com/'+project)return null;
    const user=await auth.getUser(claims.uid);
-   return user.uid===config.uid&&user.emailVerified===true&&user.disabled!==true?{uid:user.uid,emailVerified:true,disabled:false}:null;
+   return (config.multiuser||user.uid===config.uid)&&user.emailVerified===true&&user.disabled!==true?{uid:user.uid,emailVerified:true,disabled:false}:null;
   },
-  getGrant:uid=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.get(uid)},
-  saveGrant:(uid,grant)=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.save(uid,grant,{preserveBinding:true})},
-  savePending:(uid,grant)=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.savePending(uid,grant)},
-  activatePending:(uid,grant,root)=>{if(uid!==config.uid)throw Error('Unauthorized UID');return store.activatePending(uid,grant,root)}
+  getGrant:uid=>{if(!config.multiuser&&uid!==config.uid)throw Error('Unauthorized UID');return store.get(uid)},
+  saveGrant:(uid,grant)=>{if(!config.multiuser&&uid!==config.uid)throw Error('Unauthorized UID');return store.save(uid,grant,{preserveBinding:true})},
+  savePending:(uid,grant)=>{if(!config.multiuser&&uid!==config.uid)throw Error('Unauthorized UID');return store.savePending(uid,grant)},
+  activatePending:(uid,grant,root)=>{if(!config.multiuser&&uid!==config.uid)throw Error('Unauthorized UID');return store.activatePending(uid,grant,root)}
  });
 }
+

@@ -1,9 +1,12 @@
 // Gmail authorization-code + PKCE linking and read-only mail access.
 // The browser only ever receives a Google consent URL and normalized mail JSON;
 // the refresh token stays encrypted in Firestore and the access token stays in memory here.
+import {makeSendLedger,validSendId,stableMessageId} from './mail-send-ledger.mjs';
 import {createHash,randomBytes} from 'node:crypto';
-import {GMAIL_READ_SCOPE,isGmailReadScope} from './mail-grants.mjs';
+import {GMAIL_READ_SCOPE,GMAIL_SEND_SCOPE,isGmailReadScope,isGmailSendScope} from './mail-grants.mjs';
 
+import {mimeParts,gmailMetadataQuery} from './mail-mime.mjs';
+import {validateOutgoing,buildMime,MAX_ATTACH_BYTES} from './mail-outgoing.mjs';
 const authEndpoint='https://accounts.google.com/o/oauth2/v2/auth';
 const tokenEndpoint='https://oauth2.googleapis.com/token';
 const revokeEndpoint='https://oauth2.googleapis.com/revoke';
@@ -43,8 +46,9 @@ async function textBody(payload,mime,loadPart){
  }
  const value=await walk(payload);return {value,failed};
 }
-function attachmentMetadata(payload){
- const rows=[];function walk(p){if(!p)return;if(p.filename)rows.push({name:String(p.filename).slice(0,300),size:Number(p.body?.size)||0});for(const c of p.parts||[])walk(c)}walk(payload);return rows;
+const metaQuery=gmailMetadataQuery();
+function summary(one){
+ return {id:one.id,threadId:one.threadId,labelIds:one.labelIds||[],internalDate:one.internalDate,snippet:String(one.snippet||'').slice(0,300),subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),date:headerValue(one.payload,'date'),...mimeParts(one.payload,'gmail')};
 }
 export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecret,origin,site='https://goldy-apps.github.io/mail/',fetcher=fetch,clock=Date.now}){
  if(typeof db?.runTransaction!=='function'||typeof verifyIdentity!=='function'||typeof store?.save!=='function'||
@@ -52,7 +56,7 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
   !origin?.startsWith('https://')||!site.startsWith('https://'))throw Error('Gmail linking configuration invalid');
  const callbackUri=origin+callbackPath;
  const row=state=>db.collection(stateCollection).doc(hash(state));
- const accessCache=new Map();
+ const accessCache=new Map(),ledger=makeSendLedger(db);
 
  async function google(url,options={}){
   const response=await fetcher(url,{...options,redirect:'error',signal:AbortSignal.timeout(20000)});
@@ -151,17 +155,18 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
    }catch(e){token=String(e?.name||'error')}
    return {authorization,redirect_uri:callbackUri,scope:GMAIL_READ_SCOPE,google_reachable:reachable,detail,token_endpoint:token};
   },
-  async begin(bearer){
+  async begin(bearer,{send=false,expectedFrom=''}={}){
    const identity=await identityFromBearer(bearer);
    if(!identity)return fail(401,'account_required');
+   let upgradeEmail='',upgradeFingerprint='';if(send){try{const g=await store.get(identity.uid);if(g.status!=='active'||g.email.toLowerCase()!==String(expectedFrom).toLowerCase())return fail(409,'account_mismatch');upgradeEmail=g.email;upgradeFingerprint=createHash('sha256').update(g.refreshToken).digest('hex')}catch{return fail(503,'store_unavailable')}}
    const state=randomBytes(32).toString('base64url');
    const verifier=randomBytes(48).toString('base64url');
    const challenge=createHash('sha256').update(verifier).digest('base64url');
    try{
-    await db.runTransaction(async tx=>tx.create(row(state),{uid:identity.uid,verifier,expiresAt:clock()+600000,action:'link'}));
+    await db.runTransaction(async tx=>tx.create(row(state),{uid:identity.uid,verifier,expiresAt:clock()+600000,action:send?'send_upgrade':'link',...(send?{upgradeEmail,upgradeFingerprint}:{})}));
    }catch{return fail(503,'state_unavailable')}
    const url=new URL(authEndpoint);
-   for(const [k,v] of Object.entries({client_id:clientId,redirect_uri:callbackUri,response_type:'code',scope:GMAIL_READ_SCOPE,access_type:'offline',prompt:'consent',include_granted_scopes:'false',state,code_challenge:challenge,code_challenge_method:'S256'}))url.searchParams.set(k,v);
+   for(const [k,v] of Object.entries({client_id:clientId,redirect_uri:callbackUri,response_type:'code',scope:send?GMAIL_READ_SCOPE+' '+GMAIL_SEND_SCOPE:GMAIL_READ_SCOPE,access_type:'offline',prompt:'consent',include_granted_scopes:'false',state,code_challenge:challenge,code_challenge_method:'S256'}))url.searchParams.set(k,v);
    return reply(200,{authorization_url:url.toString(),expires_in:600});
   },
   async complete({state,code,error}={}){
@@ -183,11 +188,16 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
     const granted=await google(tokenEndpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form});
     if(!granted.ok)return fail(403,String(granted.data?.error||'token_exchange_failed').slice(0,80));
     const {access_token:accessToken,refresh_token:refreshToken,scope}=granted.data||{};
+    if(entry.action==='send_upgrade'&&!isGmailSendScope(scope))return fail(403,'send_scope_required');
     if(!googleValue(accessToken)||!googleValue(refreshToken)||!isGmailReadScope(scope))return fail(403,'insufficient_scope');
     const profile=await google(gmailBase+'/profile',{headers:{Authorization:'Bearer '+accessToken}});
     const address=String(profile.data?.emailAddress||'').trim();
     if(!profile.ok||!/^[^\s@]+@[^\s@]+$/.test(address)||address.length>254)return fail(403,'profile_unavailable');
-    await store.save(entry.uid,{refreshToken,email:address});
+    if(entry.action==='send_upgrade'){
+     const old=await store.get(entry.uid);
+     if(old.status!=='active'||address.toLowerCase()!==entry.upgradeEmail.toLowerCase()||old.email.toLowerCase()!==address.toLowerCase()||createHash('sha256').update(old.refreshToken).digest('hex')!==entry.upgradeFingerprint)return fail(409,'account_mismatch');
+     if(!await store.upgrade(entry.uid,{refreshToken,email:address,scope},old.email,old.refreshToken))return fail(409,'account_changed');
+    }else await store.save(entry.uid,{refreshToken,email:address,...(isGmailSendScope(scope)?{scope}:{})});
     accessCache.delete(entry.uid);
     return reply(200,{status:'linked',email:address});
    }catch{return fail(503,'link_failed')}
@@ -203,6 +213,41 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
    try{await store.revoke(identity.uid)}catch{return fail(503,'store_unavailable')}
    accessCache.delete(identity.uid);
    return reply(200,{status:'revoked'});
+  },
+  async sendCapabilities(bearer){
+   const identity=await identityFromBearer(bearer);if(!identity)return fail(401,'account_required');
+   try{const g=await store.get(identity.uid);if(g.status!=='active')return fail(409,'missing');
+    const enabled=isGmailSendScope(g.scope);
+    return reply(200,{protocol:2,email:g.email,enabled,authorizationRequired:!enabled,cc:enabled,bcc:enabled,attachments:enabled,maxAttachmentBytes:MAX_ATTACH_BYTES});
+   }catch{return fail(503,'store_unavailable')}
+  },
+  async send(bearer,input){
+   const identity=await identityFromBearer(bearer);if(!identity)return fail(401,'account_required');
+   let g,out;
+   try{g=await store.get(identity.uid);if(g.status!=='active'||!isGmailSendScope(g.scope))return fail(403,'send_scope_required');out=validateOutgoing(input,{email:g.email,provider:'gmail'})}catch{return fail(400,'invalid_message_or_account')}
+   try{
+    accessCache.delete(identity.uid);const token=await accessToken(identity.uid);
+    const verified=await google(gmailBase+'/profile',{headers:{Authorization:'Bearer '+token}});if(!verified.ok||String(verified.data?.emailAddress).toLowerCase()!==g.email.toLowerCase())return fail(409,'account_mismatch');
+    const latest=await store.get(identity.uid);
+    if(latest.status!=='active'||latest.email!==g.email||latest.refreshToken!==g.refreshToken||!isGmailSendScope(latest.scope))return fail(409,'account_changed');
+    const claim=await ledger.claim(identity.uid,'gmail',g.email,out);if(!claim.claimed)return claim.row.receipt?reply(200,claim.row.receipt):fail(409,'send_not_confirmed');
+    const mime=buildMime(out,{includeBcc:true});
+    const r=await google(gmailBase+'/messages/send',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({raw:mime.raw.toString('base64url')})});
+    if(!r.ok)return fail(502,'send_not_confirmed');
+    if(!messageId(r.data?.id))return fail(502,'send_not_confirmed');
+    let sentRecordConfirmed=Array.isArray(r.data.labelIds)&&r.data.labelIds.includes('SENT');
+    const receipt={protocol:2,status:'accepted',provider:'gmail',from:g.email,id:r.data.id,messageId:mime.messageId,submittedAt:mime.date.toISOString(),toAccepted:true,ccAccepted:true,bccAccepted:true,attachmentsAccepted:true,sentRecordConfirmed};
+    await ledger.record(identity.uid,'gmail',g.email,out.sendId,receipt);return reply(200,receipt);
+   }catch{return fail(502,'send_not_confirmed')}
+  },
+  async sendStatus(bearer,id,verify=false){
+   const identity=await identityFromBearer(bearer);if(!identity)return fail(401,'account_required');
+   if(!validSendId(id))return fail(400,'invalid_send_id');
+   try{const g=await store.get(identity.uid);if(g.status!=='active')return fail(409,'missing');
+    const row=await ledger.get(identity.uid,'gmail',g.email,id);if(!row)return reply(200,{status:'unknown'});
+    let sentRecordConfirmed=Boolean(row.receipt?.sentRecordConfirmed);if(verify)try{const m=stableMessageId(id,g.email);const q=new URLSearchParams({q:'in:sent rfc822msgid:'+m,maxResults:'1'});const found=await gmailGet(identity.uid,'/messages?'+q);sentRecordConfirmed=Boolean(found.messages?.length);}catch{}
+    return reply(200,{status:row.status,sentRecordConfirmed,messageId:row.messageId});
+   }catch{return fail(503,'store_unavailable')}
   },
   async mailbox(bearer){
    const identity=await identityFromBearer(bearer);
@@ -240,9 +285,9 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
     const messages=[],removed=[],all=[...ids];
     for(let i=0;i<all.length;i+=8)await Promise.all(all.slice(i,i+8).map(async id=>{
      let one;
-     try{one=await gmailGet(uid,'/messages/'+encodeURIComponent(id)+'?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date');}
+     try{one=await gmailGet(uid,'/messages/'+encodeURIComponent(id)+metaQuery);}
      catch(e){if(e.status===404){removed.push(id);return}throw e}
-     messages.push({id:one.id,threadId:one.threadId,labelIds:one.labelIds||[],internalDate:one.internalDate,snippet:String(one.snippet||'').slice(0,300),subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),date:headerValue(one.payload,'date')});
+     messages.push(summary(one));
     }));
     return reply(200,{cursor:latest,messages,removed});
    }catch(e){return fail(e.code==='missing'||e.code==='revoked'?409:503,e.code||'gmail_error')}
@@ -255,9 +300,9 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
    try{
     for(let i=0;i<all.length;i+=8)await Promise.all(all.slice(i,i+8).map(async id=>{
      let one;
-     try{one=await gmailGet(identity.uid,'/messages/'+encodeURIComponent(id)+'?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date')}
+     try{one=await gmailGet(identity.uid,'/messages/'+encodeURIComponent(id)+metaQuery)}
      catch(e){if(e.status===404){removed.push(id);return}throw e}
-     messages.push({id:one.id,threadId:one.threadId,labelIds:one.labelIds||[],internalDate:one.internalDate,snippet:String(one.snippet||'').slice(0,300),subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),date:headerValue(one.payload,'date')});
+     messages.push(summary(one));
     }));
     return reply(200,{messages,removed});
    }catch(e){return fail(e.code==='missing'||e.code==='revoked'?409:503,e.code||'gmail_error')}
@@ -276,8 +321,8 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
      const batch=ids.slice(i,i+8);
      const rows=await Promise.all(batch.map(async id=>{
       try{
-       const one=await gmailGet(identity.uid,'/messages/'+encodeURIComponent(id)+'?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date');
-       return {id:one.id,threadId:one.threadId,labelIds:one.labelIds||[],internalDate:one.internalDate,snippet:String(one.snippet||'').slice(0,300),subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),date:headerValue(one.payload,'date')};
+       const one=await gmailGet(identity.uid,'/messages/'+encodeURIComponent(id)+metaQuery);
+       return summary(one);
       }catch{incomplete=true;return null}
      }));
      messages.push(...rows.filter(Boolean));
@@ -295,7 +340,7 @@ export function createMailLinkFlow({db,verifyIdentity,store,clientId,clientSecre
     const loadPart=part=>gmailGet(identity.uid,'/messages/'+encodeURIComponent(id)+'/attachments/'+encodeURIComponent(part));
     const [plain,rich]=await Promise.all([textBody(one.payload,'text/plain',loadPart),textBody(one.payload,'text/html',loadPart)]);
     if(!plain.value&&!rich.value&&(plain.failed||rich.failed))return fail(503,'body_part_unavailable');
-    return reply(200,{id:one.id,labelIds:one.labelIds||[],subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),to:headerValue(one.payload,'to'),cc:headerValue(one.payload,'cc'),date:headerValue(one.payload,'date'),text:plain.value.slice(0,200000),html:rich.value.slice(0,500000),attachments:attachmentMetadata(one.payload)});
+    return reply(200,{id:one.id,labelIds:one.labelIds||[],subject:headerValue(one.payload,'subject'),from:headerValue(one.payload,'from'),to:headerValue(one.payload,'to'),cc:headerValue(one.payload,'cc'),date:headerValue(one.payload,'date'),text:plain.value.slice(0,200000),html:rich.value.slice(0,500000),...mimeParts(one.payload,'gmail')});
    }catch(e){return fail(e.code==='missing'||e.code==='revoked'?409:503,e.code||'gmail_error')}
   }
  };

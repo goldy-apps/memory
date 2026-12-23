@@ -1,5 +1,5 @@
-import {makeSendLedger} from './mail-send-ledger.mjs';
 import {verifyExecution} from './mail-relay-execution.mjs';
+import {makeSendLedger} from './mail-send-ledger.mjs';
 import { getApps,initializeApp,cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -45,8 +45,8 @@ async function initializeProvider(env,provider) {
    return !user.disabled&&user.emailVerified?user.uid:null;
   },
   diagnostic(event){console.warn('GOLDY_QQ_DIAGNOSTIC',JSON.stringify(event))},
-  async invoke(op,grant,input) {
-   if(tencent)return tencent(provider,op,grant,input);
+  async invoke(op,grant,input,ticket) {
+   if(tencent)return tencent(provider,op,grant,input,ticket);
    let response;try{response=await aws.send(new InvokeCommand({
     FunctionName:arn,InvocationType:'RequestResponse',Payload:Buffer.from(JSON.stringify({op,grant,input}))
    }),{abortSignal:AbortSignal.timeout(28000)});
@@ -57,11 +57,11 @@ async function initializeProvider(env,provider) {
    if(r?.ok!==true)throw Object.assign(Error('QQ operation not confirmed'),{code:['qq_auth_failed','qq_timeout','qq_imap_failed','qq_message_missing','qq_message_limit','qq_source_incomplete','qq_mime_failed','qq_cursor_unavailable','unsupported_operation'].includes(r?.error)?r.error:'lambda_response'});
    return r.value;
   },
-  store,limit:makeQQLimit(db,Date.now,provider),provider
+  store,ledger:makeSendLedger(db),executionKey:mode==='tencent'?env.GOLDY_TENCENT_MAIL_RELAY_KEY:null,allowChunkPull:mode==='tencent'&&env.GOLDY_MAIL_CHUNK_PULL_ENABLED==='true',limit:makeQQLimit(db,Date.now,provider),provider
  };
  const gateway=makeQQGateway(options);
- const executionLedger=makeSendLedger(db);
- gateway.redeemExecution=async(ticket)=>mode==='tencent'&&ticket?.provider===provider&&verifyExecution(env.GOLDY_TENCENT_MAIL_RELAY_KEY,ticket)&&await executionLedger.redeem(ticket);
+ gateway.redeemExecution=async(ticket)=>mode==='tencent'&&ticket?.provider===provider&&verifyExecution(env.GOLDY_TENCENT_MAIL_RELAY_KEY,ticket)&&await options.ledger.redeem(ticket);
  gateway.increment=async(uid,cursor)=>{if(uid!==testerUid)return {unlinked:true};const grant=await store.get(uid);if(!grant)return {unlinked:true};const r=await options.invoke('increment',grant,cursor?.email===grant.email?cursor:null);return {...r,cursor:{...r.cursor,email:grant.email}}};
  return gateway;
 }
+

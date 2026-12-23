@@ -69,7 +69,7 @@ test('message read uses UID, returns text, HTML for safe rendering, recipient an
  assert.equal(r.text,'A message');
  assert.equal(r.html,'<script>bad</script>');
  assert.equal(r.to,'12345@qq.com');assert.equal(r.cc,'2@qq.com');
- assert.deepEqual(r.attachments,[{index:0,name:'test.txt',size:10}]);
+ assert.deepEqual(r.attachments,[{index:0,name:'test.txt',size:10,type:'',inline:false,disposition:'attachment'}]);
  assert.deepEqual(calls[2],['one',42,{uid:true}]);
 });
 test('oversized messages not downloaded; provider exceptions sanitized',async()=>{

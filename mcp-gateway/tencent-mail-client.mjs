@@ -17,9 +17,9 @@ export function signCamCall({secretId,secretKey,uin,host,payload,timestamp=Math.
 export function makeCamCall({url,uin,secretId,secretKey,fetcher=fetch}){
  const u=new URL(url);
  if(u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash||u.pathname!=='/'||!/^\d+-[a-z0-9]+\.ap-guangzhou\.tencentscf\.com$/.test(u.hostname))throw Error('relay_target_invalid');
- return async frame=>{
+ return async (frame,timeout=28000)=>{
   const payload=JSON.stringify(frame),headers=signCamCall({secretId,secretKey,uin,host:u.hostname,payload});
-  const res=await fetcher(u.href,{method:'POST',headers,body:payload,signal:AbortSignal.timeout(28000),redirect:'error',cache:'no-store'});
+  const res=await fetcher(u.href,{method:'POST',headers,body:payload,signal:AbortSignal.timeout(timeout),redirect:'error',cache:'no-store'});
   if(!res.ok)throw failure('lambda_transport');
   // Bound response before JSON parsing; never log raw response.
   const reader=res.body.getReader();let size=0,parts=[];try{while(true){const x=await reader.read();if(x.done)break;size+=x.value.byteLength;if(size>6*1024*1024)throw failure('lambda_response');parts.push(Buffer.from(x.value))}}finally{try{await reader.cancel()}catch{}}
@@ -28,12 +28,13 @@ export function makeCamCall({url,uin,secretId,secretKey,fetcher=fetch}){
 }
 export function createTencentInvoke({invokeFrame,key,budget}){
  const master=relayKey(key);
- return async(provider,op,grant,input)=>{
+ return async(provider,op,grant,input,ticket)=>{
   if(!['qq','ali'].includes(provider))throw failure('unsupported_operation');
-  const request=seal(master,'request',{provider,op,grant,input});
-  const settle=budget?await budget(op):null;let response;
+  const request=seal(master,'request',{provider,op,grant,input,...(ticket?{ticket}:{})});
+  const extra=op==='send_pull_v1'?2*(input.length+input.count*1024):0;
+  const settle=budget?await budget(op,extra):null;let response;
   // No automatic retry after uncertain SMTP acceptance.
-  try{response=await invokeFrame(request)}catch(e){throw failure(/timeout/i.test(String(e?.name||e?.code||''))?'lambda_timeout':'lambda_transport')}
+  try{response=await invokeFrame(request,op==='send_pull_v1'?90000:28000)}catch(e){throw failure(/timeout/i.test(String(e?.name||e?.code||''))?'lambda_timeout':'lambda_transport')}
   if(settle)try{await settle(response.bytes)}catch{}
   let reply;try{reply=open(master,'response',response.frame,{expectId:request.id})}catch{throw failure('lambda_response')}
   if(reply?.ok!==true)throw failure(codes.has(reply?.error)?reply.error:'lambda_response');return reply.value;
@@ -44,3 +45,4 @@ export async function initializeTencentInvoke(env,budget){
  if(!secretId||!secretKey||!uin)throw Error('relay_credentials_missing');
  return createTencentInvoke({invokeFrame:makeCamCall({url:env.GOLDY_TENCENT_SCF_URL,secretId,secretKey,uin}),key:env.GOLDY_TENCENT_MAIL_RELAY_KEY,budget});
 }
+

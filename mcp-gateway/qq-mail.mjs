@@ -1,5 +1,7 @@
 import {createCipheriv, createDecipheriv, createHash, randomBytes} from 'node:crypto';
 
+import {mimeParts,parsedAttachment} from './mail-mime.mjs';
+import {validateOutgoing,buildMime,MAX_ATTACH_BYTES} from './mail-outgoing.mjs';
 export const QQ_IMAP = Object.freeze({host:'imap.qq.com', port:993});
 export const QQ_SMTP = Object.freeze({host:'smtp.qq.com', port:465});
 const ALI_IMAP=Object.freeze({host:'imap.qiye.aliyun.com',port:993});
@@ -53,7 +55,7 @@ export function createQQGrantStore(db, key, provider='qq') {
 const string=(v,max)=>String(v??'').slice(0,max);
 const cleanAddress = row => validAddress(row?.address) ? row.address : '';
 const addresses = field => (Array.isArray(field)?field:[]).map(cleanAddress).filter(Boolean).join(', ').slice(0,4000);
-const row = values => ({to:addresses(values.envelope?.to),uid:values.uid,from:cleanAddress(values.envelope?.from?.[0]),subject:string(values.envelope?.subject,600),date:(values.internalDate instanceof Date && Number.isFinite(values.internalDate.getTime()))?values.internalDate.toISOString():null});
+const row = values => ({to:addresses(values.envelope?.to),uid:values.uid,from:cleanAddress(values.envelope?.from?.[0]),subject:string(values.envelope?.subject,600),date:(values.internalDate instanceof Date && Number.isFinite(values.internalDate.getTime()))?values.internalDate.toISOString():null,...mimeParts(values.bodyStructure,'imap')});
 
 export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEnabled=false,provider='qq'}) {
   if(!['qq','ali'].includes(provider))throw Error('Unsupported mailbox provider');
@@ -90,10 +92,17 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
         const n=c.mailbox.exists;
         if(!n)return [];
         const result=[];
-        for await(const m of c.fetch(`${Math.max(1,n-limit+1)}:${n}`,{uid:true,envelope:true,internalDate:true})) result.push(row(m));
+        for await(const m of c.fetch(`${Math.max(1,n-limit+1)}:${n}`,{uid:true,envelope:true,internalDate:true,bodyStructure:true})) result.push(row(m));
         return result.reverse();
       }));
     },
+    async metadata(grant,{kind='inbox',ids=[]}={}){
+      if(!Array.isArray(ids)||ids.length>40||!ids.length||ids.some(id=>!Number.isInteger(id)||id<1||id>0xffffffff))throw Error('invalid_metadata_ids');
+      return imap(grant,c=>mailbox(c,kind,async()=>{
+        const rows=[];for await(const m of c.fetch([...new Set(ids)].join(','),{uid:true,envelope:true,internalDate:true,bodyStructure:true},{uid:true}))rows.push(row(m));return rows;
+      }));
+    },
+    async capabilities(){return {protocol:2,enabled:sendEnabled,cc:sendEnabled,bcc:sendEnabled,attachments:sendEnabled,maxAttachmentBytes:MAX_ATTACH_BYTES}},
     async increment(grant,cursor){
       return imap(grant,c=>mailbox(c,'inbox',async()=>{
         const validity=String(c.mailbox.uidValidity), next=Number(c.mailbox.uidNext);
@@ -115,7 +124,7 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
         const out={cursor:{validity,next},rows:[],removed:gap?valid:[],gap};
         if(baseline){
           const n=c.mailbox.exists;
-          if(n)for await(const m of c.fetch(`${Math.max(1,n-24)}:${n}`,{uid:true,envelope:true,internalDate:true}))out.rows.push(row(m));
+          if(n)for await(const m of c.fetch(`${Math.max(1,n-24)}:${n}`,{uid:true,envelope:true,internalDate:true,bodyStructure:true}))out.rows.push(row(m));
           return out;
         }
         if(next>cursor.next){
@@ -124,7 +133,7 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
           // Bound each batch without advancing beyond messages actually retrieved.
           const batch=found.sort((a,b)=>a-b).slice(0,100);
           if(found.length>batch.length)out.cursor.next=batch[batch.length-1]+1;
-          if(batch.length)for await(const m of c.fetch(batch.join(','),{uid:true,envelope:true,internalDate:true},{uid:true}))out.rows.push(row(m));
+          if(batch.length)for await(const m of c.fetch(batch.join(','),{uid:true,envelope:true,internalDate:true,bodyStructure:true},{uid:true}))out.rows.push(row(m));
         }
         if(valid.length){
           const present=new Set(await c.search({uid:valid.join(',')},{uid:true}));
@@ -137,7 +146,7 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
       if(!Number.isInteger(uid)||uid<=0||uid>0xffffffff)throw new Error('Invalid QQ message ID.');
       return imap(grant,c=>mailbox(c,kind,async()=>{
         const max=6*1024*1024;
-        const m=await c.fetchOne(uid,{uid:true,size:true,envelope:true,internalDate:true},{uid:true});
+        const m=await c.fetchOne(uid,{uid:true,size:true,envelope:true,internalDate:true,bodyStructure:true},{uid:true});
         if(!m)throw Object.assign(Error('QQ message not found'),{code:'qq_message_missing'});
         if(!Number.isInteger(m.size)||m.size<1||m.size>max)throw Object.assign(Error('QQ message size limit'),{code:'qq_message_limit'});
         // IMAP BODY.PEEK[] source avoids multipart-part download ambiguity.
@@ -156,13 +165,31 @@ export function createQQTransport({ImapFlow,createTransport,simpleParser,sendEna
         const inlineImages=[];let imageBytes=0;
         for(const a of p.attachments||[]){
           const mime=String(a.contentType||'').toLowerCase(),cid=String(a.cid||'').replace(/^<|>$/g,'');
+          if(!parsedAttachment(a,0).inline)continue;
           if(!cid||cid.length>300||!/^image\/(png|jpeg|gif|webp)$/.test(mime)||!Buffer.isBuffer(a.content)||!a.content.length||a.content.length>256*1024||imageBytes+a.content.length>512*1024||inlineImages.length>=12)continue;
           imageBytes+=a.content.length;inlineImages.push({cid,mime,data:a.content.toString('base64')});
         }
         return {...row(m),to:addresses(m.envelope?.to)||addresses(p.to?.value),cc:addresses(m.envelope?.cc)||addresses(p.cc?.value),
           text:string(p.text,200000),html:typeof p.html==='string'?p.html.slice(0,500000):'',inlineImages,
-          attachments:(p.attachments||[]).map((a,index)=>({index,name:string(a.filename,300),size:a.size}))};
+          attachments:(p.attachments||[]).map(parsedAttachment).filter(a=>!a.inline),inlineAttachments:(p.attachments||[]).map(parsedAttachment).filter(a=>a.inline),hasAttachments:(p.attachments||[]).map(parsedAttachment).some(a=>!a.inline),attachmentMetadataVersion:1};
       }));
+    },
+    async sendV2(grant,input,{maxAttachmentBytes=MAX_ATTACH_BYTES}={}){
+      const {email}=validateQQGrant(grant,provider),out=validateOutgoing(input,{email,provider,maxAttachmentBytes});
+      const mime=buildMime(out),recipients=[...new Set([out.to,out.cc,out.bcc].filter(Boolean).join(',').split(',').map(x=>x.trim().toLowerCase()))];
+      const t=smtp(grant);let r;
+      try{r=await t.sendMail({envelope:{from:email,to:recipients},raw:mime.raw,messageId:mime.messageId})}finally{t.close()}
+      const accepted=new Set((r?.accepted||[]).map(a=>String(a).toLowerCase()));
+      const all=recipients.every(a=>accepted.has(a));const group=x=>!x||x.split(',').every(a=>accepted.has(a.trim().toLowerCase()));
+      // Never block SMTP acceptance on an IMAP Sent lookup.
+      const sentRecordConfirmed=false;
+      return {protocol:2,status:all?'accepted':'partial',provider:provider+'-smtp',from:email,messageId:mime.messageId,submittedAt:mime.date.toISOString(),toAccepted:group(out.to),ccAccepted:group(out.cc),bccAccepted:group(out.bcc),attachmentsAccepted:all,sentRecordConfirmed};
+    },
+    async sendStatus(grant,{messageId}={}){
+      validateQQGrant(grant,provider);
+      if(typeof messageId!=='string'||!/^<[a-f0-9-]{36}@[a-z0-9.-]+>$/i.test(messageId))throw Error('invalid_message_id');
+      const found=await imap(grant,c=>mailbox(c,'sent',async()=>{const ids=await c.search({header:{'Message-ID':messageId}},{uid:true});return Array.isArray(ids)&&ids.length>0;}));
+      return {messageId,sentRecordConfirmed:found};
     },
     async send(grant,{to,subject,text}={}){
       if(!validAddress(to)||typeof subject!=='string'||!subject.trim()||subject.length>240||/[\r\n]/.test(subject)||typeof text!=='string'||text.length>200000)throw new Error('Invalid QQ outgoing message.');

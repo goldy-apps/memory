@@ -16,9 +16,13 @@ export function handlerFor(transport) {
    if(op==='increment')return {ok:true,value:await transport.increment(grant,input)};
    if(op==='changes')return {ok:true,value:await transport.changes(grant,input)};
    if(op==='read')return {ok:true,value:await transport.read(grant,input)};
-   if(op==='send')return {ok:true,value:await transport.send(grant,input)};
+   if(op==='capabilities')return {ok:true,value:await transport.capabilities()};
+   if(op==='metadata')return {ok:true,value:await transport.metadata(grant,input)};
+   if(op==='send_status')return {ok:true,value:await transport.sendStatus(grant,input)};
+   if(op==='send_v2')return {ok:true,value:await transport.sendV2(grant,input)};
+   if(op==='send')return {ok:false,error:'unsupported_operation'};
    return {ok:false,error:'unsupported_operation'};
-  } catch(e) { return {ok:false,error:op==='send'?'send_not_confirmed':['qq_auth_failed','qq_timeout','qq_imap_failed','qq_message_missing','qq_message_limit','qq_source_incomplete','qq_mime_failed','qq_cursor_unavailable'].includes(e?.code)?e.code:'qq_operation_failed'}; }
+  } catch(e) { return {ok:false,error:['send','send_v2'].includes(op)?'send_not_confirmed':['qq_auth_failed','qq_timeout','qq_imap_failed','qq_message_missing','qq_message_limit','qq_source_incomplete','qq_mime_failed','qq_cursor_unavailable'].includes(e?.code)?e.code:'qq_operation_failed'}; }
  };
 }
 export const handler = handlerFor(createQQTransport({ImapFlow,createTransport:o=>nodemailer.createTransport(o),simpleParser,sendEnabled:true}));

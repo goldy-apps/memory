@@ -1,4 +1,6 @@
+import {readStageChunk} from './mail-chunk-pull.mjs';
 import http from 'node:http';
+import {initializeMemoryReplica} from './memory-replica.mjs';
 import { createHash } from 'node:crypto';
 import { readJsonBody, publicRecord } from './request-utils.mjs';
 import { isDriveFileScope } from './drive-grants.mjs';
@@ -16,7 +18,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { z } from 'zod';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 
-const E = process.env, version = '20261223-0127';
+const E = process.env, version = '20261223-1827';
 const required = ['GOLDY_FIREBASE_PROJECT','GOLDY_FIREBASE_API_KEY','GOLDY_ALLOWED_UID'];
 const enabled = () => E.GOLDY_GATEWAY_ENABLED === 'true' && required.every(k=>typeof E[k]==='string' && E[k].trim());
 const sesReady = () => Boolean(E.AWS_REGION && E.AWS_ACCESS_KEY_ID && E.AWS_SECRET_ACCESS_KEY && E.SES_FROM_EMAIL);
@@ -58,17 +60,19 @@ const call=async(url,options={})=>{
   if(!r.ok)throw problem('External authorization or API request failed ('+r.status+').');
   return r;
 };
-async function goldyAuth(req){
+// New Memory replica/Drive routes are explicitly pilot-scoped, and never affect legacy or mail auth.
+function memoryPilotAllowed(uid,env=E){return typeof uid==='string'&&!!uid&&String(env.GOLDY_MEMORY_PILOT_UIDS||'').split(',').map(v=>v.trim()).filter(Boolean).includes(uid);}
+async function goldyAuth(req,memoryOnly=false){
   const bearer=(req.headers.authorization||'').match(/^Bearer ([A-Za-z0-9._-]{20,10000})$/);
   if(!bearer)throw problem('Goldy Account authentication required.');
   const token=bearer[1], parts=token.split('.');
   if(parts.length!==3)throw problem('A valid Firebase ID token is required in this staging release.');
   let claim;try{claim=JSON.parse(Buffer.from(parts[1],'base64url').toString('utf8'))}catch{throw problem('Invalid Goldy Account token.')}
-  if(claim.aud!==E.GOLDY_FIREBASE_PROJECT||claim.iss!=='https://securetoken.google.com/'+E.GOLDY_FIREBASE_PROJECT||claim.sub!==E.GOLDY_ALLOWED_UID||!Number.isFinite(claim.exp)||claim.exp<=Date.now()/1000)throw problem('Goldy Account does not match the authorized account.');
+  if(claim.aud!==E.GOLDY_FIREBASE_PROJECT||claim.iss!=='https://securetoken.google.com/'+E.GOLDY_FIREBASE_PROJECT||(!memoryOnly&&claim.sub!==E.GOLDY_ALLOWED_UID)||(memoryOnly&&!memoryPilotAllowed(claim.sub))||!claim.sub||!Number.isFinite(claim.exp)||claim.exp<=Date.now()/1000)throw problem('Goldy Account does not match the authorized account.');
   const endpoint='https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+encodeURIComponent(E.GOLDY_FIREBASE_API_KEY);
   const lookup=await (await call(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:token})})).json();
   const user=lookup.users?.[0];
-  if(lookup.users?.length!==1||user.localId!==claim.sub||user.emailVerified!==true||user.disabled===true)throw problem('Goldy Account verification failed.');
+  if(lookup.users?.length!==1||user.localId!==claim.sub||user.emailVerified!==true||user.disabled===true||(memoryOnly&&(!Number.isFinite(claim.auth_time)||Number(user.validSince||0)>claim.auth_time)))throw problem('Goldy Account verification failed.');
   return {uid:user.localId,ownerKey:hash('uid:'+user.localId)};
 }
 async function driveConnection(grant){
@@ -97,10 +101,11 @@ async function verifiedEmailAccount(req){
   if(typeof user.email!=='string'||user.email.trim().toLowerCase()!==E.SES_FROM_EMAIL.trim().toLowerCase())throw problem('Goldy Account is not authorized for this sender.');
   return {uid:user.localId,ownerKey:hash('uid:'+user.localId)};
 }
-async function authorizedDrive(account){
-  if(!oauth)throw problem('Per-account Drive authorization is not available.');
+async function authorizedDrive(account,memoryOnly=false){
+  const provider=memoryOnly&&memoryDriveGrants?memoryDriveGrants:oauth;
+  if(!provider)throw problem('Per-account Drive authorization is not available.');
   let grant;
-  try{grant=await oauth.getDriveGrant(account.uid)}catch{throw problem('Drive authorization could not be verified.')}
+  try{grant=await provider.getDriveGrant(account.uid)}catch{throw problem('Drive authorization could not be verified.')}
   if(grant.status==='revoked')throw problem('Drive authorization has been revoked.');
   if(grant.status==='missing'){
     // Reuse only the previous, explicitly configured single-owner grant.
@@ -109,8 +114,8 @@ async function authorizedDrive(account){
     const legacy={refreshToken:E.GOOGLE_REFRESH_TOKEN,permissionId:E.GOLDY_DRIVE_PERMISSION_ID};
     const checked=await driveConnection(legacy);
     try{
-      await oauth.saveDriveGrant(account.uid,{...legacy,scope:checked.scope},{ifMissing:true});
-      grant=await oauth.getDriveGrant(account.uid);
+      await provider.saveDriveGrant(account.uid,{...legacy,scope:checked.scope},{ifMissing:true});
+      grant=await provider.getDriveGrant(account.uid);
     }catch{throw problem('Drive authorization could not be saved.')}
   }
   if(grant.status!=='active')throw problem('No active Drive grant is linked to this Goldy Account.');
@@ -176,7 +181,47 @@ async function authorizedDrive(account){
     if(!expected(verified))throw problem('Saved record differs from the requested content.');
     return {record_id:verified.id,revision:verified._driveVersion,status:'created'};
   }
-  return {find,readRecord,create,async search(q,limit){
+  async function mutate(record,action){
+    if(action==='trash'){
+      // A listing is not evidence of deletion: verify the actual bound file ID.
+      if(!validId(record._driveId)||!record._driveVersion)throw problem('Delete pending: file identity unknown');
+      const fileId=safeId(record._driveId);
+      const verify=async()=>{await verifyRoot();const r=await call('https://www.googleapis.com/drive/v3/files/'+fileId+'?fields='+encodeURIComponent(fields),{headers});const meta=await r.json();const version=String(meta.version??meta.modifiedTime??'');if(meta.id!==fileId||meta.mimeType!=='application/json'||meta.parents?.length!==1||meta.parents[0]!==root||meta.appProperties?.goldyMemoryRecord!==record.id||!version)throw problem('Delete pending: file identity cannot be verified');return {meta,version,etag:r.headers.get('etag')}};
+      const before=await verify();
+      if(before.meta.trashed===true)return {id:record.id,fileId,version:before.version,trashed:true};
+      if(before.meta.trashed!==false||!before.etag||before.version!==record._driveVersion)throw Object.assign(problem('Cloud version changed'),{status:409});
+      const response=await fetch('https://www.googleapis.com/drive/v3/files/'+fileId+'?fields=id,trashed',{method:'PATCH',headers:{...headers,'If-Match':before.etag,'Content-Type':'application/json'},body:JSON.stringify({trashed:true}),signal:AbortSignal.timeout(15000)});
+      if(response.status===412)throw Object.assign(problem('Cloud version changed'),{status:409});if(!response.ok)throw problem('Delete unconfirmed');
+      const after=await verify();if(after.meta.trashed!==true)throw problem('Delete unconfirmed');return {id:record.id,fileId,version:after.version,trashed:true};
+    }
+    const old=await find(record.id);
+    if(!old){if(record._driveId)throw Object.assign(problem('Cloud record missing'),{status:409});await create(record,x=>JSON.stringify(Object.keys(x).filter(k=>!k.startsWith('_')).sort().map(k=>[k,x[k]]))===JSON.stringify(Object.keys(record).filter(k=>!k.startsWith('_')).sort().map(k=>[k,record[k]])));return {record:await readRecord(await find(record.id))}}
+    if(old.id!==record._driveId||String(old.version??old.modifiedTime??'')!==record._driveVersion)throw Object.assign(problem('Cloud version changed'),{status:409});
+    await verifyRoot();
+    const metaResponse=await call('https://www.googleapis.com/drive/v3/files/'+safeId(old.id)+'?fields='+encodeURIComponent(fields),{headers});
+    const etag=metaResponse.headers.get('etag'),meta=await metaResponse.json();
+    if(!etag||meta.trashed||meta.parents?.length!==1||meta.parents[0]!==root||meta.appProperties?.goldyMemoryRecord!==record.id||String(meta.version??meta.modifiedTime??'')!==record._driveVersion)throw Object.assign(problem('Conditional Drive write unavailable or version changed'),{status:409});
+    const conditional={...headers,'If-Match':etag};
+    const clean={...record};delete clean._driveId;delete clean._driveVersion;
+    const response=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+old.id+'?uploadType=media&fields=id,version,modifiedTime',{method:'PATCH',headers:{...conditional,'Content-Type':'application/json'},body:JSON.stringify(clean),signal:AbortSignal.timeout(15000)});
+    if(response.status===412)throw Object.assign(problem('Cloud version changed'),{status:409});if(!response.ok)throw problem('Write unconfirmed');
+    const saved=await readRecord(await find(record.id));if(JSON.stringify(Object.keys(clean).sort().map(k=>[k,clean[k]]))!==JSON.stringify(Object.keys(saved).filter(k=>!k.startsWith('_')).sort().map(k=>[k,saved[k]])))throw Object.assign(problem('Write differs'),{status:409});return {record:saved};
+  }
+  return {find,readRecord,create,mutate,async delta(known){
+    await verifyRoot();
+    const rows=await list("'"+root+"' in parents and mimeType = 'application/json'");
+    const versions=new Map((Array.isArray(known)?known:[]).slice(0,500).map(x=>[x.id,x]));
+    const records=[],seen=new Set();
+    for(const f of rows){const id=f.appProperties?.goldyMemoryRecord;if(!id)continue;if(seen.has(id))throw problem('Duplicate memory record');seen.add(id);const k=versions.get(id);if(!k?.dirty&&k?.fileId===f.id&&k.version===String(f.version??f.modifiedTime??''))continue;records.push(await readRecord(f))}
+    const deleted=[];
+    for(const k of versions.values()){if(seen.has(k.id)||!validId(k.id)||!validId(k.fileId))continue;
+      // Missing listing alone could mean access loss or a move. Only accept a verified trash marker.
+      try{await verifyRoot();const f=await api('files/'+safeId(k.fileId)+'?fields='+encodeURIComponent(fields));
+        if(f.id===k.fileId&&f.trashed===true&&f.parents?.length===1&&f.parents[0]===root&&f.appProperties?.goldyMemoryRecord===k.id&&f.mimeType==='application/json')deleted.push({id:k.id,fileId:k.fileId,version:String(f.version??f.modifiedTime??'')});
+      }catch{/* no verified deletion; retain local copy */}
+    }
+    return {records,present:[...seen],deleted};
+  },async search(q,limit){
     await verifyRoot();
     const rows=await list("'"+root+"' in parents and mimeType = 'application/json'");
     const result=[],seen=new Set(),query=q.toLocaleLowerCase();
@@ -243,6 +288,17 @@ let mailTranslation=null;try{mailTranslation=await initializeTranslation(E)}catc
 let mailSync=null;try{mailSync=await initializeMailSync(E,{mailLink,qqMail,aliMail})}catch{console.error('Mail background configuration incomplete')}
 const staging=()=>E.GOLDY_STAGING_FIREBASE_BEARER==='true'&&E.GOLDY_OAUTH_ENABLED!=='true';
 const gatewayReady=()=>((oauth?.pilot===true&&E.GOLDY_OAUTH_PILOT_ENABLED==='true')||(enabled()&&(!!oauth||staging())));
+let memoryDriveGrants=null;
+if(E.GOLDY_MEMORY_MULTIUSER_DRIVE_VERIFIED==='true')try{
+ const {createDriveGrantStore,driveEncryptionKey}=await import('./drive-grants.mjs');
+ const {resolveGoldyServiceAccount}=await import('./drive-link-runtime.mjs');
+ const cred=resolveGoldyServiceAccount(E);if(cred.issue!=='none')throw Error('invalid credential');
+ const [{initializeApp,cert},{getFirestore}]=await Promise.all([import('firebase-admin/app'),import('firebase-admin/firestore')]);
+ const app=initializeApp({projectId:'goldy-apps-account',credential:cert(cred.key)},'goldy-memory-drive');
+ const store=createDriveGrantStore(getFirestore(app),driveEncryptionKey(E.GOLDY_DRIVE_TOKEN_ENCRYPTION_KEY));
+ memoryDriveGrants={getDriveGrant:uid=>store.get(uid),saveDriveGrant:(uid,grant,options)=>store.save(uid,grant,options)};
+}catch{console.error('Memory multiuser Drive grants disabled')}
+let memoryReplica=null;try{memoryReplica=await initializeMemoryReplica(E)}catch{console.error('Memory replica remains disabled')}
 const host=http.createServer(async(req,res)=>{
   const path=(req.url||'').split('?')[0];
   const origin=String(req.headers.origin||'');
@@ -253,12 +309,56 @@ const host=http.createServer(async(req,res)=>{
      return json(res,200,{redeemed:true});
     }catch{return json(res,409,{redeemed:false});}
   }
-
+  if(path.startsWith('/mail/relay-chunk/')){
+    if(req.method!=='GET'||origin)return json(res,404,{error:'not_found'});
+    const token=String(req.headers.authorization||'').match(/^Bearer ([a-f0-9]{64})$/)?.[1]||'';
+    const index=path.slice('/mail/relay-chunk/'.length);
+    const data=/^(0|[1-9][0-9]{0,2})$/.test(index)?readStageChunk(token,Number(index)):null;
+    if(!data)return json(res,404,{error:'not_found'});
+    res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Length':data.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});return res.end(data);
+  }
   if(origin==='https://goldy-apps.github.io'){
     res.setHeader('Access-Control-Allow-Origin',origin);
     res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');
     res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');
     res.setHeader('Vary','Origin');
+  }
+  if(path==='/memory/personal-write'){
+    if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'invalid_origin'});
+    if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
+    if(req.method!=='POST')return json(res,405,{error:'unsupported_method'});
+    if(E.GOLDY_MEMORY_PERSONAL_WRITE_ENABLED!=='true')return json(res,503,{error:'personal_write_not_enabled'});
+    let account;try{account=await goldyAuth(req,true)}catch{return json(res,401,{error:'authentication_required'})}
+    try{const input=await readJsonBody(req,220000),n=input.record;if(!['save','trash'].includes(input.action)||!n||!validId(n.id)||typeof n.text!=='string'||!Number.isFinite(n.created)||!Number.isFinite(n.updated))return json(res,400,{error:'invalid_record'});
+      const drive=await authorizedDrive(account,true);return json(res,200,await withWrite(()=>drive.mutate(n,input.action)));
+    }catch(e){return json(res,e.status||503,{error:e.status===409?'version_conflict':'personal_write_unavailable'})}
+  }
+  if(path==='/memory/personal-delta'){
+    if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'invalid_origin'});
+    if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
+    if(req.method!=='POST')return json(res,405,{error:'unsupported_method'});
+    if(E.GOLDY_MEMORY_PERSONAL_DELTA_ENABLED!=='true')return json(res,503,{error:'personal_delta_not_enabled'});
+    let account;try{account=await goldyAuth(req,true)}catch{return json(res,401,{error:'authentication_required'})}
+    try{const input=await readJsonBody(req,120000);const drive=await authorizedDrive(account,true);return json(res,200,await drive.delta(input.known))}catch{return json(res,503,{error:'personal_delta_unavailable'})}
+  }
+  if(path==='/memory/personal-create'){
+    if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'invalid_origin'});
+    if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
+    if(req.method!=='POST')return json(res,405,{error:'unsupported_method'});
+    if(E.GOLDY_MEMORY_PERSONAL_CREATE_ENABLED!=='true')return json(res,503,{error:'personal_create_not_enabled'});
+    let account;try{account=await goldyAuth(req,true)}catch{return json(res,401,{error:'authentication_required'})}
+    try{const n=await readJsonBody(req,220000);if(!n||!validId(n.id)||n.id.length>128||n._driveId||typeof n.text!=='string'||!Number.isFinite(n.created)||!Number.isFinite(n.updated))return json(res,400,{error:'invalid_record'});
+      const clean=x=>JSON.stringify(Object.keys(x).filter(k=>!k.startsWith('_')).sort().map(k=>[k,x[k]]));
+      const drive=await authorizedDrive(account,true);await withWrite(()=>drive.create(n,x=>clean(x)===clean(n)));const f=await drive.find(n.id);if(!f)throw Error('unconfirmed');const saved=await drive.readRecord(f);if(clean(saved)!==clean(n))throw Error('unconfirmed');return json(res,200,{record:saved});
+    }catch{return json(res,503,{error:'personal_create_unavailable'})}
+  }
+  if(path==='/memory/replica'){
+    if(origin!=='https://goldy-apps.github.io')return json(res,403,{error:'invalid_origin'});
+    if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
+    if(req.method!=='POST')return json(res,405,{error:'unsupported_method'});
+    if(!memoryReplica)return json(res,503,{error:'replica_not_enabled'});
+    let account;try{account=await goldyAuth(req,true)}catch{return json(res,401,{error:'authentication_required'})}
+    try{const data=await readJsonBody(req,220000);return json(res,200,await memoryReplica(account.ownerKey,data))}catch(e){return json(res,e.status||503,{error:e.status?e.message:'replica_unavailable'})}
   }
   if(path==='/email/oauth-config'&&req.method==='GET'){
     const publicClientId=inspectOAuthClient(E).clientId||'';
@@ -323,6 +423,10 @@ const host=http.createServer(async(req,res)=>{
     const bearer=req.headers.authorization;
     if(path==='/mail/oauth/status'){if(!need('POST'))return true;const r=await mailLink.status(bearer);return json(res,r.status,r.body);}
     if(path==='/mail/oauth/start'){if(!need('POST'))return true;const r=await mailLink.begin(bearer);return json(res,r.status,r.body);}
+    if(path==='/mail/send-capabilities'){if(!need('GET'))return true;const r=await mailLink.sendCapabilities(bearer);return json(res,r.status,r.body);}
+    if(path==='/mail/oauth/send-start'){if(!need('POST'))return true;let input;try{input=await readJsonBody(req,2048)}catch{return json(res,400,{error:'Invalid request'})}const r=await mailLink.begin(bearer,{send:true,expectedFrom:input?.expectedFrom});return json(res,r.status,r.body);}
+    if(path==='/mail/send-status'){if(!need('GET'))return true;const q=callbackQuery(req.url);const r=await mailLink.sendStatus(bearer,q.get('sendId'),q.get('verify')==='1');return json(res,r.status,r.body);}
+    if(path==='/mail/send'){if(!need('POST'))return true;let input;try{input=await readJsonBody(req,3*1024*1024)}catch(e){return json(res,e.status===413?413:400,{error:'Invalid request'})}const r=await mailLink.send(bearer,input);return json(res,r.status,r.body);}
     if(path==='/mail/unbind'){if(!need('POST'))return true;const r=await mailLink.unbind(bearer);return json(res,r.status,r.body);}
     if(path==='/mail/profile'){if(!need('GET'))return true;const r=await mailLink.mailbox(bearer);return json(res,r.status,r.body);}
     if(path==='/mail/changes'){if(!need('GET'))return true;const q=callbackQuery(req.url);const r=await mailLink.changes(bearer,{cursor:q.get('cursor')||''});return json(res,r.status,r.body);}
@@ -422,3 +526,4 @@ const host=http.createServer(async(req,res)=>{
 host.requestTimeout=45000;host.headersTimeout=15000;
 host.listen(Number(E.PORT||10000),'0.0.0.0',()=>console.log('Goldy Apps MCP candidate listening; authorization '+(gatewayReady()?'configured':'locked')));
 process.on('SIGTERM',()=>host.close(()=>process.exit(0)));
+
