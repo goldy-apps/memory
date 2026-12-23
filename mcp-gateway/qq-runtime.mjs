@@ -1,3 +1,5 @@
+import {makeSendLedger} from './mail-send-ledger.mjs';
+import {verifyExecution} from './mail-relay-execution.mjs';
 import { getApps,initializeApp,cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -58,6 +60,8 @@ async function initializeProvider(env,provider) {
   store,limit:makeQQLimit(db,Date.now,provider),provider
  };
  const gateway=makeQQGateway(options);
+ const executionLedger=makeSendLedger(db);
+ gateway.redeemExecution=async(ticket)=>mode==='tencent'&&ticket?.provider===provider&&verifyExecution(env.GOLDY_TENCENT_MAIL_RELAY_KEY,ticket)&&await executionLedger.redeem(ticket);
  gateway.increment=async(uid,cursor)=>{if(uid!==testerUid)return {unlinked:true};const grant=await store.get(uid);if(!grant)return {unlinked:true};const r=await options.invoke('increment',grant,cursor?.email===grant.email?cursor:null);return {...r,cursor:{...r.cursor,email:grant.email}}};
  return gateway;
 }

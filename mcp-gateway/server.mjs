@@ -246,6 +246,14 @@ const gatewayReady=()=>((oauth?.pilot===true&&E.GOLDY_OAUTH_PILOT_ENABLED==='tru
 const host=http.createServer(async(req,res)=>{
   const path=(req.url||'').split('?')[0];
   const origin=String(req.headers.origin||'');
+  if(path==='/mail/relay-execution/redeem'){
+    if(req.method!=='POST'||origin)return json(res,404,{error:'not_found'});
+    try{const t=await readJsonBody(req,1024),route=t?.provider==='qq'?qqMail:t?.provider==='ali'?aliMail:null;
+     if(!route?.redeemExecution||!await route.redeemExecution(t))return json(res,409,{redeemed:false});
+     return json(res,200,{redeemed:true});
+    }catch{return json(res,409,{redeemed:false});}
+  }
+
   if(origin==='https://goldy-apps.github.io'){
     res.setHeader('Access-Control-Allow-Origin',origin);
     res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');
