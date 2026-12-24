@@ -1,0 +1,28 @@
+/* English home only — approved cloud-shaped angel speech. */
+#home-stage #home-view #goldy-angel-speech{position:absolute;inset:0;z-index:14;pointer-events:none!important;isolation:isolate;opacity:0;transition:opacity .55s ease;color:var(--goldy-deep,#795497);--speech-edge:var(--goldy-edge,#d0afe8);--speech-light:var(--goldy-light,#f7edff);--speech-mid:color-mix(in srgb,var(--speech-edge) 52%,#fff);--speech-selected:var(--gh-selected,var(--speech-edge))}
+#home-stage #home-view #goldy-angel-speech[data-visible]{opacity:1}
+#goldy-angel-speech .gas-float{position:absolute;inset:0;pointer-events:none}
+#goldy-angel-speech .gas-cloud{position:absolute;left:var(--gas-x,0px);top:var(--gas-y,0px);width:var(--gas-w,150px);height:var(--gas-h,84px);isolation:isolate}
+#goldy-angel-speech .gas-shape{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 4px color-mix(in srgb,var(--speech-edge) 42%,transparent))}
+#goldy-angel-speech .gas-words{position:absolute;inset:16% 9% 13%;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;font:550 clamp(9px,2.8cqw,12px)/1.35 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:inherit;letter-spacing:0}
+#goldy-angel-speech[data-en] .gas-words{font-size:clamp(9px,2.55cqw,11px);line-height:1.25}
+#goldy-angel-speech .gas-tail{position:absolute;width:var(--gas-size);height:var(--gas-size);border-radius:50%;left:var(--gas-tx);top:var(--gas-ty);transform:translate(-50%,-50%);background:linear-gradient(135deg,color-mix(in srgb,#fff 70%,transparent),color-mix(in srgb,var(--speech-mid) 70%,transparent) 49%,color-mix(in srgb,var(--speech-light) 70%,transparent) 78%,color-mix(in srgb,#fff 70%,transparent));border:1px solid var(--speech-edge);box-shadow:0 2px 5px color-mix(in srgb,var(--speech-edge) 38%,transparent)}
+#goldy-angel-speech .gas-star{animation:gas-spark 2.8s ease-in-out infinite}
+@keyframes gas-hover{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes gas-spark{0%,100%{opacity:.4}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#goldy-angel-speech,#goldy-angel-speech .gas-float,#goldy-angel-speech .gas-star{animation:none;transition:none}}
+
+#goldy-angel-speech .gas-tail{background:var(--gp-flow);border-color:var(--gp-metal);box-shadow:inset 0 1px 1px #fff,0 2px 5px color-mix(in srgb,var(--gp-metal) 35%,transparent)}
+
+/* 20261215-1644-speech2: 60% background transparency, cloud and connector dimensions at 80%. */
+#home-stage #home-view #goldy-angel-speech{
+ --gp-bubble:linear-gradient(130deg,color-mix(in srgb,var(--gp-metal) 40%,transparent),color-mix(in srgb,var(--gp-soft) 40%,transparent) 20%,color-mix(in srgb,var(--gp-pearl) 40%,transparent) 40%,color-mix(in srgb,var(--gp-mid) 40%,transparent) 57%,color-mix(in srgb,var(--gp-champagne) 40%,transparent) 79%,color-mix(in srgb,var(--gp-end) 40%,transparent));
+}
+#home-stage #home-view #goldy-angel-speech .gas-words{font-size:clamp(8px,2.24cqw,9.6px)}
+#home-stage #home-view #goldy-angel-speech[data-en] .gas-words{font-size:clamp(8px,2.04cqw,8.8px)}
+
+/* 20261215-1845: white, borderless welcome cloud and two connector bubbles. */
+#home-stage #home-view #goldy-angel-speech .gas-shape{filter:none!important}
+#home-stage #home-view #goldy-angel-speech .gas-shape>path{fill:#fff!important;fill-opacity:.4!important;stroke:none!important}
+#home-stage #home-view #goldy-angel-speech .gas-tail{background:rgba(255,255,255,.4)!important;border:0!important;box-shadow:none!important}
+

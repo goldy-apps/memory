@@ -1,0 +1,62 @@
+/* English consumer only. Keep shared header/current and other apps untouched. */
+html body[data-goldy-english-surface="home"][data-goldy-header-app="english"]:not([data-goldy-shared-home]) #home-stage > [data-goldy-header-anchor] {
+  position:relative; z-index:40; top:env(safe-area-inset-top,0px);
+  width:100%; box-sizing:border-box;
+}
+/* Restore the already approved shared 70% alpha surface and its 12px lower-edge
+   feather where older English-specific overrides cancel it. Never mask content. */
+html body[data-goldy-common-shell][data-goldy-header-app="english"]:not([data-goldy-shared-home]) [data-goldy-header-anchor] > #goldy-onboarding.goldy-header-controls {
+  --goldy-header-local-tint:color-mix(in srgb,var(--ge-light,var(--goldy-shell-theme-light,var(--goldy-light,var(--gh-soft,#fff)))) 70%,transparent);
+  background:linear-gradient(to bottom,var(--goldy-header-local-tint) 0%,var(--goldy-header-local-tint) calc(100% - 12px),transparent 100%)!important;
+  border-bottom-color:transparent!important;
+  opacity:1!important; filter:none!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+  mask-image:none!important; -webkit-mask-image:none!important; box-shadow:none!important;
+}
+/* Do not paint a second, artificial status-bar tint source. Native iOS chrome
+   itself is not under page CSS control. Keep actual dialog backdrops intact. */
+html body[data-goldy-english-surface="home"]:not([data-goldy-shared-home]) > #goldy-status-tint-source {display:none!important;}
+/* Apple-style tiny minus controls: positioned independently, no new grid item. */
+body[data-goldy-english-surface="home"]:not([data-goldy-shared-home]) #goldy-home-remove-layer {position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden;}
+body[data-goldy-english-surface="home"]:not([data-goldy-shared-home]) #goldy-home-remove-layer[hidden],
+body[data-goldy-english-surface="home"]:not([data-goldy-shared-home]) #goldy-home-remove-layer button[hidden] {display:none!important;}
+body[data-goldy-english-surface="home"]:not([data-goldy-shared-home]) #goldy-home-remove-layer button {position:absolute;display:grid;place-items:center;width:28px;height:28px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:white;pointer-events:auto;cursor:pointer;touch-action:manipulation;}
+body[data-goldy-english-surface="home"]:not([data-goldy-shared-home]) #goldy-home-remove-layer button::before {content:'';display:block;width:18px;height:18px;box-sizing:border-box;border:1px solid rgba(255,255,255,.9);border-radius:50%;background:#929095;}
+body[data-goldy-english-surface="home"]:not([data-goldy-shared-home]) #goldy-home-remove-layer button::after {content:'';position:absolute;width:8px;height:2px;border-radius:2px;background:white;}
+body[data-goldy-english-surface="home"]:not([data-goldy-shared-home]) #goldy-home-remove-layer button:focus-visible{outline:2px solid var(--ge-ink,#654280);outline-offset:-2px;border-radius:50%;}
+/* Classroom consumer of the approved compact card proportions. The 12-track
+   layout gives (W-21)/4 and (W-14)/3 exactly, keeping the original DOM order. */
+html body[data-goldy-english-study="classroom"] #root .goldy-compact-word-grid {
+  display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;
+  grid-auto-rows:44px!important;gap:7px!important;align-items:stretch!important;
+}
+html body[data-goldy-english-study="classroom"] #root .goldy-compact-word-grid:is([hidden],.goldy-filter-hidden) {display:none!important;}
+html body[data-goldy-english-study="classroom"] #root .goldy-compact-word-grid > .goldy-compact-word {
+  box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;
+  grid-column:span 3!important;width:100%!important;min-width:0!important;max-width:none!important;
+  height:44px!important;min-height:44px!important;max-height:44px!important;
+  margin:0!important;padding:3px 1px!important;gap:3px!important;border-radius:10px!important;
+  border:1px solid color-mix(in srgb,var(--goldy-edge,#d9a7e9) 64%,transparent)!important;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--goldy-light,#fff5fb) 70%,transparent),color-mix(in srgb,var(--goldy-edge,#d9a7e9) 22%,transparent))!important;
+  box-shadow:inset 0 1px 0 #ffffffa8!important;color:var(--goldy-deep,#80539a)!important;
+  overflow:hidden!important;text-align:center!important;white-space:normal!important;
+}
+html body[data-goldy-english-study="classroom"] #root .goldy-compact-word-grid > .goldy-compact-word[data-goldy-card-type="phrase"] {grid-column:span 4!important;}
+html body[data-goldy-english-study="classroom"] #root .goldy-compact-word-grid > .goldy-compact-word[data-goldy-card-row-start="true"] {grid-column:1 / span 3!important;}
+html body[data-goldy-english-study="classroom"] #root .goldy-compact-word-grid > .goldy-compact-word[data-goldy-card-row-start="true"][data-goldy-card-type="phrase"] {grid-column:1 / span 4!important;}
+html body[data-goldy-english-study="classroom"] #root .goldy-compact-word-grid > .goldy-compact-word:is([hidden],.goldy-filter-hidden) {display:none!important;}
+html body[data-goldy-english-study="classroom"] #root .goldy-compact-word > :is(.l6-en,.l6-zh) {
+  position:relative!important;box-sizing:border-box!important;display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  font-size:var(--goldy-card-font-size,11.5px)!important;line-height:1.1!important;margin:0!important;padding:0!important;
+  white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;overflow:hidden!important;text-overflow:clip!important;
+  font-weight:500!important;text-align:center!important;color:var(--goldy-deep,#80539a)!important;
+}
+html body[data-goldy-english-study="classroom"] #root .goldy-compact-word > :is(.l6-en,.l6-zh):is([hidden],.goldy-filter-hidden) {display:none!important;}
+/* Display a reviewed short gloss without mutating the underlying text, IDs,
+   accessible name, original narration queue or source data. */
+html body[data-goldy-english-study="classroom"] #root .goldy-compact-word > .l6-zh[data-goldy-short-gloss] {color:transparent!important;}
+html body[data-goldy-english-study="classroom"] #root .goldy-compact-word > .l6-zh[data-goldy-short-gloss]::after {
+  content:attr(data-goldy-short-gloss);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  white-space:nowrap;pointer-events:none;color:var(--goldy-deep,#80539a);
+}
+html body[data-goldy-english-study="classroom"] #root .goldy-compact-word[aria-pressed="true"] {outline:2px solid var(--goldy-deep,#80539a);outline-offset:-2px;}
+

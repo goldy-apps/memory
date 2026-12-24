@@ -18,7 +18,7 @@
       const p=(key,value)=>html.style.setProperty(key,value+'px');
       p('--memory-vv-top',g.top);p('--memory-vv-left',g.left);
       p('--memory-vv-height',g.height);p('--memory-vv-width',g.width);
-      p('--memory-guide-inset',g.guideInset);
+      p('--memory-guide-inset',g.guideInset);const frame=doc.querySelector('.memory-jm-frame');if(frame){try{const child=frame.contentDocument;const active=child?.activeElement?.tagName==='TEXTAREA';child?.documentElement.toggleAttribute('data-gem-keyboard',!!active&&win.innerHeight-g.height>90)}catch{}}
     }
     function schedule(){if(!scheduled)scheduled=win.requestAnimationFrame(update)}
     win.addEventListener('resize',schedule,{passive:true});

@@ -143,7 +143,7 @@ function append(text,kind='',skipPersist=false){
   chat.scrollTop=chat.scrollHeight;
   if(!skipPersist)recordMsg(text,kind);
 }
-function resize(){input.style.removeProperty('height')} // The memory composer keeps a stable height; long input scrolls.
+function resize(){input.style.height='42px';input.style.height=Math.min(128,Math.max(42,input.scrollHeight))+'px'} // The memory composer keeps a stable height; long input scrolls.
 function update(){input.disabled=!preview&&!verifiedCaps.has('text');send.disabled=!input.value.trim()||(!preview&&!verifiedCaps.has('text'))||!!controller}
 function abort(){generation++;delete root.dataset.finished;safeClear(idleTimer);safeClear(wakeTimer);safeClear(eggTimer);safeClear(autoSleepTimer);safeClear(seqTimer1);safeClear(seqTimer2);if(controller)controller.abort();controller=null;update()}
 function syncOnboardCard(){const bound=verifiedCaps.has('text');root.dataset.bound=String(bound);const oc=q('[data-onboard-card]');if(oc)oc.hidden=bound||preview}
@@ -246,12 +246,27 @@ q('[data-history]')?.addEventListener('click',()=>{
 q('[data-history-close]')?.addEventListener('click',()=>{if(histPanel)histPanel.hidden=true});
 q('[data-memory]')?.addEventListener('click',()=>{if(histPanel)histPanel.hidden=true;if(panel)panel.hidden=!panel.hidden});
 q('[data-attach]')?.addEventListener('click',()=>{if(notice)notice.textContent=t('附件功能尚未接通，当前仅支持文字对话','Attachments not connected yet; text only')});
-q('[data-voice]')?.addEventListener('click',()=>{if(notice)notice.textContent=t('语音输入尚未接通，当前仅支持文字对话','Voice input not connected yet; text only')});
+let recognition=null;
+function stopRecognition(){try{recognition?.abort()}catch{}recognition=null;q('[data-voice]')?.setAttribute('aria-pressed','false')}
+q('[data-voice]')?.addEventListener('click',()=>{
+ if(recognition){stopRecognition();return}
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){if(notice)notice.textContent=t('当前浏览器不支持网页语音识别，请使用键盘麦克风听写。','Use the keyboard microphone for dictation; browser speech recognition is unavailable.');input.focus();return}
+ if(!confirm(t('浏览器语音识别可能将语音交给系统语音服务处理。开始听写？','Browser speech recognition may send audio to the system speech service. Start dictation?')))return;
+ const r=new Speech();recognition=r;r.lang=document.documentElement.lang.startsWith('zh')?'zh-CN':'en-AU';r.continuous=false;r.interimResults=false;
+ const voice=q('[data-voice]');voice?.setAttribute('aria-pressed','true');if(notice)notice.textContent=t('请说话…','Listening…');
+ r.onresult=e=>{if(recognition!==r)return;const text=Array.from(e.results).filter(x=>x.isFinal).map(x=>x[0].transcript).join(' ');if(text){input.value+=(input.value?' ':'')+text;input.dispatchEvent(new Event('input',{bubbles:true}));resize();if(notice)notice.textContent=t('听写已填入，可修改后发送。','Dictation added; edit before sending.')}};
+ r.onerror=e=>{if(recognition!==r)return;if(notice)notice.textContent=t('语音识别未成功，请检查麦克风权限或使用键盘听写。','Recognition failed. Check microphone permission or use keyboard dictation.')};
+ r.onend=()=>{if(recognition===r){recognition=null;voice?.setAttribute('aria-pressed','false')}};
+ try{r.start()}catch{stopRecognition();if(notice)notice.textContent=t('无法启动麦克风，请使用键盘听写。','Microphone unavailable; use keyboard dictation.')}
+});
+window.addEventListener('pagehide',stopRecognition);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopRecognition()});
+
 q('[data-lang]')?.addEventListener('click',()=>{
   const nextZh=!(document.documentElement.lang||'').startsWith('zh');
   document.documentElement.lang=nextZh?'zh-CN':'en';
   const g=q('[data-greeting]');
-  if(g)g.textContent=nextZh?'你好呀！我是 JM。':"Hi there! I'm JM.";
+  if(g)g.textContent=nextZh?'你好呀！我是 GEM。':"Hi there! I'm GEM.";
   if(input)input.placeholder=nextZh?'给 Gem 发消息…':'Message Gem...';
   const ot=q('[data-onboard-text]');
   if(ot)ot.textContent=nextZh?'当前尚未检测到官网统一 Gemini 授权。请通过官网账号中心完成登录与授权后开始对话：':'Unified site Gemini authorization not detected yet. Sign in and authorize in the main site account center:';
@@ -260,7 +275,7 @@ q('[data-lang]')?.addEventListener('click',()=>{
 
 const authModal=q('[data-auth-modal]'), authStatus=q('[data-auth-status]');
 function syncAuthStatus(){if(authStatus)authStatus.textContent=t('自主引擎就绪状态以本机回复为准；Gemini 协作需官网统一授权。','Autonomous engine status is shown in replies; Gemini collaboration needs site authorization.');syncOnboardCard()}
-function openUnifiedAuth(){if(panel)panel.hidden=true;if(authModal)authModal.hidden=true;window.open('/me/','_blank','noopener')}
+function openUnifiedAuth(){if(panel)panel.hidden=true;if(authModal)authModal.hidden=true;const auth=window.parent?.GoldyGeminiAuth;if(typeof auth?.open==='function'){auth.open();return}window.open('/gem/','_blank','noopener')}
 q('[data-onboard-auth]')?.addEventListener('click',openUnifiedAuth);
 q('[data-auth-open]')?.addEventListener('click',()=>{if(panel)panel.hidden=true;if(authModal)authModal.hidden=false;syncAuthStatus()});
 q('[data-auth-close]')?.addEventListener('click',()=>{if(authModal)authModal.hidden=true});

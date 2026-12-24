@@ -1,0 +1,12 @@
+/* English homepage only — marketing 1637 final header declarations, retained English theme and adapters. */
+body[data-goldy-header-app="english"] #home-stage > [data-goldy-header-anchor]{padding:0!important}
+/* Version in the real scroller after the world, never overlaid on the viewport. */
+body[data-goldy-header-app="english"] #home-stage .v48-scroll #goldy-release-version{position:static!important;inset:auto!important;z-index:auto!important;display:block!important;padding:10px 6px 8px!important;pointer-events:auto!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body[data-goldy-header-app="english"] #home-stage .v48-scroll{padding-bottom:var(--goldy-nav-space)!important}
+#home-stage .v48-world .v48-egg{display:none!important}
+#home-stage .v48-world .v48-koala{scale:2.1!important;transform-origin:right bottom!important}
+#home-stage .v48-world .journey-title .v62-brand-logo,#home-stage .v48-world .journey-title .v62-tagline{display:none!important}
+
+body[data-goldy-header-app="english"] #goldy-share-menu{--goldy-page-bg:color-mix(in srgb,white 96%,var(--gh-ink) 4%);--goldy-share-active:var(--gh-selected)}
+body[data-goldy-header-app="english"] #home-stage #goldy-onboarding .goldy-header-brand{line-height:1.2}
+body[data-goldy-header-app="english"][data-goldy-english-header-lang="zh"] #home-stage #goldy-onboarding .goldy-header-brand{line-height:1.44}

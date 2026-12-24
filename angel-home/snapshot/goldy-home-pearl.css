@@ -1,0 +1,235 @@
+/* 20261215-1626: English homepage pearl-glass finish. Original ledger and period metal-flow stops,
+   adapted to the selected English palette for other colors. No shared app or layout mutation. */
+html body[data-goldy-english-surface="home"]{
+ --gp-metal:color-mix(in srgb,var(--ge-base,#B79AD9) 88%,var(--ge-ink,#654280));
+ --gp-soft:color-mix(in srgb,var(--ge-base,#B79AD9) 43%,white);
+ --gp-pearl:color-mix(in srgb,var(--ge-light,#FAF4FF) 25%,white);
+ --gp-mid:var(--ge-base,#B79AD9);
+ --gp-champagne:#FFF1D3;
+ --gp-end:color-mix(in srgb,var(--ge-base,#B79AD9) 77%,#C99A43);
+ --gp-shine:radial-gradient(circle at 7% 17%,#fff 0 1px,transparent 2px),radial-gradient(circle at 92% 16%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 83% 78%,#fff 0 1px,transparent 2.5px),radial-gradient(circle at 25% 85%,#fff9 0 1px,transparent 2px),radial-gradient(ellipse at 65% 0%,#fff6 0%,transparent 49%);
+ --gp-flow:linear-gradient(130deg,color-mix(in srgb,var(--gp-metal) 70%,transparent) 0%,color-mix(in srgb,var(--gp-soft) 70%,transparent) 20%,color-mix(in srgb,var(--gp-pearl) 70%,transparent) 40%,color-mix(in srgb,var(--gp-mid) 70%,transparent) 57%,color-mix(in srgb,var(--gp-champagne) 70%,transparent) 79%,color-mix(in srgb,var(--gp-end) 70%,transparent) 100%);
+ --gp-selected:linear-gradient(135deg,color-mix(in srgb,var(--gp-soft) 70%,transparent),color-mix(in srgb,var(--gp-pearl) 70%,transparent) 32%,color-mix(in srgb,var(--gp-mid) 70%,transparent) 62%,color-mix(in srgb,var(--gp-champagne) 70%,transparent) 86%,color-mix(in srgb,var(--gp-end) 70%,transparent));
+ --gp-shadow:inset 0 1px 1px #fffe,inset 0 -1px 1px #fff8,0 3px 10px color-mix(in srgb,var(--ge-edge,#CBB1E2) 35%,transparent);
+}
+html[data-goldy-english-palette="gold"] body[data-goldy-english-surface="home"]{--gp-metal:#C99A43;--gp-soft:#F3D78E;--gp-pearl:#FFFDF3;--gp-mid:#EBC46A;--gp-champagne:#FFF1C6;--gp-end:#D0A04A}
+html[data-goldy-english-palette="pink"] body[data-goldy-english-surface="home"]{--gp-metal:#D88CAB;--gp-soft:#F4C6D8;--gp-pearl:#FFFDFE;--gp-mid:#E9A4C1;--gp-champagne:#FCE9E4;--gp-end:#D58BAD}
+html[data-goldy-english-palette="green"] body[data-goldy-english-surface="home"]{--gp-metal:#75B78C;--gp-soft:#C0E5C7;--gp-pearl:#FFFFF5;--gp-mid:#98CFA6;--gp-champagne:#FAEBC2;--gp-end:#72B38A}
+html[data-goldy-english-palette="classic"] body[data-goldy-english-surface="home"]{--gp-metal:#C5C7CD;--gp-soft:#F4F5F7;--gp-pearl:#FFF;--gp-mid:#E0E2E7;--gp-champagne:#F8F8FA;--gp-end:#BFC2CA}
+html body[data-goldy-english-surface="home"] #home-stage #home-view :is(#goldy-home-orbit[data-english-orbit] .go-card,#goldy-home-skills .go-card,.side-tools .v48-tool){
+ background:var(--gp-shine),var(--gp-flow)!important;
+ border-color:color-mix(in srgb,var(--gp-metal) 64%,white)!important;
+ box-shadow:var(--gp-shadow)!important;
+}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-english-orbit] .go-card[aria-current="true"]{
+ background:radial-gradient(ellipse at 82% 9%,#fff9 0%,transparent 38%),var(--gp-shine),var(--gp-selected)!important;
+ border-color:#fff1c1!important;box-shadow:inset 0 0 0 1px #fff3c8,inset 0 1px 3px #fff,0 0 13px #ffedb6b0,0 5px 16px color-mix(in srgb,var(--ge-edge,#CBB1E2) 65%,transparent)!important;
+}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-onboarding .goldy-header-languages button[aria-pressed="true"]{
+ background:var(--gp-shine),var(--gp-selected)!important;
+}
+
+/* 20261215-solid-skills: only the four home skill shortcuts lose background transparency. Existing scene colors and pearl finish remain. */
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card{
+ background:var(--gp-shine),linear-gradient(130deg,var(--gp-metal) 0%,var(--gp-soft) 20%,var(--gp-pearl) 40%,var(--gp-mid) 57%,var(--gp-champagne) 79%,var(--gp-end) 100%)!important;
+}
+
+/* 20261215-1808: approved level-I auxiliary color, opaque, only home side tools, A1 panel and lower four skill shortcuts.
+   The central floating orbit cards, speech bubble, header, navigation and level labels remain as before. */
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools button.v48-tool,
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card,
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view section.v48-stats{
+ background:var(--ge-page,var(--goldy-page-bg,#fff))!important;
+ border-color:var(--ge-edge)!important;
+ opacity:1!important;
+}
+
+/* 20261215-1830: reference-inspired soft pearl gradient, distinct from the six-stop orbit finish.
+   One color source for both tool groups; only the background alpha differs. */
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"]{
+ --gp-gentle-cream:#FFFCF6;
+ --gp-gentle-mid:color-mix(in srgb,var(--ge-base) 27%,white);
+ --gp-gentle-cool:color-mix(in srgb,var(--ge-base) 13%,#E9EEF8);
+}
+html[data-goldy-english-palette="pink"] body[data-goldy-english-surface="home"]{
+ --gp-gentle-mid:#F7E0EB;
+ --gp-gentle-cool:#EAE5F5;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools>button:is(.v48-tool,#scenes-button,#wardrobe-button,#characters-button){
+ background:linear-gradient(145deg,var(--gp-gentle-cream) 0%,var(--gp-gentle-mid) 57%,var(--gp-gentle-cool) 100%)!important;
+ border-color:var(--ge-edge)!important;
+ opacity:1!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card{
+ background:linear-gradient(145deg,color-mix(in srgb,var(--gp-gentle-cream) 80%,transparent) 0%,color-mix(in srgb,var(--gp-gentle-mid) 80%,transparent) 57%,color-mix(in srgb,var(--gp-gentle-cool) 80%,transparent) 100%)!important;
+ border-color:var(--ge-edge)!important;
+ opacity:1!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view section.v48-stats{
+ background:color-mix(in srgb,var(--ge-page,var(--goldy-page-bg,#fff)) 50%,transparent)!important;
+ opacity:1!important;
+}
+
+/* 20261215-1855: eight opaque white home shortcuts in two rows; leave the floating orbit intact. */
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card{
+ background:#fff!important;opacity:1!important;color:var(--ge-ink)!important;border-color:var(--ge-edge)!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills{grid-template-columns:repeat(4,minmax(0,1fr));pointer-events:auto}
+
+/* 20261215-1902: regular labels for Practice and Exam only. */
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card:is([data-mode="practice"],[data-mode="exam"]) .go-label{font-weight:400!important}
+
+/* 20261215-1910: approved English-only core shortcuts and miniature accessory capsules.
+   Keep the floating orbit, white four skills, scene palette and angel geometry unchanged. */
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card:is([data-mode="classroom"],[data-mode="match"],[data-mode="practice"],[data-mode="exam"]){
+ background:linear-gradient(145deg,#fff 0%,color-mix(in srgb,var(--ge-base,#B79AD9) 12%,#fff) 58%,color-mix(in srgb,var(--ge-base,#B79AD9) 18%,#fff) 100%)!important;
+ border-color:color-mix(in srgb,var(--ge-edge,#CBB1E2) 66%,white)!important;
+ box-shadow:inset 0 1px 1px #fff,0 2px 6px color-mix(in srgb,var(--ge-edge,#CBB1E2) 27%,transparent)!important;
+ color:var(--ge-ink,#654280)!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools{
+ left:12%!important;right:auto!important;width:76%!important;
+ gap:clamp(4px,1.4cqw,7px)!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools>button:is(.v48-tool,#scenes-button,#wardrobe-button,#characters-button){
+ position:relative!important;isolation:isolate;
+ height:44px!important;min-height:44px!important;aspect-ratio:auto!important;
+ padding:0 1px!important;gap:1px!important;
+ background:transparent!important;border:0!important;
+ border-radius:18px!important;box-shadow:none!important;overflow:visible!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools>button:is(.v48-tool,#scenes-button,#wardrobe-button,#characters-button)::before{
+ content:"";position:absolute;inset:4px 0;border-radius:18px;z-index:-1;pointer-events:none;
+ background:linear-gradient(145deg,#fff 0%,color-mix(in srgb,var(--ge-base,#B79AD9) 12%,white) 56%,color-mix(in srgb,var(--ge-base,#B79AD9) 19%,white) 100%);
+ border:1px solid color-mix(in srgb,var(--ge-edge,#CBB1E2) 55%,white);
+ box-shadow:inset 0 1px 1px white,0 2px 5px color-mix(in srgb,var(--ge-edge,#CBB1E2) 25%,transparent);
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools .v48-tool .v48-tool-icon{
+ width:16px!important;height:16px!important;flex:none;transform:none!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools .v48-tool .v48-tool-icon svg{
+ display:block;width:100%!important;height:100%!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools .v48-tool .v48-tool-text{
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+ font-size:10px!important;font-weight:400!important;line-height:1!important;
+ max-width:100%;margin:0!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools .v48-tool :is(.v48-tool-text small,.v48-tool-zh,.v48-tool-en){
+ font-size:inherit!important;font-weight:400!important;line-height:1!important;margin:0!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools .v48-tool .v48-tool-en{font-size:9px!important}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools>button:is(.v48-tool,#scenes-button,#wardrobe-button,#characters-button):focus-visible{outline:2px solid var(--ge-ink,#654280);outline-offset:2px}
+
+/* 20261215-1921: lower homepage buttons only. Floating orbit, its lighting,
+   angel, and shared card runtime stay exactly as in 1910. */
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills{
+ --gp-grid-ink:color-mix(in srgb,var(--ge-ink,#654280) 85%,#302332);
+ --gp-grid-border:color-mix(in srgb,var(--ge-base,#B79AD9) 68%,var(--gp-grid-ink));
+ --gp-grid-fill:color-mix(in srgb,var(--ge-base,#B79AD9) 30%,#fff);
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card{
+ background:#fff!important;
+ border:1px solid var(--gp-grid-border)!important;
+ color:var(--gp-grid-ink)!important;
+ box-shadow:0 2px 3px #35213318!important;
+ opacity:1!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ filter:none!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card:is([data-mode="classroom"],[data-mode="match"],[data-mode="practice"],[data-mode="exam"]){
+ background:var(--gp-grid-fill)!important;
+ border:1px solid var(--gp-grid-border)!important;
+ color:var(--gp-grid-ink)!important;
+ box-shadow:0 2px 3px #35213318!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card svg{
+ stroke:currentColor!important;stroke-width:1.85!important;
+ filter:none!important;shape-rendering:geometricPrecision;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card .go-label{
+ color:var(--gp-grid-ink)!important;text-shadow:none!important;filter:none!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools{
+ margin-top:-10px!important;
+}
+
+/* 20261215-1931 — approved three columns, pink/white/pink rows; no orbit changes. */
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:clamp(54px,16cqw,74px);justify-items:stretch;gap:clamp(5px,1.5cqw,8px)}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card,html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card:is([data-mode="classroom"],[data-mode="match"],[data-mode="practice"],[data-mode="exam"]){
+ border:0!important;box-shadow:none!important;background:#fff!important;color:var(--gp-grid-ink)!important;font-weight:400!important;box-sizing:border-box;min-width:0;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card:nth-child(-n+3),html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card:nth-child(n+7){background:color-mix(in srgb,var(--ge-base,#B79AD9) 24%,white)!important}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card .go-label{font-weight:400!important;text-shadow:none!important}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card svg{stroke-width:1.65!important}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills #goldy-custom-shortcut{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .goldy-shortcut-edit{position:absolute;right:7px;top:3px;font-size:15px;padding:3px;line-height:1;cursor:pointer}
+#goldy-custom-shortcut-dialog{box-sizing:border-box;width:min(90vw,380px);max-height:80dvh;overflow:auto;border:0;border-radius:20px;padding:18px;color:var(--ge-ink,#654280);background:#fff;box-shadow:0 12px 40px #35213338;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;position:fixed;inset:0;margin:auto}
+#goldy-custom-shortcut-dialog::backdrop{background:#30233260}
+#goldy-custom-shortcut-dialog form{display:grid;gap:12px;margin:0}
+#goldy-custom-shortcut-dialog header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#goldy-custom-shortcut-dialog h2{font-size:17px;font-weight:600;margin:0}
+#goldy-custom-shortcut-dialog label{display:grid;gap:4px;font-size:13px}
+#goldy-custom-shortcut-dialog label[hidden]{display:none!important}
+#goldy-custom-shortcut-dialog select{width:100%;min-height:42px;border:1px solid var(--ge-edge,#d9a7e9);border-radius:10px;background:#fff;color:inherit;padding:6px 8px;font:inherit}
+#goldy-custom-shortcut-dialog p{margin:0;font-size:12px;opacity:.8}
+#goldy-custom-shortcut-dialog button{font:inherit;cursor:pointer}
+#goldy-custom-shortcut-dialog .goldy-shortcut-close{border:0;background:none;color:#c93446;font-size:28px;line-height:1;padding:0 6px}
+#goldy-custom-shortcut-dialog .goldy-shortcut-save{border:0;border-radius:12px;background:var(--ge-ink,#654280);color:#fff;min-height:44px}
+#goldy-custom-shortcut-dialog .goldy-shortcut-clear{border:0;background:none;color:#b33646;min-height:36px}
+
+/* 20261215-1944: approved theme / I-level auxiliary / theme rows.
+   Reuse the classroom navigation's existing pearl-metal flow and glints,
+   with the official opaque auxiliary color beneath the translucent gradient.
+   No border, bold labels, additional shadows, layout or orbit changes. */
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card:nth-child(-n+3),
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card:nth-child(n+7){
+ background:var(--gp-shine),var(--gp-flow),var(--goldy-page-bg,var(--ge-page,#fff))!important;
+ color:var(--ge-ink)!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card:nth-child(n+4):nth-child(-n+6){
+ background:var(--goldy-page-bg,var(--ge-page,#fff))!important;
+ color:var(--ge-ink)!important;
+}
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card .go-label{color:var(--ge-ink)!important}
+
+/* 20261215-2122: only the magic egg, not other pets or the angel. */
+html[data-goldy-english-palette] body[data-goldy-english-surface="home"] #home-stage #home-view #home-companions .slot-1[data-character="magic_egg"][data-goldy-egg-aligned]{
+ left:var(--goldy-egg-left,58%)!important;right:auto!important;
+ top:var(--goldy-egg-top)!important;bottom:auto!important;
+}
+
+/* 20261215-2135: the same approved three-column component for any number of app shortcuts.
+   Alternate every three cards, and keep incomplete rows left-aligned. */
+html[data-goldy-english-palette] body[data-goldy-shared-home][data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card:is(:nth-child(6n+4),:nth-child(6n+5),:nth-child(6n+6)){
+ background:var(--goldy-page-bg,var(--ge-page,#fff))!important;
+}
+html[data-goldy-english-palette] body[data-goldy-shared-home][data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills .go-card:is(:nth-child(6n+1),:nth-child(6n+2),:nth-child(6n+3)){
+ background:var(--gp-shine),var(--gp-flow),var(--goldy-page-bg,var(--ge-page,#fff))!important;
+}
+
+/* 20261215-2316: five visible orbit cards, only when there are five distinct modes. */
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit]{width:min(96%,420px)!important}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track{gap:5px}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track>.go-slot{flex:0 0 calc((100% - 20px)/5);overflow:visible}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track .go-card{box-sizing:border-box;min-height:0;z-index:1}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track .go-card[aria-current="true"]{width:118%;height:94%;transform:none;z-index:3}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track .go-card:is([data-orbit-side="left"],[data-orbit-side="right"]){width:86%;height:69%;transform:translateY(-3px);z-index:2}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track .go-card:is([data-orbit-side="far-left"],[data-orbit-side="far-right"]){width:61%;height:51%;transform:translateY(-8px);gap:2px;border-radius:clamp(7px,2.2cqw,11px);font-size:clamp(8px,1.9cqw,9px);padding:2px 1px}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track .go-card:is([data-orbit-side="far-left"],[data-orbit-side="far-right"]) svg{width:clamp(12px,3.4cqw,16px);height:clamp(12px,3.4cqw,16px)}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track .go-card:is([data-orbit-side="far-left"],[data-orbit-side="far-right"]) .go-label{font-size:inherit;white-space:normal;overflow-wrap:anywhere;line-height:1.05}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-arc{inset:auto 0 -10px;width:100%;height:57%}
+
+/* 20261215-2325: the orbit enters at the screen edges and sweeps across the foreground.
+   Keep the established 118/86/61% card widths and 94/69/51% heights.
+   Equalize the four visible edge-to-edge gaps, not the five center distances.
+   For slot width s and 5px track gap, available gap = .22s + 1px with 8px track margins.
+   Inner outward shift = .24s - 4px; outer outward shift = .195s - 8px. */
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track>.go-slot{display:flex;align-items:center;justify-content:center;position:relative;overflow:visible}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track .go-card{flex:none;position:relative}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track .go-card[data-orbit-side="left"]{left:calc(4px - 24%)}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track .go-card[data-orbit-side="right"]{left:calc(24% - 4px)}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track .go-card[data-orbit-side="far-left"]{left:calc(8px - 19.5%)}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-track .go-card[data-orbit-side="far-right"]{left:calc(19.5% - 8px)}
+html body[data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-orbit[data-five-orbit] .go-arc{inset:auto auto -10px -2.083333%;width:104.166667%;height:57%;overflow:hidden}
+

@@ -1,0 +1,29 @@
+/* English-only compact controls. */
+#home-stage .side-tools{top:var(--goldy-head-tools-top,30%)!important;right:2.5%!important;width:clamp(44px,11.52cqw,68px)!important;gap:clamp(6px,1.6cqw,10px)!important}
+#home-stage .side-tools .v48-tool{width:100%!important;height:clamp(44px,12.48cqw,74px)!important;min-height:44px!important;scale:1!important;transform:none!important;padding:3px 1px!important;gap:2px!important;box-sizing:border-box!important}
+#home-stage .side-tools .v48-tool-icon{width:clamp(20px,4.48cqw,27px);height:clamp(20px,4.48cqw,27px)}
+#home-stage .side-tools .v48-tool-text{font-size:clamp(9px,1.9cqw,11px)!important;line-height:1.05!important}
+#home-stage .side-tools .v48-tool-text small{font-size:inherit!important;margin:0!important}
+#home-stage .side-tools .v48-tool-en{overflow-wrap:normal;word-break:normal;white-space:normal}
+
+/* Only translate the entire angel slot, never its garment layers or its scale.
+   Icon lift is half the original free space above the icon, measured in JS. */
+#home-stage #home-companions>.wm-companion.slot-0{bottom:var(--goldy-angel-lift,0px)!important}
+#home-stage .side-tools .v48-tool-icon{flex:none;transform:translateY(calc(-1 * var(--goldy-tool-icon-lift,0px)))!important}
+
+/* English home only: keep the summoned cat beside the actual angel feet,
+   and the existing three-column progress card just beneath them. */
+html[data-goldy-safari-chrome="english"] #home-stage #home-companions[data-count="2"]>.slot-1[data-character="ice_cat"]{bottom:var(--goldy-cat-lift,0px)!important}
+html[data-goldy-safari-chrome="english"] #home-stage .v48-stats{top:var(--goldy-stats-top,79.3%)!important}
+
+/* 20261215-1902: English homepage tools, one horizontal row 5px above actual A1 panel. */
+html body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;left:9%!important;right:auto!important;width:82%!important;top:var(--goldy-head-tools-top,65%)!important;gap:clamp(4px,1.5cqw,8px)!important;
+}
+html body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools .v48-tool{
+ width:100%!important;height:clamp(44px,12.48cqw,54px)!important;min-width:0!important;border-radius:clamp(10px,3cqw,15px)!important;gap:2px!important;
+}
+html body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools .v48-tool-icon{transform:none!important}
+html body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools .v48-tool-text{font-size:clamp(9px,2.5cqw,11px)!important}
+html body[data-goldy-english-surface="home"] #home-stage #home-view .side-tools .v48-tool-en br{display:none}
+

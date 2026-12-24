@@ -1,0 +1,59 @@
+/* Safari status-bar tint: root canvas + edge-touching stage fallback.
+   No extra visible bar, no changes to artwork, transparent header, or navigation. */
+html[data-goldy-safari-chrome="english"] {
+  --goldy-safari-tint: #EDE2FA;
+  background-color: var(--goldy-safari-tint) !important;
+}
+html[data-goldy-safari-chrome="english"] body,
+html[data-goldy-safari-chrome="english"] body #home-stage {
+  background-color: var(--goldy-safari-tint) !important;
+}
+/* English body is already fixed inset:0; an absolute child covers exactly the
+   same viewport but avoids the fixed scrim being sampled as browser chrome. */
+html[data-goldy-safari-chrome="english"] body > #goldy-guide-backdrop {
+  position: absolute !important;
+  inset: 0 !important;
+}
+html[data-goldy-safari-chrome="english"] body > #goldy-guide-backdrop[hidden] {
+  display: none !important;
+}
+
+/* iOS WebKit: do not let a full-screen fixed root or stage own the system
+   status-bar color. Preserve the same containing rectangle and inner scroller.
+   The navigation and actual interactive dialogs keep their existing positioning. */
+@supports (-webkit-touch-callout: none) {
+  html[data-goldy-safari-chrome="english"] {
+    position: static !important;
+    color-scheme: light;
+  }
+  html[data-goldy-safari-chrome="english"] body {
+    position: relative !important;
+    inset: auto !important;
+    margin: 0 !important;
+  }
+  html[data-goldy-safari-chrome="english"] body #home-stage {
+    position: absolute !important;
+    inset: 0 !important;
+    background-image: none !important;
+  }
+}
+
+/* The brand bar itself stays unfiltered and transparent. The 11px empty
+   clipped element supplies a solid candidate to WebKit without painting a bar.
+   Native scroll-pocket behavior still needs actual iPhone validation. */
+#goldy-status-tint-source{display:none}
+@supports (-webkit-touch-callout: none) {
+ html[data-goldy-safari-chrome="english"] #goldy-status-tint-source{
+  display:block;position:fixed;top:0;left:0;right:0;height:11px;
+  z-index:2147483647;pointer-events:none;background-color:var(--goldy-safari-tint);
+  -webkit-background-clip:text;background-clip:text;
+ }
+}
+html[data-goldy-safari-chrome="english"] body :is([data-goldy-header-anchor],#goldy-onboarding.goldy-header-controls){
+ background:transparent!important;background-image:none!important;box-shadow:none!important;
+ filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ mask-image:none!important;-webkit-mask-image:none!important;
+}
+html[data-goldy-safari-chrome="english"] body :is([data-goldy-header-anchor],#goldy-onboarding.goldy-header-controls)::before,
+html[data-goldy-safari-chrome="english"] body :is([data-goldy-header-anchor],#goldy-onboarding.goldy-header-controls)::after{content:none!important;display:none!important}
+

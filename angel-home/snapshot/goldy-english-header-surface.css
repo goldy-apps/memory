@@ -1,0 +1,10 @@
+@import url("/english/shared/chrome/current/goldy-header.css?v=20261215-1545");
+/* 20261215-1443: same header component, same theme surface as the 1436 bottom navigation.
+   No changes to the bottom bar, angel, stats or route behavior. */
+body[data-goldy-english-me]>[data-goldy-header-anchor]{width:100%;max-width:710px;box-sizing:border-box;margin:0 auto;padding:0;position:relative;z-index:5}
+body[data-goldy-english-me]:not(:has(#app .me-overview))>[data-goldy-header-anchor]{display:none!important}
+body[data-goldy-english-me]:not(:has(#app .me-overview)) #goldy-global-account-trigger,body[data-goldy-english-me]:not(:has(#app .me-overview)) #goldy-global-settings-trigger{display:grid!important}
+body[data-goldy-english-me] #goldy-onboarding .goldy-header-brand{line-height:1.2}
+body[data-goldy-english-me][data-goldy-english-header-lang="zh"] #goldy-onboarding .goldy-header-brand{line-height:1.44}
+body[data-goldy-english-me] #app #goldy-release-version{position:static!important;inset:auto!important;z-index:auto!important;display:block!important;padding:10px 6px 8px!important;pointer-events:auto!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body[data-goldy-english-me] #goldy-share-menu{--goldy-page-bg:color-mix(in srgb,white 96%,var(--gh-ink) 4%);--goldy-share-active:var(--gh-selected)}

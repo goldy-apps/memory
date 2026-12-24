@@ -1,0 +1,27 @@
+/* Only user-approved per-page character sizes. */
+/* Both angels occupy the same square, twice the platform width, with or without a pet. */
+#home-stage #home-companions>.wm-companion.slot-0{
+  width:200%!important;height:auto!important;aspect-ratio:1!important;
+  left:-50%!important;right:auto!important;top:auto!important;bottom:0!important;
+  animation:none!important;transform:none!important;scale:none!important;
+}
+#home-stage #home-companions>.slot-0 img[data-goldy-cal-dress="1"]{
+  /* Fit the wardrobe canvas using its visible bounds; percentages track the stage width. */
+  --canvas-height:calc(100% * 692 / 724 * 1520 / 1382);
+  position:absolute;max-width:none!important;max-height:none!important;object-fit:contain!important;
+  height:var(--canvas-height)!important;width:calc(var(--canvas-height) * 1248 / 1520)!important;
+  left:50%;bottom:calc(100% * 15 / 724 - var(--canvas-height) * 110 / 1520);
+  transform:translateX(-48.63782%)!important;filter:none!important;
+}
+#root .wm-learning .v6410-left.v6410-jack{scale:1!important;transform-origin:center bottom!important}
+.v643-picker .v643-list>button>img[data-jack-angel="1"]{flex:0 0 auto!important;object-fit:contain!important}
+.subpage.v6431-results{margin:14px 12px 120px;padding:18px 14px;border:1.5px solid var(--me-edge,var(--goldy-edge,#d9a7e9));border-radius:28px;background:color-mix(in srgb,var(--me-light,var(--goldy-light,#fff5fb)) 88%,transparent);box-shadow:inset 0 1px 2px #fff,0 6px 20px #50355722}
+.subpage.v6431-results .secondary-info{color:var(--me-deep,var(--goldy-deep,#8a61ac))}
+
+#home-stage .v57-voice-button{z-index:30!important;pointer-events:auto!important}#home-stage #home-companions>.wm-companion.slot-0 img[data-jack-angel]{object-fit:contain!important}
+
+/* Golden Robe: transparent top padding only; preserve the previous logical pixel scale. */
+#home-stage #home-companions>.slot-0 img[data-goldy-cal-dress="1"][data-goldy-outfit="new"]{
+ height:calc(var(--canvas-height) * 1568 / 1520)!important;
+}
+

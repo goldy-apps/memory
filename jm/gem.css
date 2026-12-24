@@ -619,3 +619,10 @@ html:has(.gem-shell[data-app="memory-jm"]),body:has(.gem-shell[data-app="memory-
   .gem-shell[data-app="memory-jm"] .gem-egg .egg-hd-img{width:100%;height:100%;object-fit:contain}
   .gem-shell[data-app="memory-jm"] .gem-identity strong{margin-top:0}
 }
+
+/* Input follows the actual visual viewport, not a focused transform. */
+.gem-shell[data-app="memory-jm"] .gem-composer {margin:0 10px 4px;padding:5px 8px!important;border-radius:24px;background:rgba(255,255,255,.57)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;align-items:flex-end!important}
+.gem-shell[data-app="memory-jm"] .gem-composer textarea,.gem-shell[data-app="memory-jm"] .gem-composer textarea:focus {font-size:16px!important;min-height:42px!important;max-height:128px!important;transform:none!important;resize:none;overflow-y:auto;background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-gem-keyboard] .gem-bottom-nav{display:none!important}
+html[data-gem-keyboard] .gem-composer{margin-bottom:0!important}
+.gem-mic[aria-pressed=true]{color:#b53536!important}

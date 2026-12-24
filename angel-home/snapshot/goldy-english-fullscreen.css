@@ -1,0 +1,83 @@
+/* English consumer only: no change to shared home/header/navigation sources. */
+html[data-goldy-fullscreen="english"]{min-height:100%;min-height:100dvh;background-color:var(--ge-page,#fff)!important;}
+html[data-goldy-fullscreen="english"]:has(body:is([data-goldy-english-surface="home"],[data-goldy-english-me],[data-goldy-english-surface="match"],[data-goldy-skill-shell]):not([data-goldy-shared-home])){
+ background-image:var(--goldy-fullscreen-scene,none)!important;background-size:cover!important;background-repeat:no-repeat!important;background-position:center top!important;background-attachment:fixed!important;
+}
+html[data-goldy-fullscreen="english"] body:not([data-goldy-shared-home]){min-height:100dvh;background-color:transparent!important;}
+html[data-goldy-fullscreen="english"] body:is([data-goldy-english-me],[data-goldy-skill-shell]):not([data-goldy-shared-home]){background-image:none!important;}
+html[data-goldy-fullscreen="english"] body[data-goldy-skill-shell]::before{content:none!important;display:none!important;}
+html[data-goldy-fullscreen="english"] body[data-goldy-english-surface="home"]:not([data-goldy-shared-home]) #home-stage,
+html[data-goldy-fullscreen="english"] body[data-goldy-english-surface="home"]:not([data-goldy-shared-home]) #home-stage .v48-world{
+ background:transparent!important;
+}
+/* The stage remains the original coordinate plane. Only its background moves
+   to the viewport canvas. Do not move the angel, scene controls or cards. */
+html[data-goldy-fullscreen="english"] body[data-goldy-english-surface="home"] #home-stage{height:100dvh!important;max-height:none!important;}
+html[data-goldy-fullscreen="english"] body[data-goldy-english-surface="home"] #home-stage > [data-goldy-header-anchor]{top:env(safe-area-inset-top,0px);z-index:40;}
+html[data-goldy-fullscreen="english"] body[data-goldy-header-app="english"][data-goldy-common-shell]:not([data-goldy-shared-home]) [data-goldy-header-anchor] > #goldy-onboarding.goldy-header-controls,
+html[data-goldy-fullscreen="english"][data-goldy-english-palette] body[data-goldy-header-app="english"][data-goldy-common-shell][data-goldy-english-surface="match"][data-goldy-english-study="match"] #match-game #goldy-onboarding.goldy-header-controls {
+ background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;filter:none!important;opacity:1!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;mask-image:none!important;-webkit-mask-image:none!important;
+}
+html[data-goldy-fullscreen="english"] body[data-goldy-header-app="english"] [data-goldy-header-anchor] > #goldy-onboarding.goldy-header-controls::before,
+html[data-goldy-fullscreen="english"] body[data-goldy-header-app="english"] [data-goldy-header-anchor] > #goldy-onboarding.goldy-header-controls::after{content:none!important;display:none!important;}
+html[data-goldy-fullscreen="english"] body:not([data-goldy-shared-home]) > #goldy-status-tint-source{display:none!important;}
+/* Main-page headers remain in flow. Safe area belongs to the anchor, not the artwork. */
+html[data-goldy-fullscreen="english"] body[data-goldy-common-shell]:not([data-goldy-shared-home]) > [data-goldy-header-anchor]{
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)!important;padding-left:env(safe-area-inset-left,0px)!important;padding-right:env(safe-area-inset-right,0px)!important;
+ background:transparent!important;position:relative;z-index:40;
+}
+html[data-goldy-fullscreen="english"] body[data-goldy-english-study="match"] #match-game > [data-goldy-header-anchor]{padding-top:env(safe-area-inset-top,0px)!important;}
+html[data-goldy-fullscreen="english"] body[data-goldy-skill-shell] > [data-goldy-header-anchor]{width:100%;max-width:620px;margin:0 auto;}
+html[data-goldy-fullscreen="english"] body[data-goldy-skill-shell] > [data-goldy-study-content]{padding-top:8px!important;max-width:620px;min-width:0;}
+html[data-goldy-fullscreen="english"] body[data-goldy-skill-shell] :is(#goldy-global-account-trigger,#goldy-global-settings-trigger){display:none!important;pointer-events:none!important;}
+html[data-goldy-fullscreen="english"] body[data-goldy-skill-shell] #goldy-release-version{position:static!important;display:block!important;inset:auto!important;text-align:center;padding:10px 6px;background:transparent!important;box-shadow:none!important;border:0!important;}
+/* Same existing six pearl-metal theme stops, alpha on paint only. */
+html[data-goldy-fullscreen="english"][data-goldy-english-palette] body.a1-classroom[data-goldy-english-study="classroom"] #root{
+ --goldy-lesson-pearl50:linear-gradient(130deg,color-mix(in srgb,var(--gp-metal) 50%,transparent) 0%,color-mix(in srgb,var(--gp-soft) 50%,transparent) 20%,color-mix(in srgb,var(--gp-pearl) 50%,transparent) 40%,color-mix(in srgb,var(--gp-mid) 50%,transparent) 57%,color-mix(in srgb,var(--gp-champagne) 50%,transparent) 79%,color-mix(in srgb,var(--gp-end) 50%,transparent) 100%);
+ --goldy-lesson-pearl100:linear-gradient(130deg,var(--gp-metal) 0%,var(--gp-soft) 20%,var(--gp-pearl) 40%,var(--gp-mid) 57%,var(--gp-champagne) 79%,var(--gp-end) 100%);
+ --goldy-lesson-shine50:radial-gradient(circle at 7% 17%,#ffffff80 0 1px,transparent 2px),radial-gradient(circle at 92% 16%,#ffffff80 0 1.5px,transparent 3px),radial-gradient(circle at 83% 78%,#ffffff80 0 1px,transparent 2.5px),radial-gradient(circle at 25% 85%,#ffffff4d 0 1px,transparent 2px),radial-gradient(ellipse at 65% 0%,#ffffff33 0%,transparent 49%);
+}
+html[data-goldy-fullscreen="english"][data-goldy-english-palette] body.a1-classroom[data-goldy-english-study="classroom"] #root :is(.intro-brand,.l6-hero,.l6-example,.guide-example,.guide-skill-example):not(.correct):not(.wrong):not([data-correct]):not([data-result]){
+ background:var(--goldy-lesson-shine50),var(--goldy-lesson-pearl50)!important;
+}
+html[data-goldy-fullscreen="english"][data-goldy-english-palette] body.a1-classroom[data-goldy-english-study="classroom"] #root .goldy-classroom-footer .goldy-classroom-action{
+ background:var(--gp-shine),var(--goldy-lesson-pearl100)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+/* Real home editor only; base tile sizes and normal-state visuals unchanged. */
+html[data-goldy-fullscreen="english"] body[data-goldy-english-surface="home"]:not([data-goldy-shared-home]) #goldy-home-skills[data-goldy-editing] > .go-card:not(#goldy-custom-shortcut){
+ animation:goldy-home-wiggle .26s ease-in-out infinite alternate!important;touch-action:none!important;transform-origin:center;
+}
+html[data-goldy-fullscreen="english"] #goldy-home-skills[data-goldy-editing] > .go-card:nth-child(2n){animation-delay:-.17s!important;animation-direction:alternate-reverse!important;}
+@keyframes goldy-home-wiggle{from{transform:rotate(-1.7deg)}to{transform:rotate(1.7deg)}}
+@media(prefers-reduced-motion:reduce){html[data-goldy-fullscreen="english"] #goldy-home-skills[data-goldy-editing] > .go-card{animation:none!important;}}
+html[data-goldy-fullscreen="english"] body[data-goldy-english-surface="home"] #goldy-home-remove-layer{z-index:45;overflow:visible;}
+html[data-goldy-fullscreen="english"] body[data-goldy-english-surface="home"] #goldy-home-remove-layer button[data-remove-id]::before{width:23px;height:23px;background:#f7f7f2ee;border:1px solid #fff;}
+html[data-goldy-fullscreen="english"] body[data-goldy-english-surface="home"] #goldy-home-remove-layer button[data-remove-id]::after{background:#303030;width:10px;height:2px;}
+html[data-goldy-fullscreen="english"] body[data-goldy-english-surface="home"] #goldy-home-remove-layer .goldy-edit-done{width:auto;height:32px;min-width:65px;padding:0 13px;border-radius:20px;background:#fffffff0;color:var(--ge-ink,#654280);border:1px solid var(--ge-edge,#CBB1E2);font:500 13px system-ui;display:flex;align-items:center;justify-content:center;}
+html[data-goldy-fullscreen="english"] #goldy-home-remove-layer .goldy-edit-done::before,html[data-goldy-fullscreen="english"] #goldy-home-remove-layer .goldy-edit-done::after{content:none!important;display:none!important;}
+html[data-goldy-fullscreen="english"] #goldy-home-skills [data-goldy-drop="merge"]{outline:2px solid #fff6ba!important;outline-offset:2px;animation:none!important;transform:scale(1.04)!important;}
+html[data-goldy-fullscreen="english"] #goldy-home-skills [data-goldy-drop="sort"]{outline:2px solid var(--ge-ink,#654280)!important;outline-offset:2px;}
+html[data-goldy-fullscreen="english"] #goldy-home-skills .go-card[data-goldy-drag-source]{opacity:.28!important;animation:none!important;}
+html[data-goldy-fullscreen="english"] #goldy-home-skills .go-card[hidden]{display:none!important;}
+html[data-goldy-fullscreen="english"] .goldy-home-drag-ghost{position:fixed!important;z-index:2147483000!important;pointer-events:none!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;border:1px solid #fff;border-radius:12px;box-shadow:0 10px 22px #0003;transform:rotate(3deg) scale(1.06)!important;animation:none!important;opacity:1!important;}
+html[data-goldy-fullscreen="english"] .goldy-home-drag-ghost svg{width:24px;height:24px;stroke:currentColor;fill:none;}
+html[data-goldy-fullscreen="english"] #goldy-home-skills .goldy-home-folder-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;width:min(45px,80%);padding:3px;background:#ffffff66;border-radius:7px;pointer-events:none;}
+html[data-goldy-fullscreen="english"] #goldy-home-skills .goldy-home-folder-preview>svg{width:12px!important;height:12px!important;background:#fffc;border-radius:2px;padding:1px;box-sizing:border-box;}
+html[data-goldy-fullscreen="english"] #goldy-home-folder-dialog{width:min(90vw,360px);max-width:90vw;padding:14px;border:1px solid var(--ge-edge,#CBB1E2);border-radius:20px;background:color-mix(in srgb,var(--ge-light,#FAF4FF) 94%,white);color:var(--ge-ink,#654280);overflow:visible;}
+html[data-goldy-fullscreen="english"] #goldy-home-folder-dialog::backdrop{background:#0004;}
+html[data-goldy-fullscreen="english"] #goldy-home-folder-dialog header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+html[data-goldy-fullscreen="english"] #goldy-home-folder-dialog input{min-width:0;flex:1;border:1px solid var(--ge-edge,#CBB1E2);border-radius:8px;padding:7px;font:500 15px system-ui;background:#fff;color:inherit;}
+html[data-goldy-fullscreen="english"] #goldy-home-folder-dialog button{color:inherit;font:inherit;cursor:pointer;}
+html[data-goldy-fullscreen="english"] #goldy-home-folder-dialog .goldy-folder-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+html[data-goldy-fullscreen="english"] #goldy-home-folder-dialog .goldy-folder-cell{position:relative;min-width:0;}
+html[data-goldy-fullscreen="english"] #goldy-home-folder-dialog .goldy-folder-item{width:100%;height:64px;border:1px solid var(--ge-edge,#CBB1E2);border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;touch-action:none;}
+html[data-goldy-fullscreen="english"] #goldy-home-folder-dialog .goldy-folder-item svg{width:23px;height:23px;fill:none;stroke:currentColor;}
+html[data-goldy-fullscreen="english"] #goldy-home-folder-dialog .goldy-folder-extract{position:absolute;top:-5px;left:-5px;width:23px;height:23px;border-radius:50%;background:#f7f7f2;color:#333;border:1px solid #fff;padding:0;z-index:2;}
+html[data-goldy-fullscreen="english"] #goldy-home-folder-dialog .goldy-folder-hint{font-size:12px;margin:12px 0 0;}
+
+/* Home / Me only: paint the bottom safe area with the selected scene, not white. Keep the navigation and artwork geometry unchanged. */
+html[data-goldy-fullscreen="english"]:has(body:is([data-goldy-english-surface="home"],[data-goldy-english-me]):not([data-goldy-shared-home])){height:100%;min-height:100lvh!important;background-attachment:scroll!important;background-size:cover!important;background-position:center top!important;background-color:var(--goldy-safari-tint,#EDE2FA)!important;}
+html[data-goldy-fullscreen="english"] body:is([data-goldy-english-surface="home"],[data-goldy-english-me]):not([data-goldy-shared-home]){min-height:100lvh!important;margin-bottom:0!important;background-color:transparent!important;}
+html[data-goldy-fullscreen="english"] body:is([data-goldy-english-surface="home"],[data-goldy-english-me]):not([data-goldy-shared-home])::after{content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);background-image:var(--goldy-fullscreen-scene,none);background-size:100vw auto;background-position:center bottom;background-repeat:no-repeat;background-color:var(--goldy-safari-tint,#EDE2FA);pointer-events:none;z-index:0;}
+

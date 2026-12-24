@@ -1,0 +1,3 @@
+/* Use actual visible browser space; never scale a small fixed canvas inside wide margins. */
+(()=>{const stage=document.getElementById('home-stage');if(!stage)return;function fit(){const v=visualViewport;stage.style.setProperty('--view-width',(v?.width||innerWidth)+'px');stage.style.setProperty('--view-height',(v?.height||innerHeight)+'px');stage.style.left=(v?.offsetLeft||0)+'px';stage.style.top=(v?.offsetTop||0)+'px';}let frame;function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(fit);}addEventListener('resize',schedule);visualViewport?.addEventListener('resize',schedule);visualViewport?.addEventListener('scroll',schedule);fit();})();
+

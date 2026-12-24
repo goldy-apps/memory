@@ -1,0 +1,19 @@
+/* V64.33: only school plaques and ground-pet positions. */
+#home-stage .milestones{display:none!important}
+#home-stage .v48-world #primary-cat{top:70%!important;left:6%!important}
+#home-stage .v48-world .v48-koala{top:70.6%!important;left:79%!important}
+
+/* V64.35: enlarge koala without stretching or lifting its feet. */
+#home-stage .v48-world .v48-koala{scale:3!important;transform-origin:right bottom!important}
+
+
+/* V64.39: double only the home cat, keeping its feet on the same step. */
+/* V20261214-0815: cat reduced to 70% of previous size, feet anchor unchanged. */
+#home-stage .v48-world #primary-cat{scale:1.4!important;transform-origin:left bottom!important}
+
+/* Home: only the two existing controls; preserve layout slots and anchors. */
+/* Superseded by compact four-control layout. */
+
+/* V20261214-0815: legacy bottom nav retired; only #goldy-nav renders. Element kept as layout anchor for v47. */
+#home-stage .bottom-nav{display:none!important;visibility:hidden!important;height:0!important;pointer-events:none!important}
+

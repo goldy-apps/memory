@@ -1,0 +1,25 @@
+@import url("/english/shared/chrome/current/goldy-nav.css?goldy-rev=20261216-nav50-single-master");
+/* One viewport-fixed bar, identical sizes and scene palette on every page. */
+:root{--goldy-edge:#d9a7e9;--goldy-deep:#8a61ac;--goldy-light:#fff5fb;}
+html body.goldy-unified #home-stage .bottom-nav,html body.goldy-unified #v62-game-nav,html body.goldy-unified .me-bottom-nav,html body.goldy-unified>.wm-fixed-nav{display:none!important;pointer-events:none!important}
+.goldy-nav-space{display:block;height:var(--goldy-nav-space);clear:both;flex:none;pointer-events:none}
+body.goldy-unified:has(#home-stage) #home-stage .v48-scroll{bottom:0!important;padding-bottom:var(--goldy-nav-space)!important;box-sizing:border-box!important}
+body.goldy-unified #app{padding-bottom:18px!important}
+.goldy-bilingual>.goldy-en{display:block;font-size:1em;font-weight:600;line-height:1.2}.goldy-bilingual>.goldy-zh{display:block;font-size:.78em;font-weight:400;line-height:1.25;margin-top:4px}
+body.goldy-unified :is(.bilingual-head,.metric-heading,.metric-caption,.pte-heading span,.stage-card .stack)>:is(small,p){font-weight:400}
+
+html body:is(.goldy-unified,[data-goldy-english-nav-host]) :is(#goldy-nav,[data-goldy-english-nav])>:is(a,button):first-child svg path:last-child{fill:currentColor}
+
+
+/* V64.39: hide the old stage nav with higher specificity than V63.9. */
+html body.goldy-unified #match-game .match-stage > #v62-game-nav{display:none!important;pointer-events:none!important}
+html body:is(.goldy-unified,[data-goldy-english-nav-host]) :is(#goldy-nav,[data-goldy-english-nav]) small{display:none!important}
+
+
+
+/* Compact focus indicator for all four home pickers; keep the full touch area. */
+#picker #close-picker{position:relative}
+#picker #close-picker:focus-visible,.goldy-cal-wardrobe .goldy-cal-close:focus-visible{outline:none!important}
+#picker #close-picker:focus-visible::after,.goldy-cal-wardrobe .goldy-cal-close:focus-visible::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:24px;height:24px;border:1.5px solid #b178cf;border-radius:4px;pointer-events:none}
+
+

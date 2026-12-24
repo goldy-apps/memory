@@ -1,0 +1,15 @@
+/* Only marketing account views and explicitly fictional data. Real values retain original CSS. */
+#goldy-coachmark .mkt-account-form{display:grid;gap:inherit;margin:0;min-width:0}
+#goldy-coachmark .mkt-account-form .mkt-primary{width:100%}
+#goldy-coachmark .mkt-secondary{height:36px;border:1px solid var(--gh-border);border-radius:8px;background:#fff;color:var(--gh-ink);font-size:13px}
+#goldy-coachmark[data-account-view="account"] #goldy-language-choice .mkt-account{gap:9px;padding-top:4px}
+#goldy-coachmark .mkt-terms a{color:var(--gh-ink);text-decoration:underline}
+#goldy-coachmark .mkt-status-msg{overflow-wrap:anywhere}
+
+#goldy-coachmark[data-step][data-stage][data-account-origin="account"]{height:auto!important;min-height:0;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow-y:auto}
+#goldy-coachmark .mkt-field input{font-size:16px!important;min-width:0;flex:1;padding:0!important;border:0!important;outline:none;background:transparent!important;box-shadow:none!important;color:var(--gh-ink)}
+#goldy-coachmark .mkt-account-form input[type=checkbox]{width:auto;flex:none}
+
+/* Empty status does not reserve an extra line; real service status is retained when present. */
+#goldy-coachmark .mkt-status-msg:empty{display:none}
+

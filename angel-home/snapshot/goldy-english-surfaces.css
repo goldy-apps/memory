@@ -1,0 +1,138 @@
+/* English only. Same scene-driven pearl glass as the existing home carousel. */
+body[data-goldy-english-surface]{
+ --ges-edge:var(--goldy-edge,#d9a7e9);
+ --ges-ink:var(--goldy-deep,#8a61ac);
+ --ges-light:var(--goldy-light,#fff5fb);
+ --ges-glass:linear-gradient(135deg,color-mix(in srgb,#fff 70%,transparent),color-mix(in srgb,color-mix(in srgb,var(--ges-edge) 52%,#fff) 70%,transparent) 49%,color-mix(in srgb,var(--ges-light) 70%,transparent) 78%,color-mix(in srgb,#fff 70%,transparent));
+}
+/* Match selected card size: side cards occupy 70% of the center width and height. */
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit]{
+ width:min(80%,340px);grid-template-columns:28px repeat(1,minmax(0,.7fr)) minmax(0,1fr) minmax(0,.7fr) 28px;
+}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-card:not([aria-current="true"]){
+ height:70%;min-height:0;font-size:clamp(9px,2.17cqw,10px);gap:3px;border-radius:clamp(9px,2.8cqw,13px);
+}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-card:not([aria-current="true"]) svg{width:clamp(15px,4.62cqw,21px);height:clamp(15px,4.62cqw,21px)}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit][data-go-en] .go-card:not([aria-current="true"]) .go-label{font-size:clamp(8px,2cqw,10px)}
+/* Original right-hand controls and progress card follow the exact same background. */
+html body[data-goldy-english-surface] #home-stage #home-view :is(.v48-stats,.side-tools .v48-tool),
+html body[data-goldy-english-surface="me"] #app .me-overview .me-home-stats{
+ background:var(--ges-glass)!important;border:1px solid color-mix(in srgb,var(--ges-edge) 44%,white)!important;
+ color:var(--ges-ink)!important;box-shadow:inset 0 1px 2px #fff,0 3px 10px color-mix(in srgb,var(--ges-edge) 35%,transparent)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body[data-goldy-english-surface] #home-stage #home-view .side-tools .v48-tool :is(.v48-tool-icon,.v48-tool-text,.v48-tool-text small,.v48-tool-en,.v48-tool-zh){color:var(--ges-ink)!important}
+html body[data-goldy-english-surface] #home-stage #home-view .v48-stats :is(.v57-level,.v57-score,.v57-ability),
+html body[data-goldy-english-surface="me"] #app .me-home-stats :is(.v57-level,.v57-score,.v57-ability){color:var(--ges-ink)!important;--track:var(--ges-ink)!important}
+html body[data-goldy-english-surface] #home-stage #home-view .v48-stats :is(b,strong,.v57-value),
+html body[data-goldy-english-surface="me"] #app .me-home-stats :is(b,strong,.v57-value){color:var(--ges-ink)!important}
+html body[data-goldy-english-surface] #home-stage #home-view .v48-stats>div+div,
+html body[data-goldy-english-surface="me"] #app .me-home-stats>:is(button,a)+:is(button,a){border-left-color:var(--ges-edge)!important}
+/* Remove decorative scene veils, not real dialogs, game controls or selection effects. */
+html body[data-goldy-english-surface] :is(.scene-shade,.scene-overlay,.scene-mask,.background-overlay,.background-mask){display:none!important}
+html body[data-goldy-english-surface] #home-stage .v48-world::before,
+html body[data-goldy-english-surface="me"]::before,
+html body[data-goldy-english-surface="me"] #app::before,
+html body[data-goldy-english-surface="me"] #app .me-overview::before,
+html body[data-goldy-english-surface="me"] #app .section::before,
+html body[data-goldy-english-surface="match"] #match-game .match-stage::before{
+ content:none!important;display:none!important;
+}
+html body[data-goldy-english-surface="me"] #app,
+html body[data-goldy-english-surface="me"] #app .section{
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html body[data-goldy-english-surface="me"] #app .section{border:0!important;box-shadow:none!important}
+/* Use the shared header component directly. Normal-flow anchor reserves actual space;
+   match stage retains its 9:20 geometry, classroom retains its course content. */
+html body[data-goldy-english-study]>[data-goldy-header-anchor]{width:100%;max-width:540px;margin:0 auto;position:relative;z-index:40;flex:none}
+html body[data-goldy-english-study="classroom"]>[data-goldy-header-anchor]{max-width:58rem}
+html body[data-goldy-english-study] #goldy-onboarding.goldy-header-controls{
+ --gh-ink:var(--ges-ink);--gh-border:var(--ges-edge);--gh-soft:var(--ges-light);--gh-selected:var(--ges-edge);
+}
+html body[data-goldy-english-study] :is(#goldy-global-account-trigger,#goldy-global-settings-trigger){display:none!important}
+html body[data-goldy-english-study="match"] #match-game .match-stage :is(.home-button,#settings,.v62-logo-icon){display:none!important}
+html body[data-goldy-english-study] #goldy-release-version{position:static!important;inset:auto!important;display:block!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:10px 6px 8px!important;text-align:center}
+html body[data-goldy-english-study="classroom"] .a1-nav{padding-top:12px!important}
+html body[data-goldy-english-study="match"] #match-game{padding-bottom:0!important}
+
+/* 20261215-1531: approved compact course-navigation buttons. Same actual routes and picker. */
+html body[data-goldy-english-study="classroom"] .a1-nav{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:8px!important;
+ padding:8px clamp(1rem,3vw,2rem) 0!important;margin:0 auto 2px!important;box-sizing:border-box;
+}
+html body[data-goldy-english-study="classroom"] .a1-nav>:is(a,select){
+ box-sizing:border-box;min-width:0!important;width:100%!important;max-width:none!important;height:38px!important;min-height:38px!important;
+ border:1px solid var(--goldy-edge)!important;border-radius:12px!important;
+ background:linear-gradient(135deg,#fff,var(--goldy-light),color-mix(in srgb,var(--goldy-edge) 30%,white))!important;
+ color:var(--goldy-deep)!important;font-size:clamp(10px,3.15vw,14px);font-weight:550;line-height:1.1!important;
+ text-decoration:none!important;white-space:nowrap!important;padding:0 6px!important;margin:0!important;
+}
+html body[data-goldy-english-study="classroom"] .a1-nav>a{display:flex!important;align-items:center;justify-content:center;text-align:center}
+html body[data-goldy-english-study="classroom"] .a1-nav>select{font-family:inherit;text-align:center;padding-inline:4px 18px!important}
+html body[data-goldy-english-study="classroom"] #root{padding-top:0!important;margin-top:0!important}
+html body[data-goldy-english-study="classroom"] #root>:first-child{margin-top:0!important}
+html body[data-goldy-english-study="classroom"] .a1-nav:has(>a:only-child){grid-template-columns:minmax(0,1fr)}
+
+/* One scene canvas includes the actual header and the original 9:20 game stage.
+   Header takes its measured normal-flow height; all original game coordinates move down together. */
+html body[data-goldy-english-study="match"] #match-game[data-goldy-match-scene="ready"]{background-image:var(--goldy-match-scene)!important;background-position:center top!important;background-size:cover!important;background-repeat:no-repeat!important}
+html body[data-goldy-english-study="match"] #match-game[data-goldy-match-scene="ready"]>.match-stage{background:transparent!important;background-image:none!important}
+html body[data-goldy-english-study="match"] #match-game>[data-goldy-header-anchor]{position:relative;z-index:40;display:block;width:100%;margin:0;padding:0;background:none!important;flex:none}
+
+html body[data-goldy-english-surface="home"] #home-stage #home-companions>.wm-companion.slot-0{bottom:var(--goldy-angel-lift,0px)!important}
+
+/* English only: true native horizontal scrolling, with vertical page scrolling retained. */
+html:has(body[data-goldy-english-surface="home"]),html body[data-goldy-english-surface="home"],html body[data-goldy-english-surface="home"] #home-stage,html body[data-goldy-english-surface="home"] #home-stage .v48-scroll{touch-action:pan-x pan-y pinch-zoom!important}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit]{display:block;touch-action:pan-x pan-y pinch-zoom!important;width:min(80%,340px)}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-track{position:relative;display:flex;align-items:center;gap:5px;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom!important;padding:0;box-sizing:border-box}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-track::-webkit-scrollbar{display:none}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-track>.go-slot{flex:0 0 calc((100% - 10px)/3);height:100%;min-width:0;display:grid;place-items:center;scroll-snap-align:center;scroll-snap-stop:always;touch-action:pan-x pan-y pinch-zoom!important}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-track .go-card{width:96%;height:90%;transform:none;touch-action:pan-x pan-y pinch-zoom!important;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;animation:goldy-orbit-float 3.6s ease-in-out infinite;transition:width .22s,height .22s,box-shadow .22s,border-color .22s}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-track .go-card:not([aria-current="true"]){width:72%;height:68%;transform:none}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-track .go-card[aria-current="true"]{height:94%;transform:none}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-arc{inset:auto 0 -14px;width:100%;height:57%;z-index:2;pointer-events:none}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-arc .go-light-ribbon{stroke:#ffefb0;stroke-width:2.1;filter:drop-shadow(0 0 4px #fff4c0);opacity:.9}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-arc .go-light-arrow{stroke:#fffdf1;stroke-width:2.6;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #eebd65);animation:goldy-orbit-spark 2.8s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-track .go-card,html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-arc *{animation:none;transition:none}}
+
+/* 20261215-1601: the orbit owns horizontal touch gestures; native vertical scrolling remains available. */
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit],html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] :is(.go-track,.go-slot,.go-card,.go-label,.go-card svg){touch-action:pan-y pinch-zoom!important}
+
+/* 20261215-1622: only the visible side cards move inward; carousel slots and central card remain unchanged. */
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-track .go-card[data-orbit-side="left"]:not([aria-current="true"]){transform:translateX(10px)}
+html body[data-goldy-english-surface="home"] #home-stage #goldy-home-orbit[data-english-orbit] .go-track .go-card[data-orbit-side="right"]:not([aria-current="true"]){transform:translateX(-10px)}
+
+/* 20261215-2000 — approved soft learning-card palette, shared by every classroom route.
+   Match the preview, not the decorative pearl-metal buttons. Leave content, geometry,
+   playback, footer and assessment feedback unchanged. */
+html[data-goldy-english-palette] body.a1-classroom[data-goldy-english-study="classroom"]{
+ --gwc-light:color-mix(in srgb,var(--ge-base,#B79AD9) 7%,white);
+ --gwc-end:color-mix(in srgb,var(--ge-base,#B79AD9) 23%,white);
+ --gwc-edge:color-mix(in srgb,var(--ge-edge,#CBB1E2) 84%,white);
+ --gwc-ink:var(--ge-ink,#654280);
+ --gwc-zh:#000000; /* 20261215-2013: Chinese vocabulary text is pure black across themes. */
+ --gwc-fill:linear-gradient(135deg,var(--gwc-light),var(--gwc-end));
+}
+html[data-goldy-english-palette="pink"] body.a1-classroom[data-goldy-english-study="classroom"]{--gwc-light:#FFF7FA;--gwc-end:#F8E3ED;--gwc-edge:#E8BFD1}
+html[data-goldy-english-palette="green"] body.a1-classroom[data-goldy-english-study="classroom"]{--gwc-light:#F5FCF6;--gwc-end:#E1F1E5;--gwc-edge:#B4D5BD}
+html[data-goldy-english-palette="blue"] body.a1-classroom[data-goldy-english-study="classroom"]{--gwc-light:#F4F9FF;--gwc-end:#E2EDF9;--gwc-edge:#B8CEE8}
+html[data-goldy-english-palette="purple"] body.a1-classroom[data-goldy-english-study="classroom"]{--gwc-light:#FBF7FF;--gwc-end:#EDE3F7;--gwc-edge:#D4BCE6}
+html[data-goldy-english-palette="gold"] body.a1-classroom[data-goldy-english-study="classroom"]{--gwc-light:#FFFCF3;--gwc-end:#F5E9CE;--gwc-edge:#DEC79A}
+html[data-goldy-english-palette="classic"] body.a1-classroom[data-goldy-english-study="classroom"]{--gwc-light:#FFFFFF;--gwc-end:#F0F1F3;--gwc-edge:#D5D5D8}
+html[data-goldy-english-palette] body.a1-classroom[data-goldy-english-study="classroom"] #root :is(.l6-word,.guide-word,.a1-tile,.a1-ipa-touch,.a1-compare-word,.a1-onset-card,.a1-vocabulary-word):not(.correct):not(.wrong):not([data-correct]):not([data-result]):not(:is(#a1-assessment,.a1-classification,.a1-pool,.a1-quiz,.a1-word-assessment,.assessment-options,.goldy-classroom-footer,.goldy-intensive-dialog) *){
+ background:var(--gwc-fill)!important;
+ border:1px solid var(--gwc-edge)!important;
+ color:var(--gwc-ink)!important;
+ box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html[data-goldy-english-palette] body.a1-classroom[data-goldy-english-study="classroom"] #root :is(.l6-word,.guide-word,.a1-tile,.a1-ipa-touch,.a1-compare-word,.a1-onset-card,.a1-vocabulary-word):not(.correct):not(.wrong):not([data-correct]):not([data-result]):not(:is(#a1-assessment,.a1-classification,.a1-pool,.a1-quiz,.a1-word-assessment,.assessment-options,.goldy-classroom-footer,.goldy-intensive-dialog) *):is(.l6-word,.guide-word,.a1-tile,.a1-compare-word) :is(.l6-en,[lang="en"],[lang="en-GB"]){color:var(--gwc-ink)!important}
+html[data-goldy-english-palette] body.a1-classroom[data-goldy-english-study="classroom"] #root :is(.l6-word,.guide-word,.a1-tile,.a1-ipa-touch,.a1-compare-word,.a1-onset-card,.a1-vocabulary-word):not(.correct):not(.wrong):not([data-correct]):not([data-result]):not(:is(#a1-assessment,.a1-classification,.a1-pool,.a1-quiz,.a1-word-assessment,.assessment-options,.goldy-classroom-footer,.goldy-intensive-dialog) *):is(.l6-word,.guide-word,.a1-tile,.a1-compare-word,.a1-onset-card) :is(.l6-zh,small,[lang="zh-CN"],[lang="zh"]){color:var(--gwc-zh)!important}
+html[data-goldy-english-palette] body.a1-classroom[data-goldy-english-study="classroom"] #root .a1-onset-card .a1-word-touch{color:var(--gwc-ink)!important}
+html[data-goldy-english-palette] body.a1-classroom[data-goldy-english-study="classroom"] #root .a1-onset-card .a1-ipa-touch:not(.correct):not(.wrong):not([data-correct]):not([data-result]){
+ background:transparent!important;box-shadow:none!important;border-color:var(--gwc-edge)!important;color:var(--gwc-ink)!important;
+}
+/* Preserve visible active reading cues without the old glints or heavy shadow. */
+html[data-goldy-english-palette] body.a1-classroom[data-goldy-english-study="classroom"] #root :is(.l6-word,.guide-word,.a1-tile,.a1-ipa-touch,.a1-compare-word,.a1-onset-card,.a1-vocabulary-word):not(.correct):not(.wrong):not([data-correct]):not([data-result]):not(:is(#a1-assessment,.a1-classification,.a1-pool,.a1-quiz,.a1-word-assessment,.assessment-options,.goldy-classroom-footer,.goldy-intensive-dialog) *):is([aria-pressed="true"],.is-reading){outline:2px solid var(--gwc-ink);outline-offset:-2px}
+
