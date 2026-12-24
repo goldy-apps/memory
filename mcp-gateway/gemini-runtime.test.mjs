@@ -1,0 +1,26 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {createGeminiRuntime,initializeGemini,model} from './gemini-runtime.mjs';
+const fixture=()=>{
+ let doc=null, calls=[],accept=true,delay=null;
+ const db={collection:n=>({doc:id=>n+id}),runTransaction:async fn=>fn({get:async()=>({exists:!!doc,data:()=>structuredClone(doc)}),set:(r,x)=>{doc=structuredClone(x)}})};
+ const raw='fake-test-key-not-real-123456789';
+ const runtime=createGeminiRuntime({db,secret:Buffer.alloc(32,1),allowedUid:'owner',dailyLimit:2,verifyIdentity:async token=>({uid:token.startsWith('A')?'owner':'other',emailVerified:true,disabled:false}),fetchImpl:async(url,req)=>{
+ calls.push({url,req});if(!accept)return new Response('{}',{status:403});if(delay)await delay;
+ return Response.json(url.includes(':generateContent')?{candidates:[{content:{parts:[{text:'hidden thought',thought:true},{text:'test reply'}]}}]}:{name:'models/'+model,supportedGenerationMethods:['generateContent']});
+ }});
+ return {runtime,raw,calls,get doc(){return doc},set accept(v){accept=v},set delay(v){delay=v}}
+};
+test('off by default',async()=>assert.equal(await initializeGemini({}),null));
+test('owner authentication only',async()=>{const f=fixture();assert.equal(await f.runtime.authenticate({headers:{authorization:'Bearer '+ 'A'.repeat(30)}}),'owner');await assert.rejects(f.runtime.authenticate({headers:{authorization:'Bearer '+ 'B'.repeat(30)}}),{code:'authentication_required'});await assert.rejects(f.runtime.execute('other',{action:'status'}),{code:'authentication_required'})});
+test('binding validates only metadata and stores encrypted key; status no key',async()=>{const f=fixture();assert.equal((await f.runtime.execute('owner',{action:'status'})).bound,false);const r=await f.runtime.execute('owner',{action:'bind',apiKey:f.raw,consent:true,revision:0});assert.equal(r.bound,true);assert.equal(f.calls.length,1);assert.equal(f.calls[0].url.endsWith('models/'+model),true);assert.equal(f.calls[0].req.method,undefined);assert.ok(!JSON.stringify(f.doc).includes(f.raw));assert.ok(!JSON.stringify(await f.runtime.execute('owner',{action:'status'})).includes(f.raw));assert.ok(!JSON.stringify(r).includes(f.raw));});
+test('invalid/rejected key preserves existing binding',async()=>{const f=fixture();await f.runtime.execute('owner',{action:'bind',apiKey:f.raw,consent:true,revision:0});const before=f.doc;f.accept=false;await assert.rejects(f.runtime.execute('owner',{action:'bind',apiKey:f.raw+'x',consent:true,revision:1}),{code:'provider_key_rejected'});assert.deepEqual(f.doc,before);await assert.rejects(f.runtime.execute('owner',{action:'bind',apiKey:f.raw,consent:false,revision:1}),{code:'invalid_binding'})});
+test('send only on explicit request; no automatic fallback, enforce daily limit',async()=>{const f=fixture();await f.runtime.execute('owner',{action:'bind',apiKey:f.raw,consent:true,revision:0});const r=await f.runtime.execute('owner',{action:'send',text:'Hello',revision:1});assert.equal(r.text,'test reply');assert.equal(f.calls[1].req.headers['x-goog-api-key'],f.raw);assert.ok(!f.calls[1].url.includes(f.raw));assert.equal(JSON.parse(f.calls[1].req.body).contents[0].parts[0].text,'Hello');await f.runtime.execute('owner',{action:'send',text:'again',revision:1});await assert.rejects(f.runtime.execute('owner',{action:'send',text:'third',revision:1}),{code:'daily_limit'});assert.equal(f.calls.length,3)});
+test('revocation removes ciphertext; stale revision never sends',async()=>{const f=fixture();await f.runtime.execute('owner',{action:'bind',apiKey:f.raw,consent:true,revision:0});await f.runtime.execute('owner',{action:'unbind',revision:1});assert.equal(f.doc.cipher,undefined);await assert.rejects(f.runtime.execute('owner',{action:'send',text:'stale',revision:1}),{code:'binding_changed'});assert.equal(f.calls.length,1)});
+test('in-flight response discarded if grant revoked',async()=>{const f=fixture();await f.runtime.execute('owner',{action:'bind',apiKey:f.raw,consent:true,revision:0});let resolve;f.delay=new Promise(r=>resolve=r);const pending=f.runtime.execute('owner',{action:'send',text:'Hello',revision:1});await new Promise(r=>setImmediate(r));await f.runtime.execute('owner',{action:'unbind',revision:1});resolve();await assert.rejects(pending,{code:'binding_changed'})});
+
+test('client direct storage guard: denied read and preconditioned write, no actual credentials',async()=>{
+ const calls=[];const runtime=createGeminiRuntime({db:{},secret:Buffer.alloc(32,1),allowedUid:'owner',verifyIdentity:async()=>({uid:'owner',emailVerified:true}),fetchImpl:async(url,o)=>{calls.push({url,o});return new Response('{}',{status:403})}});
+ await runtime.checkClientStorage({headers:{authorization:'Bearer '+ 'A'.repeat(30)}});assert.equal(calls.length,2);assert.equal(calls[1].o.method,'PATCH');assert.ok(calls[1].url.includes('currentDocument.exists=true'));assert.ok(calls[0].url.includes('goldyUnifiedAIGrantsV1/guard-'));
+ const failing=createGeminiRuntime({db:{},secret:Buffer.alloc(32,1),allowedUid:'owner',verifyIdentity:async()=>null,fetchImpl:async()=>new Response('{}',{status:404})});
+ await assert.rejects(failing.checkClientStorage({headers:{authorization:'Bearer '+ 'A'.repeat(30)}}),{code:'storage_rules_unverified'});
+});

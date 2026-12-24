@@ -1,5 +1,6 @@
 import {readStageChunk} from './mail-chunk-pull.mjs';
 import http from 'node:http';
+import {initializeGemini} from './gemini-runtime.mjs';
 import {initializeMemoryReplica} from './memory-replica.mjs';
 import { createHash } from 'node:crypto';
 import { readJsonBody, publicRecord } from './request-utils.mjs';
@@ -299,9 +300,20 @@ if(E.GOLDY_MEMORY_MULTIUSER_DRIVE_VERIFIED==='true')try{
  memoryDriveGrants={getDriveGrant:uid=>store.get(uid),saveDriveGrant:(uid,grant,options)=>store.save(uid,grant,options)};
 }catch{console.error('Memory multiuser Drive grants disabled')}
 let memoryReplica=null;try{memoryReplica=await initializeMemoryReplica(E)}catch{console.error('Memory replica remains disabled')}
+let gemini=null;try{gemini=await initializeGemini(E)}catch{console.error("Gemini pilot remains disabled")}
 const host=http.createServer(async(req,res)=>{
   const path=(req.url||'').split('?')[0];
   const origin=String(req.headers.origin||'');
+  if(path==='/ai/gemini'){
+    if(!['https://goldy-apps.github.io','https://goldyai.top','https://www.goldyai.top'].includes(origin))return json(res,403,{error:'invalid_origin'});
+    res.setHeader('Access-Control-Allow-Origin',origin);res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');
+    res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS');res.setHeader('Vary','Origin');
+    if(req.method==='OPTIONS'){res.writeHead(204);return res.end()}
+    if(req.method!=='POST')return json(res,405,{error:'unsupported_method'});
+    if(!gemini)return json(res,503,{error:'gemini_not_enabled'});
+    try{const uid=await gemini.authenticate(req);const input=await readJsonBody(req,64000);if(input?.action==='bind')await gemini.checkClientStorage(req);return json(res,200,await gemini.execute(uid,input))}
+    catch(e){const status=[400,401,409,413,422,429,503].includes(e?.status)?e.status:400;return json(res,status,{error:typeof e?.code==='string'&&/^[a-z_]+$/.test(e.code)?e.code:'request_failed'})}
+  }
   if(path==='/mail/relay-execution/redeem'){
     if(req.method!=='POST'||origin)return json(res,404,{error:'not_found'});
     try{const t=await readJsonBody(req,1024),route=t?.provider==='qq'?qqMail:t?.provider==='ali'?aliMail:null;
