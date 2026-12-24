@@ -19,7 +19,8 @@
 <script src="memory-backend-config.js?v=20261224-2327"></script><script defer src="memory.js?v=20261224-0739"></script>
 <link rel="stylesheet" href="/english/shared/onboarding/20261215-1324/goldy-account.css">
 <script defer src="./memory-account.js?v=20261224-2327"></script>
-<script defer src="/english/shared/chrome/current/goldy-brand-registry.js?v=20261217-1821"></script><script defer src="./goldy-header.js?v=20261224-2327" data-version="20261224-2350" data-app="memory" data-inline-profile="1" data-app-launch="1"
+<script defer src="/common-code/ai/current/goldy-gemini-auth.js?v=20261225-0031"></script>
+<script defer src="/english/shared/chrome/current/goldy-brand-registry.js?v=20261217-1821"></script><script defer src="./goldy-header.js?v=20261224-2327" data-version="20261225-0031" data-app="memory" data-inline-profile="1" data-app-launch="1"
   data-brand="Goldy AI Memory" data-logo="icons/memory-brand-20261220-1006-180.png?v=20261220-1502" data-theme="gold" data-default-theme="gold" data-theme-key="goldy.memory.theme" data-guide-done-key="goldy.memory.first-guide"
   data-language-key="goldy.notepad.lang" data-content-root="main" data-modal-targets="header,main,#memory-nav" data-local-notice-zh="登录使用统一 Goldy Account；备忘优先保存在本设备。" data-local-notice-en="Sign in with Goldy Account; notes remain on this device." data-install-name-zh="AI记忆" data-install-name-en="Goldy AI Memory" data-manifest-zh="/memory/manifest-zh.webmanifest?v=20261224-2055" data-manifest-en="/memory/manifest.webmanifest?v=20261224-2055"></script>
 <script defer src="/english/shared/onboarding/20261215-1324/goldy-language-hint.js"></script><script defer src="/english/shared/chrome/current/goldy-nav-space.js"></script>
@@ -556,7 +557,7 @@ function closeJM(){window.GoldyMemoryViewportFocus?.(false);jmController?.abort(
 function openJM(){
  if(jmFrame)return;
  try{assertSession(session,false)}catch{alert(L('账号或本地记忆正在恢复，请稍后再试。','Account or local memory is restoring. Try again.'));return}
- saveDraftNow();jmSession=session;jmController=new AbortController();const frame=node('iframe','memory-jm-frame');frame.title='Gem';frame.allow='microphone';frame.src='./jm/index.html?v=20261224-2327';jmFrame=frame;document.body.append(frame);
+ saveDraftNow();jmSession=session;jmController=new AbortController();const frame=node('iframe','memory-jm-frame');frame.title='Gem';frame.allow='microphone';frame.src='./jm/index.html?v=20261225-0031';jmFrame=frame;document.body.append(frame);
  frame.onload=()=>{if(jmFrame!==frame||jmSession!==session)return;try{frame.contentDocument.documentElement.style.setProperty('--jm-theme',getComputedStyle(document.body).getPropertyValue('--ga-ink').trim()||'#805216');frame.contentWindow.GoldyGem.bindProvider({send:jmSend},{uid:session.owner||'guest',version:session.version},['text'])}catch{closeJM();alert(L('Gem 未加载，请刷新后重试。','Gem not loaded. Refresh and try again.'))}};
 }
 window.GoldyMemoryJMHost=Object.freeze({
@@ -564,7 +565,7 @@ window.GoldyMemoryJMHost=Object.freeze({
  composerFocus(frame,focused){if(frame!==jmFrame?.contentWindow)return;window.GoldyMemoryViewportFocus?.(!!focused)},
  voiceAccount(frame){const ctx=jmSession,u=window.GoldyAccount?.state?.();if(frame!==jmFrame?.contentWindow||!ctx||ctx!==session||ctx.signal.aborted||!u?.emailVerified||ctx.owner!=='uid:'+u.uid)return null;return {uid:u.uid,emailVerified:true,getIdToken:async()=>{assertSession(ctx);const token=await u.getIdToken();assertSession(ctx);if(frame!==jmFrame?.contentWindow||ctx!==jmSession)throw Error('Voice session changed');return token}}},
  navigate(frame,p){if(frame!==jmFrame?.contentWindow||!['notes','important','home','jm'].includes(p)||p==='jm')return;closeJM();if(p==='notes'){go('present');return}selectPage(p)},
- setMode(frame,mode){if(frame!==jmFrame?.contentWindow||jmBusy||!['autonomous','gemini-collab'].includes(mode))return false;if(mode==='gemini-collab'&&!confirm(L('Gemini 协作将发送本次指令给外部模型，可能消耗额度。确认启用？','Gemini collaboration sends requests externally and may consume quota. Enable?')))return false;jmMode=mode;return true}
+ setMode(frame,mode){if(frame!==jmFrame?.contentWindow||jmBusy||!['autonomous','gemini-collab'].includes(mode))return false;jmMode=mode;return true}
 });
 async function jmSend(req){
  const ctx=session,mode=jmMode;
@@ -698,14 +699,15 @@ function renderMigrationSettings(host){host.append(node('p','',legacyAvailable?L
  settingAction(host,info,'旧本地数据导入','Import old local data',async(ctx)=>{if(!legacyAvailable)return L('没有待认领的旧记录。','No unassigned records to claim.');if(!confirm(L('确认旧记录属于当前账号？','Confirm these records belong to this account?')))return L('已取消，原件保留。','Canceled; originals retained.');await claimLegacy();assertSession(ctx);return L('已完成本机认领，原件保留。','Local claim completed; originals retained.')});
  settingAction(host,info,'历史记录恢复','Restore history',async(ctx)=>{if(replicaBusy||ctx.settingsRestoreBusy||ctx.cloudReadPromise)return L('同步正在进行，请稍后重试。','Sync is in progress; retry later.');ctx.settingsRestoreBusy=true;try{const local=await GoldyMemoryStore.openOwner(ctx.owner,()=>readLegacy(ctx.owner),ctx.signal);assertSession(ctx);if(local.rev>=localRevision){localRevision=local.rev;notes=local.notes;refresh()}const d=await officialRequest({},ctx,'backup-status');if(d.officialReady!==true&&d.automaticBackupReady!==true)return L('已核对本机历史；官方历史服务未验收。','Local history checked; official history service not verified.');await syncOfficial(ctx,null,true);assertSession(ctx);refresh();return L('已执行官方历史增量读取；原件和冲突记录保留。','Official history delta requested; originals and conflicts retained.')}finally{ctx.settingsRestoreBusy=false}});
 }
+function renderGeminiBinding(host){const box=node('section','memory-gemini-binding');host.append(box);const api=window.GoldyGeminiAuth;if(typeof api?.mount==='function')api.mount(box,{language:()=>L('zh','en'),onLogin:()=>window.GoldyOnboarding?.openAccount?.()});else box.textContent=L('密钥绑定组件未加载，请刷新本页。','Binding component not loaded. Refresh this page.')}
 function renderSettingBody(host,id){const o=window.GoldyOnboarding;
  if(id==='targets'){renderBackup(host);return}
  if(id==='drive'){renderDriveSettings(host);return}
  if(id==='migration'){renderMigrationSettings(host);return}
  if(id==='theme'){const p=o?.profile;for(const [key,z,e] of (p?.getThemes?.()||[]))btn(host,L(z,e),()=>o?.setTheme?.(key));return}
  if(id==='language'){for(const [key,z] of [['zh','简体中文'],['en','English']])btn(host,z,()=>o?.setLanguage?.(key));return}
- if(id==='gem'&&jmFrame){host.append(node('p','mt-meta',L('Gem 当前状态：','Gem status: ')+({chat:L('陪伴','Chat'),thinking:L('思考','Thinking'),work:L('工作','Working'),reminder:L('提醒','Reminder'),sleep:L('待机','Resting')}[jmFrame.contentWindow.GoldyGem?.getState?.()]||L('陪伴','Chat'))));const choice=selectField(L('智能模式','Intelligence mode'),[['autonomous','自主智能','Independent'],['gemini-collab','Gemini 协作','Gemini collaboration']],jmMode,host);choice.onchange=()=>{if(!window.GoldyMemoryJMHost.setMode(jmFrame.contentWindow,choice.value))choice.value=jmMode};const a=btn(host,L('密钥设置','API key'),()=>{activeSettingSub='gemini';renderUnifiedSettings(body)});return}
- if(id==='gem'||id==='gemini'){host.append(node('p','',L('Gem 自主智能与 Gemini 协作；密钥由官网统一授权管理。','Gem autonomous and Gemini collaboration; key managed by website authorization.')));btn(host,L('打开 Gem','Open Gem'),()=>{if(dlg.open)dlg.close();openJM()});if(id==='gemini'){const a=node('a','btn',L('前往官网绑定密钥','Open website to link key'));a.href='/gem/';a.target='_blank';a.rel='noopener';a.addEventListener('click',e=>{if(typeof window.GoldyGeminiAuth?.open==='function'){e.preventDefault();window.GoldyGeminiAuth.open()}});host.append(a)}return}
+ if(id==='gem'&&jmFrame){host.append(node('p','mt-meta',L('Gem 当前状态：','Gem status: ')+({chat:L('陪伴','Chat'),thinking:L('思考','Thinking'),work:L('工作','Working'),reminder:L('提醒','Reminder'),sleep:L('待机','Resting')}[jmFrame.contentWindow.GoldyGem?.getState?.()]||L('陪伴','Chat'))));const choice=selectField(L('智能模式','Intelligence mode'),[['autonomous','自主智能','Independent'],['gemini-collab','Gemini 协作','Gemini collaboration']],jmMode,host);choice.onchange=()=>{if(!window.GoldyMemoryJMHost.setMode(jmFrame.contentWindow,choice.value))choice.value=jmMode};renderGeminiBinding(host);return}
+ if(id==='gem'||id==='gemini'){if(id==='gem')btn(host,L('打开 Gem','Open Gem'),()=>{if(dlg.open)dlg.close();openJM()});renderGeminiBinding(host);return}
  if(id==='voice'){host.append(node('p','',L('Gem 麦克风使用浏览器语音识别；不支持时请使用系统键盘听写。识别结果先填入输入框，不会自动发送。','Gem uses browser speech recognition. If unavailable, use keyboard dictation; recognized text is not sent automatically.')));return}
  if(id==='time'){timeSettings(host);return}
  if(id==='apple'){shortcutSettings(null,host);return}

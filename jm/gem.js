@@ -255,9 +255,9 @@ q('[data-lang]')?.addEventListener('click',()=>{
 
 const authModal=q('[data-auth-modal]'), authStatus=q('[data-auth-status]');
 function syncAuthStatus(){if(authStatus)authStatus.textContent=t('自主引擎就绪状态以本机回复为准；Gemini 协作需官网统一授权。','Autonomous engine status is shown in replies; Gemini collaboration needs site authorization.');syncOnboardCard()}
-function openUnifiedAuth(){if(panel)panel.hidden=true;if(authModal)authModal.hidden=true;const auth=window.parent?.GoldyGeminiAuth;if(typeof auth?.open==='function'){auth.open();return}window.open('/gem/','_blank','noopener')}
+function openUnifiedAuth(){if(panel)panel.hidden=true;if(authModal)authModal.hidden=true;if(!window.parent.GoldyMemoryJMHost?.openSettings(window,'gemini')&&notice)notice.textContent=t('密钥设置暂未加载，请刷新本页。','Key settings unavailable. Refresh this page.')}
 q('[data-onboard-auth]')?.addEventListener('click',openUnifiedAuth);
-q('[data-auth-open]')?.addEventListener('click',()=>{if(panel)panel.hidden=true;if(authModal)authModal.hidden=false;syncAuthStatus()});
+q('[data-auth-open]')?.addEventListener('click',openUnifiedAuth);
 q('[data-auth-close]')?.addEventListener('click',()=>{if(authModal)authModal.hidden=true});
 q('[data-auth-launch]')?.addEventListener('click',openUnifiedAuth);
 
