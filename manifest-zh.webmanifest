@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "金耀魔法记忆",
-  "short_name": "金耀魔法记忆",
+  "name": "AI记忆",
+  "short_name": "AI记忆",
   "lang": "zh-CN",
-  "description": "Goldy Magic Memory（金耀魔法记忆）",
+  "description": "Goldy AI Memory（AI记忆）",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

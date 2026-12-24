@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f2f0fa">
+  <title>Gem · Goldy AI</title>
+  <link rel="stylesheet" href="./gem.css?v=20261224-2121">
+  <style>.gem-shell{--gem-logo:url("./assets/logo-master.jpeg?v=20261224-2027")}</style>
+</head>
+<body>
+  <main class="gem-shell" data-preview="false" data-app="memory-jm" data-state="chat" data-bound="false" data-task-action="hold_egg" data-egg-phase="idle" data-version="20261224-2121">
+    <img class="gem-cloud-bg" src="./assets/cloud-bg.webp?v=20261224-2027" alt="">
+    <header class="gem-top">
+      <div class="gem-tools left">
+        <a class="gem-btn" href="../" data-memory-nav="notes" aria-label="返回AI记忆">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+        </a>
+        <button class="gem-btn" type="button" data-history aria-label="历史对话">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        </button>
+        <button class="gem-btn" type="button" data-new aria-label="新建对话">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z"/></svg>
+        </button>
+      </div>
+
+      <button class="gem-identity" type="button" aria-label="Gem">
+        <div class="gem-egg" aria-hidden="true">
+          <img class="egg-hd-img" src="./assets/winged-egg-hd.webp?v=20261224-2027" alt="">
+        </div>
+        <strong>JM</strong>
+      </button>
+
+      <div class="gem-tools right">
+        <button class="gem-btn" type="button" data-memory aria-label="运行状态">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5a3 3 0 0 1 5 0 3 3 0 0 1 4.2 3.3 3 3 0 0 1-.4 5.4A3 3 0 0 1 15 18.8a3 3 0 0 1-6 0 3 3 0 0 1-3.3-5.6 3 3 0 0 1-.4-5.4A3 3 0 0 1 9.5 4.5Z"/><path d="M12 4v16"/></svg>
+        </button>
+        <button class="gem-btn" type="button" data-lang aria-label="切换语言">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg>
+        </button>
+        <button class="gem-btn" type="button" data-settings aria-label="设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="gem-body">
+      <div class="gem-avatar-layer" aria-hidden="true">
+        <div class="gem-sleep-stage">
+          <img class="gem-avatar-sleep" src="./assets/angel-sleep-cloud.webp?v=20261224-2027" alt="">
+          <span class="sleep-wing sleep-wing-l"></span>
+          <span class="sleep-wing sleep-wing-r"></span>
+          <span class="sleep-halo-glow"></span>
+        </div>
+        <!-- Active / holding-egg angel (bright silky 3D CG matching sleep standby & sky) -->
+        <div class="gem-avatar gem-avatar-hold-egg gem-hold-layered" aria-hidden="true">
+          <img class="cg-layer cg-hold-wing-l" src="./assets/angel-hold-egg-wing-l.webp?v=20261224-2027" alt="">
+          <img class="cg-layer cg-hold-wing-r" src="./assets/angel-hold-egg-wing-r.webp?v=20261224-2027" alt="">
+          <img class="cg-layer cg-hold-body" src="./assets/angel-hold-egg-body.webp?v=20261224-2027" alt="">
+          <span class="hold-blink hold-blink-l"></span>
+          <span class="hold-blink hold-blink-r"></span>
+        </div>
+      <div class="jm-flight" aria-hidden="true"><img class="jm-flight-angel" src="./assets/angel-flight.png" alt=""><span class="jm-hand-anchor"></span></div></div>
+      <div class="gem-chat" aria-live="polite" role="log">
+        <p class="gem-greeting" data-greeting>你好呀！我是 JM。</p>
+      </div>
+    </section>
+
+    <img class="jm-transfer-egg" hidden src="./assets/winged-egg-hd.webp?v=20261224-2027" alt=""><p class="gem-notice" role="status"></p>
+
+    <form class="gem-composer">
+      <button class="gem-btn gem-circle-btn" type="button" data-attach aria-label="添加">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      </button>
+      <textarea rows="1" aria-label="Message Gem" placeholder="给 Gem 发消息…"></textarea>
+      <button class="gem-btn gem-mic" type="button" data-voice aria-label="语音">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <button class="gem-btn gem-send" aria-label="发送" type="submit" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+      </button>
+    </form>
+
+    <nav class="gem-bottom-nav" aria-label="主菜单"><button type="button" data-memory-nav="notes"><svg viewBox="0 0 24 24"><path d="M12 21H4V3h13v5m-6 8 1-4 8-8 3 3-8 8z"/></svg><span>记事</span></button><button type="button" data-memory-nav="important"><svg viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg><span>记忆</span></button><button type="button" data-memory-nav="jm" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 3c-3 0-6 7-6 11a6 6 0 0 0 12 0c0-4-3-11-6-11ZM6 12C3 11 2 8 1 6c2 2 4 2 6 3M18 12c3-1 4-4 5-6-2 2-4 2-6 3M2 11c1 3 2 4 4 5m16-5c-1 3-2 4-4 5M12 9l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg><span>JM</span></button><button type="button" data-memory-nav="home"><svg viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>我的</span></button></nav>
+
+    <!-- State / Settings Panel -->
+    <div class="gem-panel" hidden>
+      <div class="gem-panel-sec"><p data-auto-status>陪伴</p><label for="jm-engine">智能核心</label><select id="jm-engine"><option value="autonomous">自主智能</option><option value="gemini-collab">Gemini 协作（可能使用外部额度）</option></select><small>版本：20261224-2121</small></div>
+      <div class="gem-panel-sec">
+        <button type="button" class="gem-bind-trigger gem-btn-gold" data-auth-open>🔑 绑定 Gemini 账号 / 密钥…</button>
+      </div>
+    </div>
+
+    <!-- History Drawer -->
+    <div class="gem-history-panel" hidden>
+      <div class="gem-history-head">
+        <span>当前账号对话记录</span>
+        <button type="button" data-history-close>关闭</button>
+      </div>
+      <div class="gem-history-list" data-history-list></div>
+    </div>
+
+    <!-- Host Account & Unified Gemini Authorization Status Dialog (no standalone key storage) -->
+    <div class="gem-modal-backdrop" data-auth-modal hidden>
+      <div class="gem-modal" role="dialog" aria-modal="true" aria-label="绑定 Gemini 账号与密钥">
+        <div class="gem-modal-head">
+          <strong>🔑 绑定 Gemini 账号 / 密钥</strong>
+          <button type="button" data-auth-close aria-label="关闭">✕</button>
+        </div>
+        <p class="gem-modal-desc">官网统一 Gemini 接口尚未接通。当前不会发送消息到 Gemini，也不单独保存密钥。</p>
+        <div class="gem-modal-status" data-auth-status>当前状态：未连接</div>
+        <div class="gem-byok-actions">
+          <button type="button" class="gem-btn-gold" data-auth-launch>前往官网绑定 Gemini 密钥</button>
+        </div>
+        <div class="gem-modal-links">
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">免费获取 Gemini API Key ↗</a>
+          <button type="button" data-copy-prompt>复制「问 Gemini 获取步骤」提示词</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script defer src="./gem.js?v=20261224-2121"></script>
+<script defer src="./memory-ui.js?v=20261224-2055"></script></body>
+</html>

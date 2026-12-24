@@ -1,0 +1,29 @@
+/* Local override: the shared component stays unchanged for other Goldy Apps. */
+:root{
+  --memory-vv-top:0px;--memory-vv-left:0px;--memory-vv-height:100vh;--memory-vv-width:100vw;
+  --memory-guide-inset:clamp(12px,8vh,64px);
+}
+@supports(height:100dvh){:root{--memory-vv-height:100dvh;--memory-guide-inset:clamp(12px,8dvh,64px)}}
+body[data-goldy-header-app="memory"][data-goldy-guide-owner="english"] #goldy-coachmark:is([data-stage="language"][data-mkt-visual="first"],[data-stage="guide"][data-step="1"]):not([data-inline-profile]){
+  --memory-guide-top:max(var(--memory-guide-inset),calc(env(safe-area-inset-top,0px) + 8px));
+  position:fixed!important;
+  top:calc(var(--memory-vv-top) + var(--memory-guide-top))!important;
+  bottom:auto!important;
+  left:var(--memory-vv-left)!important;
+  right:auto!important;
+  margin:0 0 0 calc(var(--memory-vv-width) / 2)!important;
+  transform:translateX(-50%)!important;
+  width:min(calc(var(--memory-vv-width) - 24px),396px)!important;
+  max-width:calc(var(--memory-vv-width) - 24px)!important;
+  min-height:0!important;height:auto!important;
+  max-height:min(640px,max(1px,calc(var(--memory-vv-height) - var(--memory-guide-top) - max(12px,env(safe-area-inset-bottom,0px)))))!important;
+  box-sizing:border-box!important;overflow-y:auto!important;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+body:has(>.memory-jm-frame){overflow:hidden;overscroll-behavior:none}
+body>.memory-jm-frame{
+  inset:auto!important;top:var(--memory-vv-top)!important;left:var(--memory-vv-left)!important;
+  height:var(--memory-vv-height)!important;width:var(--memory-vv-width)!important;
+  max-width:none!important;max-height:none!important;display:block;
+}
+body>.memory-jm-frame[hidden]{display:none}
