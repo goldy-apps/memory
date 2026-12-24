@@ -12,3 +12,6 @@ body[data-memory-page="home"] main{max-width:none;width:100%;padding:0 0 calc(va
 #memorySharedStatus{position:absolute;top:8px;left:8px;right:8px;z-index:9;background:#fff;color:var(--gh-ink,#79521e);padding:8px;border-radius:8px;font-size:12px}
 
 
+
+/* Full-screen My background uses the existing selected angel scene, never a new image. */
+body[data-memory-page="home"][data-goldy-page-bg="preserve"]{min-height:100dvh}
