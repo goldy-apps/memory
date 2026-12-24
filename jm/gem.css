@@ -633,3 +633,69 @@ html[data-gem-keyboard] .gem-composer{margin-bottom:0!important}
 html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bottom:0!important;padding-bottom:3px!important}
 .gem-shell[data-app="memory-jm"] .gem-msg.user{background:color-mix(in srgb,var(--jm-theme,#805216) 15%,white);color:var(--jm-theme,#805216)}
 .gem-shell[data-app="memory-jm"] .gem-send{background:var(--jm-theme,#805216)!important}
+
+/* Approved 0958: Memory-only interface */
+.gem-shell[data-app="memory-jm"] .gem-top{grid-template-columns:1fr minmax(85px,130px) 1fr;align-items:center;padding-bottom:8px;gap:4px}
+.gem-shell[data-app="memory-jm"] .gem-tools{width:max-content;border-radius:999px;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.85);padding:0 3px;box-shadow:none}
+.gem-shell[data-app="memory-jm"] .gem-tools.right{justify-self:end}
+.gem-shell[data-app="memory-jm"] .gem-tools .gem-btn{border-radius:999px;width:34px;height:34px}
+.gem-shell[data-app="memory-jm"] .gem-identity strong{padding:3px 9px;border-radius:999px;white-space:nowrap;font-size:12px;background:rgba(255,255,255,.69);color:var(--jm-theme,#805216);font-weight:650}
+.gem-shell[data-state=thinking] .gem-identity strong,.gem-shell[data-state=work] .gem-identity strong,.gem-shell[data-state=reminder] .gem-identity strong{opacity:.72}
+.gem-shell[data-app="memory-jm"] .gem-cloud-bg{inset:0;width:100%;height:100%;object-fit:cover;opacity:1!important;filter:none}
+.gem-shell[data-app="memory-jm"] .gem-egg{width:min(94px,26vw);height:auto;aspect-ratio:180/116;animation:none!important;filter:none!important;box-shadow:none!important;transform:none!important}
+.gem-egg-vector{display:block;width:100%;height:100%;overflow:visible;filter:none!important}
+.gem-egg-vector .wing-left,.gem-egg-vector .wing-right{transform-box:view-box;transform-origin:65px 66px}
+.gem-egg-vector .wing-right{transform-origin:115px 66px}
+.gem-egg[data-motion=flap] .wing-left{animation:gem0958-flap-left .55s ease-in-out 3}
+.gem-egg[data-motion=flap] .wing-right{animation:gem0958-flap-right .55s ease-in-out 3}
+.gem-egg[data-motion=spin] .gem-egg-vector{animation:gem0958-spin 1.15s ease-in-out}
+.gem-egg[data-motion=float] .gem-egg-vector{animation:gem0958-float 1.8s ease-in-out 2}
+.gem-egg[data-motion=fold] .wing-left{animation:gem0958-fold-left 2.4s ease-in-out}
+.gem-egg[data-motion=fold] .wing-right{animation:gem0958-fold-right 2.4s ease-in-out}
+@keyframes gem0958-flap-left{50%{transform:rotate(-17deg)}}@keyframes gem0958-flap-right{50%{transform:rotate(17deg)}}@keyframes gem0958-spin{to{transform:rotate(360deg)}}@keyframes gem0958-float{50%{transform:translateY(-6px)}}@keyframes gem0958-fold-left{35%,70%{transform:scaleX(.22) rotate(-12deg)}}@keyframes gem0958-fold-right{35%,70%{transform:scaleX(.22) rotate(12deg)}}
+.gem-shell[data-app="memory-jm"] .jm-flight{display:none;position:absolute;inset:0 0 auto;height:112px;width:100%;transform:none;opacity:1;overflow:hidden;aspect-ratio:auto;z-index:0}
+.gem-shell[data-flight=true] .jm-flight{display:block}
+.gem-shell[data-flight=true] .gem-egg-vector{visibility:hidden}
+.jm-flight-carrier{position:absolute;width:min(158px,45vw);left:50%;top:0;transform:translateX(-155%);animation:gem0958-fly 4.6s ease-in-out forwards}
+.jm-flight-angel{display:block;width:100%;height:auto}
+.jm-flight-egg{position:absolute;width:30px;height:25px;object-fit:contain;left:80.5%;top:39%;animation:gem0958-land 4.6s ease-in-out forwards}
+@keyframes gem0958-fly{0%{transform:translateX(-155%) translateY(7px)}24%{transform:translateX(-56%)}78%{transform:translateX(-40%) translateY(-3px)}100%{transform:translateX(125%) translateY(-8px)}}
+@keyframes gem0958-land{0%{transform:translate(-50%,-220%);opacity:.25}24%,80%{transform:translate(-50%,-72%);opacity:1}100%{transform:translate(-50%,-72%);opacity:.9}}
+.gem-shell[data-app="memory-jm"] .gem-panel{top:max(80px,calc(env(safe-area-inset-top,0px) + 76px));max-height:calc(100% - 90px);overflow-y:auto;z-index:20;left:50%;right:auto;width:min(90%,336px);transform:translateX(-50%)}
+.gem-panel select{max-width:100%;font:inherit;min-height:36px}
+.gem-mini-note{font-size:11px;line-height:1.4;color:#555}
+.gem-egg-controls{display:flex;gap:4px;flex-wrap:wrap}.gem-egg-controls button{flex:1}
+.gem-drawer-backdrop{position:absolute;inset:0;z-index:40;border:0;background:rgba(24,27,45,.25)}.gem-drawer-backdrop[hidden]{display:none}
+.gem-shell[data-app="memory-jm"] .gem-history-panel{position:absolute;inset:0 auto 0 0;width:min(82%,330px);max-height:none;border-radius:0;z-index:41;padding:max(12px,env(safe-area-inset-top,0px)) 15px max(16px,env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.96);display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.gem-shell[data-app="memory-jm"] .gem-history-panel[hidden]{display:none}
+.gem-drawer-nav{display:grid;gap:3px}.gem-drawer-nav button,.gem-pinned{background:none;text-align:left;border:0;border-radius:10px;padding:10px;color:#303047;font:inherit;text-decoration:none}
+.gem-drawer-nav button[aria-pressed=true]{background:color-mix(in srgb,var(--jm-theme,#805216) 12%,white);color:var(--jm-theme,#805216);font-weight:600}
+.gem-drawer-nav small{float:right;font-size:10px}.gem-drawer-label{color:#686979;padding:4px 10px 0}
+.gem-history-panel .gem-history-list{flex:1 1 0;min-height:0;max-height:none}.gem-history-item{display:flex;align-items:center;gap:3px;background:none;padding:0}
+.gem-history-item>button:first-child{flex:1;min-width:0;text-align:left;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.gem-history-item button,.gem-drawer-bottom button{border:0;border-radius:9px;padding:9px;background:transparent;color:#333;font:inherit}
+.gem-history-item button[aria-current=true]{background:color-mix(in srgb,var(--jm-theme,#805216) 12%,white)}
+.gem-history-item>button:last-child{flex:none;color:#777}
+.gem-drawer-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}.gem-drawer-bottom>button{background:var(--jm-theme,#805216);color:white;border-radius:999px}.gem-drawer-bottom>div{border-radius:999px;background:#f3f3f5}
+.gem-recent{position:relative;z-index:3;display:flex;gap:6px;overflow-x:auto;flex:none;padding:4px 12px;scrollbar-width:none}.gem-recent:empty{display:none}
+.gem-recent .gem-history-item{flex:none;background:rgba(255,255,255,.78);border-radius:999px;max-width:190px}.gem-recent .gem-history-item button{font-size:12px;padding:6px 7px}
+.gem-voice-disclosure{font-size:10px;color:#484752;max-width:100%;background:#fff9;padding:3px 7px;border-radius:6px}
+.gem-btn[data-auto-speak][aria-pressed=true]{background:color-mix(in srgb,var(--jm-theme,#805216) 20%,white);color:var(--jm-theme,#805216)}
+.gem-auto-consent{display:flex;gap:5px;padding:5px 10px;background:#fffe;align-items:center;font-size:11px}.gem-auto-consent button{background:var(--jm-theme,#805216);color:#fff;border:0;border-radius:10px;padding:8px;flex:none}
+.gem-onboard-card{background:rgba(255,255,255,.9);padding:12px;max-width:90%;border-radius:16px}.gem-onboard-card button,.gem-onboard-card a{display:block;padding:8px;color:var(--jm-theme,#805216);background:transparent;border:1px solid currentColor;border-radius:10px;font:inherit;margin-top:4px}.gem-onboard-card [hidden],.gem-auto-consent[hidden]{display:none!important}
+@media(max-height:400px){.gem-shell[data-app="memory-jm"] .gem-top{padding:3px 8px}.gem-shell[data-app="memory-jm"] .gem-egg{width:56px}.gem-recent{padding-block:2px}.gem-drawer-nav button{padding-block:4px}}
+@media(prefers-reduced-motion:reduce){.gem-egg-vector,.gem-egg-vector .wing-left,.gem-egg-vector .wing-right,.jm-flight-carrier,.jm-flight-egg{animation:none!important}.jm-flight-carrier{transform:translateX(-50%)}.jm-flight-egg{transform:translate(-50%,-72%)}}
+
+/* Memory-only palette bridge: the actual parent theme supplies color values, never the scene. */
+.gem-shell[data-app="memory-jm"] .gem-top,.gem-shell[data-app="memory-jm"] .gem-bottom-nav{background-color:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.gem-shell[data-app="memory-jm"] :is(.gem-tools,.gem-history-item,.gem-identity strong,.gem-input-menu,.gem-file-card){border-color:var(--jm-edge,#d8c08a)}
+.gem-shell[data-app="memory-jm"] :is(.gem-tools .gem-btn,.gem-bottom-nav button,.gem-drawer-nav button,.gem-act-btn){color:var(--jm-theme,#805216)}
+.gem-shell[data-app="memory-jm"] :is(.gem-history-item button[aria-current=true],.gem-drawer-nav button[aria-pressed=true],.gem-btn[data-auto-speak][aria-pressed=true]){background:var(--jm-soft,#fff7df);color:var(--jm-theme,#805216)}
+.gem-shell[data-app="memory-jm"] .gem-msg.user{background:var(--jm-mid,#ecd29a);color:var(--jm-theme,#805216)}
+/* Keep disclosure readable without squeezing the action labels on small phones. */
+.gem-shell[data-app="memory-jm"] .gem-msg-actions{flex-wrap:wrap;align-items:center}
+.gem-shell[data-app="memory-jm"] .gem-msg-actions .gem-act-btn{white-space:nowrap;flex:none}
+.gem-shell[data-app="memory-jm"] .gem-voice-disclosure{order:10;flex:1 0 100%;white-space:normal;overflow-wrap:anywhere}
+.gem-shell[data-app="memory-jm"] .gem-panel .gem-btn-gold{background:var(--jm-theme,#805216);color:#fff;border-color:var(--jm-edge,#d8c08a)}
+.gem-shell[data-app="memory-jm"] .gem-panel button[aria-pressed=true]{background:var(--jm-soft,#fff7df);color:var(--jm-theme,#805216)}
+.gem-shell[data-app="memory-jm"] .gem-composer .gem-btn:not(.gem-send):not(.gem-plus):not([aria-pressed=true]){color:var(--jm-theme,#805216)}
