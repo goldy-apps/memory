@@ -19,7 +19,7 @@ const I18N={
 
 let lang = localStorage.getItem(LS_LANG) || 'zh';
 if(!I18N[lang]) lang='zh';
-let notes = load();
+let notes = []; // restored by the account-scoped transactional controller
 let editingId = null;
 let selectedTime = GoldyTime.local(new Date());
 let period = 'day';
@@ -172,3 +172,4 @@ window.GoldyOnboardingAdapter={
   restore:updateLanguage
 };
 updateLanguage(lang);
+

@@ -27,3 +27,23 @@
 .memory-dialog{color:var(--goldy-deep,#79521e);border-color:var(--goldy-edge,#d6b368)}
 body[data-memory-page=home] #memoryMe{max-width:680px;margin:0 auto;padding:8px 12px 12px}
 .recall-date svg{width:12px;height:12px;vertical-align:-2px;margin-right:3px;fill:none;stroke:currentColor;stroke-width:1.7}
+
+/* Stationary first/last are real siblings, not overlapping sticky overlays. */
+#memoryTimeline #memoryTimeRail.mt-rail{overflow:visible;scroll-snap-type:none;padding-inline:2px}
+#memoryTimeline #memoryTimeRail.mt-rail .go-card{flex:0 0 calc((100cqw - 28px)/7);width:calc((100cqw - 28px)/7)}
+#memoryTimeline #memoryTimeRail .memory-folder-middle{display:flex;align-items:center;flex:1;min-width:0;gap:4px;overflow-x:auto;overflow-y:hidden;padding:4px 0 6px;scrollbar-width:none;scroll-snap-type:x proximity;touch-action:pan-x pan-y}
+#memoryTimeline #memoryTimeRail .memory-folder-middle::-webkit-scrollbar{display:none}
+.memory-swipe-wrap{position:relative;overflow:hidden;border-radius:12px 12px 18px 12px}
+.memory-swipe-wrap .memory-recall-card{z-index:1;touch-action:pan-y;transition:transform .18s ease}
+.memory-swipe-wrap .memory-recall-card.swiping{transition:none}
+.memory-swipe-delete{position:absolute;right:0;top:0;bottom:0;width:96px;border:0;background:#bd454c;color:white;border-radius:0 12px 12px 0}
+.recall-content[role=button]{cursor:pointer}
+.memory-replica-control{font-size:11px;color:var(--goldy-deep,#79521e);background:transparent;border:0;text-decoration:underline}
+
+/* Explicit cloud action receipts; no separate data cache. */
+.memory-cloud-pending{width:100%;font-size:12px;line-height:1.4}
+.memory-cloud-pending[hidden]{display:none!important}
+.memory-cloud-state{font-size:12px;opacity:.85}
+.memory-cloud-pending-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
+.memory-cloud-pending-row>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.memory-cloud-pending-row>.btn{flex:none}
