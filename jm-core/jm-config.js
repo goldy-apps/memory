@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
 
-  const VERSION = '20261224-2121';
+  const VERSION = '20261224-2327';
   const CORE_ID = 'goldy-jm-autonomous-v1';
 
   // Hard security gate: strictly block all paid third-party LLM endpoints/providers.
@@ -27,8 +27,8 @@
   ]);
 
   const PERSONA = Object.freeze({
-    nameZh: 'JM（金耀自主智能）',
-    nameEn: 'JM (Goldy Autonomous Core)',
+    nameZh: 'Gem',
+    nameEn: 'Gem',
     brand: 'Goldy AI · 金耀智能',
     roleZh: 'AI记忆的自主智能伙伴：先用自主规则与记忆库精准办事，可选接入本地开源模型，绝不偷调任何收费第三方大模型。',
     roleEn: 'Autonomous companion for Goldy Memory: executes structured tasks with deterministic local rules and memory, optionally escalating to a local open-weight model, never calling paid third-party APIs.',

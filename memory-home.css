@@ -5,8 +5,8 @@ body[data-goldy-chrome-follow] main{padding-bottom:calc(var(--goldy-nav-space,45
 body[data-memory-page="home"][data-goldy-page-bg="preserve"]{background-color:var(--goldy-page-bg,#fff);background-image:var(--memory-scene-image,none);background-position:center top;background-size:100% 100%;background-repeat:no-repeat}
 body[data-memory-page="home"] main{max-width:none;width:100%;padding:0 0 calc(var(--goldy-nav-space,45px) + 12px);background:transparent!important}
 #magicHome{container-type:inline-size;margin:0!important;padding:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
-#magicHome .memory-scene{position:relative;width:100%;height:var(--scene-height,222.222vw);max-height:none;overflow:visible;background:none!important;border-radius:0}
-#memorySharedHome{display:block;position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+#magicHome .memory-scene{position:relative;width:100%;height:var(--scene-height,222.222vw);max-height:none;overflow:hidden;background:none!important;border-radius:0}
+#memorySharedHome{display:block;position:absolute;inset:0;width:100%;height:var(--scene-frame-height,100%);border:0;background:transparent}
 #goldy-release-version{position:static!important;background:transparent!important;border:0!important;box-shadow:none!important}
 
 #memorySharedStatus{position:absolute;top:8px;left:8px;right:8px;z-index:9;background:#fff;color:var(--gh-ink,#79521e);padding:8px;border-radius:8px;font-size:12px}

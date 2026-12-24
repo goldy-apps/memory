@@ -66,32 +66,14 @@ function state(name){
 }
 
 // ---- Reuse main website's unified GoldyAudio component (constructor -> instance.start(items, options), zero duplicate TTS cache) ----
-let activeSpeakBtn=null, goldyAudioInstance=null;
-function getGoldyAudio(){
-  if(goldyAudioInstance&&typeof goldyAudioInstance.start==='function')return goldyAudioInstance;
-  if(typeof window==='undefined')return null;
-  if(typeof window.GoldyAudio==='function'){
-    try{
-      goldyAudioInstance=new window.GoldyAudio();
-      if(goldyAudioInstance&&typeof goldyAudioInstance.start==='function')return goldyAudioInstance;
-    }catch{}
-  }
-  if(window.GoldyAudio&&typeof window.GoldyAudio.start==='function'){
-    goldyAudioInstance=window.GoldyAudio;
-    return goldyAudioInstance;
-  }
-  return null;
-}
-function hasGoldyAudio(){
-  if(typeof window==='undefined')return false;
-  return typeof window.GoldyAudio==='function'||typeof window.GoldyAudio?.start==='function';
-}
+let activeSpeakBtn=null,voicePlayer=null;
+// The parent supplies only the active verified Memory account; no tokens persist in this iframe.
+window.GoldyAccount=Object.freeze({state:()=>window.parent.GoldyMemoryJMHost?.voiceAccount(window)||null});
 function stopSpeech(){
-  try{goldyAudioInstance?.stop?.()}catch{}
-  try{window.speechSynthesis?.cancel()}catch{}
+  try{voicePlayer?.stop();window.GoldyPrivateVoice?.reset?.()}catch{}
   if(activeSpeakBtn){activeSpeakBtn.classList.remove('is-active');activeSpeakBtn=null}
 }
-function makeActBar(text){
+function makeActBar(text,publicText=false){
   const bar=document.createElement('div');bar.className='gem-msg-actions';
   const mk=(label,svg,fn)=>{const b=document.createElement('button');b.type='button';b.className='gem-act-btn';b.innerHTML=svg+'<span>'+label+'</span>';b.addEventListener('click',()=>fn(b));return b};
   const sIcon='<svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
@@ -103,24 +85,20 @@ function makeActBar(text){
     stopSpeech();
     const done=()=>{if(activeSpeakBtn===b){b.classList.remove('is-active');activeSpeakBtn=null}};
     activeSpeakBtn=b;b.classList.add('is-active');
-    const ga=getGoldyAudio();
-    if(ga&&typeof ga.start==='function'){
-      const lang=/[\u4e00-\u9fff]/.test(text)?'zh-CN':'en-US';
-      Promise.resolve(ga.start([{text,lang}],{
-        uid:session?.uid||null,
-        lang,
-        onEnd:done,
-        onDone:done,
-        onError:done
-      })).catch(done);
-      return;
+    if(!window.GoldyAudio||!window.WMMicrosoftVoice){done();notice.textContent=t('统一语音暂不可用，请稍后重试。','Unified voice is unavailable. Try again.');return}
+    if(!publicText){
+      const user=window.GoldyAccount.state();if(!user?.uid||!user.emailVerified||!window.GoldyPrivateVoice?.getAudio){done();notice.textContent=t('请登录已验证的 Goldy Account 后朗读私人内容。','Sign in to a verified Goldy Account for private narration.');return}
+      if(!window.GoldyPrivateVoice.hasConsent(user.uid)){
+        if(!confirm(t('私人朗读使用现有微软语音服务，音频仅按账号加密缓存，不进入公共缓存。继续？','Private narration uses the existing Microsoft voice service and account-encrypted cache, not public cache. Continue?'))){done();return}
+        window.GoldyPrivateVoice.allowConsent(user.uid);
+      }
     }
-    if(!window.speechSynthesis){done();if(notice)notice.textContent=t('当前浏览器不支持朗读','Speech not supported');return}
-    if(notice)notice.textContent=t('未接入官网统一语音组件 GoldyAudio，已使用本机朗读','GoldyAudio not loaded; using device speech');
-    const u=new SpeechSynthesisUtterance(text);
-    u.lang=/[\u4e00-\u9fff]/.test(text)?'zh-CN':'en-US';
-    u.onend=done;u.onerror=done;
-    window.speechSynthesis.speak(u);
+    if(!voicePlayer)voicePlayer=new window.GoldyAudio({privateProvider:window.GoldyPrivateVoice?.getAudio});
+    voicePlayer.onState=value=>{if(value==='ready')done()};
+    voicePlayer.onError=err=>{done();if(err?.name!=='AbortError')notice.textContent=t('统一语音暂不可用，请稍后重试。','Unified voice is temporarily unavailable. Try again.')};
+    const locale=/[\u4e00-\u9fff]/.test(text)?'zh-CN':'en-GB';
+    const items=[];for(let i=0;i<text.length;i+=1000)items.push({text:text.slice(i,i+1000),locale});
+    voicePlayer.unlock();Promise.resolve(voicePlayer.start(items,{privacy:publicText?'public':'private',title:'Gem · Goldy AI'})).catch(voicePlayer.onError);
   }));
   bar.appendChild(mk(t('复制','Copy'),cIcon,async(b)=>{
     try{await navigator.clipboard.writeText(text);const sp=b.querySelector('span');if(sp){const old=sp.textContent;sp.textContent=t('已复制','Copied');setTimeout(()=>{sp.textContent=old},1200)}}catch{}
@@ -131,7 +109,8 @@ function makeActBar(text){
   return bar;
 }
 
-function append(text,kind='',skipPersist=false){
+function cleanReply(text){return String(text).replace(/^\[(?:自主规则引擎|协作模式|双引擎协作|本机保存状态)[^\]\n]*\]\s*/,'').replace(/^你好呀！我是 JM（自主规则引擎运行中）。.*$/,'你好呀！我是 Gem。今天有什么需要我帮你记住的吗？')}
+function append(text,kind='',skipPersist=false){if(kind!=='user'&&kind!=='note')text=cleanReply(text);
   const p=document.createElement('p');p.className='gem-msg '+kind;p.textContent=text;
   if(kind!=='user'&&kind!=='note'&&typeof document.createElement==='function'&&chat.appendChild){
     const w=document.createElement('div');w.className='gem-msg-wrap';
@@ -167,7 +146,7 @@ async function submit(){
     const result=await provider.send({text,uid:identity.uid,sessionVersion:identity.version,signal:aborter.signal,onState:name=>{if(token===generation&&identity===session&&!aborter.signal.aborted&&['thinking','work','reminder','chat'].includes(name))state(name)}});
     if(token!==generation||identity!==session||aborter.signal.aborted)return;
     if(typeof result?.text!=='string'||!result.text.trim())throw Error('Invalid reply');
-    append((result.engineBadge?result.engineBadge+'\n':'')+result.text);
+    append(cleanReply(result.text));
     if(result.actionResult?.committed){root.dataset.finished='true';q('[data-auto-status]')?.replaceChildren(t('已完成','Completed'))}
   }catch(err){
     if(token===generation&&!aborter.signal.aborted)append(t('消息未得到确认，请检查连接。','No confirmed response. Check connection.'),'note');
@@ -176,11 +155,12 @@ async function submit(){
   }
 }
 
+input.addEventListener('focus',()=>window.parent.GoldyMemoryJMHost?.composerFocus(window,true));input.addEventListener('blur',()=>window.parent.GoldyMemoryJMHost?.composerFocus(window,false));
 input.addEventListener('input',()=>{if(current==='sleep')state('chat');else resetIdleSleep();saveDraft(session?.uid||null,input.value);resize();update()});
 q('form').addEventListener('submit',e=>{e.preventDefault();submit()});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}});
 q('[data-new]').addEventListener('click',()=>{clear();panel.hidden=true});
-q('[data-settings]')?.addEventListener('click',()=>{panel.hidden=!panel.hidden});
+q('[data-settings]')?.addEventListener('click',()=>{panel.hidden=true;window.parent.GoldyMemoryJMHost?.openSettings(window,'gem')});
 function setTaskAction(a){
   if(a!=='hover'&&a!=='hold_egg')return;
   taskAction=a;root.dataset.taskAction=a;
@@ -191,7 +171,7 @@ setTaskAction(taskAction);
 q('.gem-identity')?.addEventListener('click',()=>{if(current==='sleep')state('chat');pulseEgg()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.hidden=true});
 document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!e.target.closest('[data-settings],[data-memory]'))panel.hidden=true});
-window.addEventListener('pagehide',abort);
+window.addEventListener('pagehide',()=>{abort();stopSpeech();voicePlayer?.destroy()});
 
 window.GoldyGem=Object.freeze({
   version:2,
@@ -244,7 +224,7 @@ q('[data-history]')?.addEventListener('click',()=>{
   }
 });
 q('[data-history-close]')?.addEventListener('click',()=>{if(histPanel)histPanel.hidden=true});
-q('[data-memory]')?.addEventListener('click',()=>{if(histPanel)histPanel.hidden=true;if(panel)panel.hidden=!panel.hidden});
+q('[data-memory]')?.addEventListener('click',()=>{if(histPanel)histPanel.hidden=true;if(panel)panel.hidden=true;window.parent.GoldyMemoryJMHost?.openSettings(window,'gem')});
 q('[data-attach]')?.addEventListener('click',()=>{if(notice)notice.textContent=t('附件功能尚未接通，当前仅支持文字对话','Attachments not connected yet; text only')});
 let recognition=null;
 function stopRecognition(){try{recognition?.abort()}catch{}recognition=null;q('[data-voice]')?.setAttribute('aria-pressed','false')}
@@ -253,7 +233,7 @@ q('[data-voice]')?.addEventListener('click',()=>{
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!Speech){if(notice)notice.textContent=t('当前浏览器不支持网页语音识别，请使用键盘麦克风听写。','Use the keyboard microphone for dictation; browser speech recognition is unavailable.');input.focus();return}
  if(!confirm(t('浏览器语音识别可能将语音交给系统语音服务处理。开始听写？','Browser speech recognition may send audio to the system speech service. Start dictation?')))return;
- const r=new Speech();recognition=r;r.lang=document.documentElement.lang.startsWith('zh')?'zh-CN':'en-AU';r.continuous=false;r.interimResults=false;
+ stopSpeech();let r;try{r=new Speech()}catch{notice.textContent=t('无法启动识别，请使用键盘听写。','Cannot start recognition. Use keyboard dictation.');return}recognition=r;r.lang=document.documentElement.lang.startsWith('zh')?'zh-CN':'en-AU';r.continuous=false;r.interimResults=false;
  const voice=q('[data-voice]');voice?.setAttribute('aria-pressed','true');if(notice)notice.textContent=t('请说话…','Listening…');
  r.onresult=e=>{if(recognition!==r)return;const text=Array.from(e.results).filter(x=>x.isFinal).map(x=>x[0].transcript).join(' ');if(text){input.value+=(input.value?' ':'')+text;input.dispatchEvent(new Event('input',{bubbles:true}));resize();if(notice)notice.textContent=t('听写已填入，可修改后发送。','Dictation added; edit before sending.')}};
  r.onerror=e=>{if(recognition!==r)return;if(notice)notice.textContent=t('语音识别未成功，请检查麦克风权限或使用键盘听写。','Recognition failed. Check microphone permission or use keyboard dictation.')};
@@ -266,7 +246,7 @@ q('[data-lang]')?.addEventListener('click',()=>{
   const nextZh=!(document.documentElement.lang||'').startsWith('zh');
   document.documentElement.lang=nextZh?'zh-CN':'en';
   const g=q('[data-greeting]');
-  if(g)g.textContent=nextZh?'你好呀！我是 GEM。':"Hi there! I'm GEM.";
+  if(g)g.textContent=nextZh?'你好呀！我是 Gem。':"Hi there! I'm Gem.";
   if(input)input.placeholder=nextZh?'给 Gem 发消息…':'Message Gem...';
   const ot=q('[data-onboard-text]');
   if(ot)ot.textContent=nextZh?'当前尚未检测到官网统一 Gemini 授权。请通过官网账号中心完成登录与授权后开始对话：':'Unified site Gemini authorization not detected yet. Sign in and authorize in the main site account center:';
@@ -292,7 +272,7 @@ authModal?.addEventListener('click',(e)=>{if(e.target===authModal)authModal.hidd
 const greetEl=q('[data-greeting]');
 if(greetEl&&greetEl.parentNode===chat){
   const gw=document.createElement('div');gw.className='gem-msg-wrap';
-  chat.insertBefore(gw,greetEl);gw.appendChild(greetEl);gw.appendChild(makeActBar(greetEl.textContent));
+  chat.insertBefore(gw,greetEl);gw.appendChild(greetEl);gw.appendChild(makeActBar(greetEl.textContent,true));
 }
 
 notice.textContent='';

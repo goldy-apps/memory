@@ -626,3 +626,10 @@ html:has(.gem-shell[data-app="memory-jm"]),body:has(.gem-shell[data-app="memory-
 html[data-gem-keyboard] .gem-bottom-nav{display:none!important}
 html[data-gem-keyboard] .gem-composer{margin-bottom:0!important}
 .gem-mic[aria-pressed=true]{color:#b53536!important}
+
+/* Only composer and chat surface; nav dimensions/styles remain unchanged. */
+.gem-shell[data-app="memory-jm"] .gem-composer{margin:0 max(10px,env(safe-area-inset-right)) 5px max(10px,env(safe-area-inset-left));min-height:54px}
+.gem-shell[data-app="memory-jm"] .gem-composer textarea{padding:10px 3px!important;line-height:22px!important}
+html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bottom:0!important;padding-bottom:3px!important}
+.gem-shell[data-app="memory-jm"] .gem-msg.user{background:color-mix(in srgb,var(--jm-theme,#805216) 15%,white);color:var(--jm-theme,#805216)}
+.gem-shell[data-app="memory-jm"] .gem-send{background:var(--jm-theme,#805216)!important}

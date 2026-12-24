@@ -11,16 +11,17 @@
   }
   function install(win) {
     const doc=win.document, html=doc.documentElement, vv=win.visualViewport;
-    let scheduled=0;
+    let scheduled=0,focus=false,restingHeight=win.innerHeight;
     function update(){
       scheduled=0;
       const g=geometry(vv,win.innerWidth,win.innerHeight);
       const p=(key,value)=>html.style.setProperty(key,value+'px');
       p('--memory-vv-top',g.top);p('--memory-vv-left',g.left);
       p('--memory-vv-height',g.height);p('--memory-vv-width',g.width);
-      p('--memory-guide-inset',g.guideInset);const frame=doc.querySelector('.memory-jm-frame');if(frame){try{const child=frame.contentDocument;const active=child?.activeElement?.tagName==='TEXTAREA';child?.documentElement.toggleAttribute('data-gem-keyboard',!!active&&win.innerHeight-g.height>90)}catch{}}
+      p('--memory-guide-inset',g.guideInset);if(!focus)restingHeight=Math.max(g.height,win.innerHeight);const frame=doc.querySelector?.('.memory-jm-frame');if(frame){try{const child=frame.contentDocument;const active=focus||child?.activeElement?.tagName==='TEXTAREA';child?.documentElement.toggleAttribute('data-gem-keyboard',!!active&&Math.max(restingHeight,win.innerHeight)-g.height>90)}catch{}}
     }
     function schedule(){if(!scheduled)scheduled=win.requestAnimationFrame(update)}
+    win.GoldyMemoryViewportFocus=active=>{if(active&&!focus)restingHeight=Math.max(geometry(vv,win.innerWidth,win.innerHeight).height,win.innerHeight,restingHeight);focus=active;schedule()};
     win.addEventListener('resize',schedule,{passive:true});
     win.addEventListener('orientationchange',schedule,{passive:true});
     win.addEventListener('pageshow',schedule);

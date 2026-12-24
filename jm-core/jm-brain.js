@@ -75,16 +75,16 @@
           reply.model = status.model;
           reply.isLLM = status.llmAvailable;
           reply.text = zh
-            ? `我是 ${Config.PERSONA.nameZh}（版本 ${Config.VERSION}）。当前运行引擎：${status.llmAvailable ? `${status.runtime}/${status.model}（本地开源权重）` : '自主规则引擎（未接入本地大模型，零第三方付费调用）'}。`
-            : `I am ${Config.PERSONA.nameEn} (v${Config.VERSION}). Active engine: ${status.llmAvailable ? `${status.runtime}/${status.model} (local open-weight)` : 'rule-engine (no local LLM mounted, zero paid APIs)'}.`;
+            ? '我是 Gem，你的记忆小助手。可以帮你记事、整理待办和提醒。'
+            : 'I’m Gem, your memory companion. I can help with notes, to-dos and reminders.';
           return finalize(reply, text, startedAt);
         }
 
         // 3. Greeting
         if (intentInfo.intent === 'greeting') {
           reply.text = zh
-            ? `你好呀！我是 JM（自主规则引擎运行中）。你可以让我新建记事、待办、提醒、查询历史记忆，或者直接教我新规则和纠错 ✨`
-            : `Hi! I'm JM (running on the autonomous rule-engine). I can create notes, todos, reminders, search memory, or learn rules and corrections you teach me.`;
+            ? '你好呀！今天有什么想和我聊的，或者需要我帮你记住的吗？'
+            : 'Hi! What would you like to talk about or remember today?';
           return finalize(reply, text, startedAt);
         }
 
@@ -213,13 +213,13 @@
           reply.model = 'builtin-rules-v1';
           reply.isLLM = false;
           reply.text = zh
-            ? `这个问题超出了自主规则引擎的确定性范围，且当前未接入本地开源大模型（原因：${llmRes.reason || 'no_local_model_configured'}）。按零收费原则，我不会转向 Gemini/ChatGPT 等收费 API。你可以给我更明确的任务指令（如新建记事/提醒/待办/总结/检查），或按说明文档接入本地 Ollama。`
-            : `This open-ended query is beyond the deterministic rule engine and no local open-weight model is mounted (${llmRes.reason || 'no_local_model_configured'}). By zero-paid-API policy, I will not fall back to Gemini/ChatGPT.`;
+            ? '这个问题我现在还没有把握回答好。你可以告诉我更多细节，或在设置中选择 Gemini 协作。'
+            : 'I’m not sure I can answer that well yet. Tell me a bit more, or select Gemini collaboration in settings.';
         }
         return finalize(reply, text, startedAt);
       } catch (err) {
         reply.ok = false;
-        reply.text = zh ? `执行出错：${err?.message || err}` : `Execution error: ${err?.message || err}`;
+        reply.text = zh ? '这次没能完成，请稍后再试。' : 'I couldn’t finish that. Please try again.';
         return finalize(reply, text, startedAt);
       }
     }

@@ -11,7 +11,7 @@
 .memory-recall-search{margin:4px 0 8px}
 .memory-recall-search input{width:100%;border:1px solid var(--goldy-edge,#d6b368);border-radius:9px;padding:8px;font-size:16px;background:#fff}
 .memory-recall-list{display:flex;flex-direction:column;gap:10px}
-#memoryImportant .memory-recall-card{--recall-height:220px;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:0;position:relative;width:100%;height:var(--recall-height);min-height:var(--recall-height);max-height:var(--recall-height);padding:12px 10px 6px;margin:0;overflow:hidden;background:linear-gradient(155deg,#fffef9,#fff9e8);border:1px solid #eadcba;border-radius:12px 12px 18px 12px;box-shadow:0 3px 9px #b9a16a22;color:var(--goldy-deep,#826f48)}
+:is(#memoryImportant,#noteList,#memoryAngelContent) .memory-recall-card{--recall-height:220px;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:0;position:relative;width:100%;height:var(--recall-height);min-height:var(--recall-height);max-height:var(--recall-height);padding:12px 10px 6px;margin:0;overflow:hidden;background:linear-gradient(155deg,#fffef9,#fff9e8);border:1px solid #eadcba;border-radius:12px 12px 18px 12px;box-shadow:0 3px 9px #b9a16a22;color:var(--goldy-deep,#826f48)}
 .recall-content{flex:1 1 0;min-height:0;overflow:hidden;margin-top:20px;background:repeating-linear-gradient(transparent 0,transparent 24px,#e4d9b766 24px,#e4d9b766 25px)}
 .recall-text{font-size:14px;line-height:25px;white-space:pre-wrap;overflow-wrap:anywhere;color:#826f48}
 .recall-footer{height:32px;flex:0 0 32px;display:flex;align-items:center;gap:2px;border-top:1px solid #e4d9b766;white-space:nowrap;min-width:0}
@@ -19,7 +19,7 @@
 .recall-icon,.recall-more{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--goldy-deep,#94516e);padding:2px;flex:none;min-width:25px;height:30px;cursor:pointer}
 .recall-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .recall-more{font-size:12px;padding:2px 3px}
-#memoryImportant .recall-star{position:absolute;right:8px;top:4px;width:42px;height:26px;isolation:isolate}
+:is(#memoryImportant,#noteList,#memoryAngelContent) .recall-star{position:absolute;right:8px;top:4px;width:42px;height:26px;isolation:isolate}
 .recall-star>svg{position:relative;z-index:1}
 .recall-star[aria-pressed=true]>svg{fill:#ffd765;stroke:#be9a43}
 .recall-star .recall-cloud{position:absolute;inset:0;opacity:.55;pointer-events:none}
