@@ -20,7 +20,7 @@ body[data-goldy-header-app="memory"] header:has(#goldy-onboarding),body[data-gol
 .memory-angel-gallery .goldy-cal-choice[aria-pressed=true]::after{content:'✓';position:absolute;right:6px;top:6px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--ga-ink);color:white}
 .memory-angel-gallery .goldy-portrait{display:flex;align-items:flex-end;justify-content:center;width:100%;height:clamp(110px,37vw,165px);min-width:0}
 .memory-angel-gallery .goldy-portrait img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:center bottom}
-.memory-angel-gallery .goldy-portrait[data-kind=scene] img{width:100%;object-fit:cover;border-radius:8px}
+.memory-angel-gallery .goldy-portrait[data-kind=scene] img{width:100%;height:100%;object-fit:contain;object-position:center;border-radius:8px}
 #noteList .memory-swipe-wrap{margin:6px 0}
 #goldy-coachmark:has(.memory-account-signed){position:fixed!important;top:calc(var(--memory-vv-top,0px) + max(12px,8vh))!important;bottom:auto!important;left:calc(var(--memory-vv-left,0px) + var(--memory-vv-width,100vw)/2)!important;right:auto!important;margin:0!important;transform:translateX(-50%)!important;max-width:calc(var(--memory-vv-width,100vw) - 24px)!important;max-height:calc(var(--memory-vv-height,100vh) - max(12px,8vh) - 12px)!important;overflow:auto}
 .memory-account-signed{text-align:center;display:flex!important;flex-direction:column;align-items:center;gap:10px}
@@ -53,3 +53,13 @@ body[data-memory-page=home] #memoryAngelContent{padding-bottom:calc(var(--goldy-
 html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] nav#memory-nav[data-goldy-main-nav],
 html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] nav#memory-nav[data-goldy-main-nav]::before,
 html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] nav#memory-nav[data-goldy-main-nav]::after{background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-top-color:transparent!important;box-shadow:none!important}
+
+/* Scope transparency to the real My page header, never onboarding samples or other pages. */
+html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header,
+html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header > [data-goldy-header-anchor],
+html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header #goldy-onboarding.goldy-header-controls,
+html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header #goldy-onboarding.goldy-header-controls::before,
+html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header #goldy-onboarding.goldy-header-controls::after{background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;mask-image:none!important;-webkit-mask-image:none!important}
+
+.memory-gemini-binding .memory-binding-actions{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+.memory-gemini-binding .memory-binding-actions>button{box-sizing:border-box;width:100%;min-width:0;overflow-wrap:anywhere}

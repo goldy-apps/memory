@@ -15,3 +15,7 @@ body[data-memory-page="home"] main{max-width:none;width:100%;padding:0 0 calc(va
 
 /* Full-screen My background uses the existing selected angel scene, never a new image. */
 body[data-memory-page="home"][data-goldy-page-bg="preserve"]{min-height:100dvh}
+
+ /* My uses the genuine selected scene as its full viewport canvas, including safe-area pixels. */
+html[data-memory-page="home"]{background-color:transparent!important;background-image:var(--memory-scene-image,url('/memory/angel-home/assets/v39-scene-forest-stairs.webp'))!important;background-repeat:no-repeat!important;background-position:center top!important;background-size:100% 100%!important;background-attachment:fixed!important;min-height:100%}
+html[data-memory-page="home"] body[data-memory-page="home"][data-goldy-page-bg="preserve"]{background:transparent!important;min-height:100dvh}
