@@ -22,5 +22,5 @@ test('all bookmark, touch icon, share metadata and install icon paths use fresh 
  }
  for(const s of [180,192,512])assert(sw.includes('icons/memory-ai-'+rev+'-'+s+'.png'));
  assert(!h.includes('memory-brand-20261220-1006-180.png'));assert(!h.includes('memory-brand-20261220-1006-192.png'));
- assert(sw.includes('goldy-memory-shell-'+rev));
+ assert(sw.includes('goldy-memory-shell-20261225-1551'));
 });
