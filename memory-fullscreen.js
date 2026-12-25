@@ -28,18 +28,7 @@
     win.addEventListener('pageshow',syncCanvasTint);
     syncCanvasTint();
 
-  const header=doc.querySelector('body>header');
-  function measureHeader(){
-    if(html.dataset.memoryPage!=='home'||html.dataset.memoryGemOpen==='true'||!header)return;
-    const value=Math.max(0,Math.ceil(header.getBoundingClientRect().bottom-html.getBoundingClientRect().top))+'px';
-    if(html.style.getPropertyValue('--memory-home-header-bottom')!==value)html.style.setProperty('--memory-home-header-bottom',value);
-  }
-  if(header&&typeof ResizeObserver==='function'){const observer=new ResizeObserver(measureHeader);try{observer.observe(header,{box:'border-box'})}catch{observer.observe(header)}}
-  new MutationObserver(measureHeader).observe(html,{attributes:true,attributeFilter:['data-memory-page','data-memory-gem-open','style']});
-  for(const name of ['resize','orientationchange','pageshow'])win.addEventListener(name,measureHeader,{passive:true});
-  vv?.addEventListener('resize',measureHeader,{passive:true});
   win.GoldyMemoryFullscreenResetScroll=()=>{const main=doc.querySelector('body>main[data-memory-fullscreen-scroll]');if(main)main.scrollTop=0;if(doc.body)doc.body.scrollTop=0;win.scrollTo(0,0)};
-  measureHeader();
  }
  if(typeof module!=='undefined'&&module.exports)module.exports={install};else install(root);
 })(typeof window!=='undefined'?window:globalThis);

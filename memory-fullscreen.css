@@ -30,31 +30,23 @@ html:root[data-memory-gem-open="true"][data-memory-keyboard] body>.memory-jm-fra
 }
 html:root[data-memory-gem-open="true"] body>.memory-jm-frame[hidden]{display:none!important}
 
-/* Like English Home: root / outer body stay stationary; dedicated foreground main scrolls. */
+/* Like the verified English Me page: header and content are in the same
+   foreground flow. Root owns the stationary background, body scrolls.
+   There is no clipping boundary at the transparent header's bottom. */
 html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]),
 html:root[data-memory-gem-open="true"]{overflow:hidden;overscroll-behavior:none}
 html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]) body{
- height:100%!important;min-height:0!important;overflow-x:hidden!important;overflow-y:hidden!important;
- overscroll-behavior:none;
+ height:100%!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
 }
 html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]) body>main[data-memory-fullscreen-scroll]{
- /* English Home's v48-scroll fills the viewport. The initial content keeps
-    its measured clearance via padding, not a clipping boundary. */
- position:absolute!important;inset:0!important;
- padding-top:var(--memory-home-header-bottom,calc(70px + var(--memory-safe-top,0px)))!important;
- height:auto!important;min-height:0!important;max-height:none!important;
- overflow-x:hidden!important;overflow-y:auto!important;
- overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
- background:transparent!important;
+ position:relative!important;inset:auto!important;
+ padding-top:0!important;height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;background:transparent!important;
 }
 html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]) body>header{
- position:relative;z-index:40;pointer-events:none!important;
+ position:relative;z-index:40;pointer-events:auto!important;
  padding-top:max(env(safe-area-inset-top,0px),var(--memory-safe-top,0px));
-}
-/* Transparent overlay must not intercept a gesture on the scene. Real
-   controls remain clickable and keyboard-accessible, including the header menu. */
-html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]) body>header :is(button,a,input,select,textarea,label,[role="button"]){
- pointer-events:auto!important;
 }
 /* The one host sky must not expose foreground contents of the page underneath Gem.
    Keep its DOM, geometry, session and drafts intact; hiding the whole foreground
