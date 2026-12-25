@@ -43,3 +43,10 @@ test('restored conversation greeting scrolls to the top while actual new replies
  assert.match(gem,/chat.scrollTop=chat.scrollHeight/);
  assert.match(gcss,/\.gem-panel\{top:calc\(var\(--gem-header-bottom/);
 });
+
+test('retired forest thumbnail is removed physically and both supported resolver keys use current image',()=>{
+ const comps=read('angel-home/snapshot/wm-companions.js');const a=comps.indexOf('const scenes='),b=comps.indexOf('const LEGACY_ANGEL=',a);const c={};vm.createContext(c);vm.runInContext(comps.slice(a,b)+';globalThis.resolve=sceneFile',c);
+ assert.equal(c.resolve('forest-stairs',true),'v39-scene-forest-stairs.webp');assert.equal(c.resolve('forest-stairs',false),'v39-scene-forest-stairs.webp');assert.equal(c.resolve('coast-stairs',true),'v39-scene-coast-stairs-thumb.webp');
+ assert.match(media,/"v39-scene-forest-stairs-thumb.webp":"v39-scene-forest-stairs.webp\?v=20261214-1713"/);
+ assert.equal(fs.existsSync(path.join(__dirname,'angel-home/assets/v39-scene-forest-stairs-thumb.webp')),false);
+});

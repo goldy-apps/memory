@@ -1,1 +1,2 @@
 angel-home/assets/v39-scene-forest-stairs-legacy.webp
+angel-home/assets/v39-scene-forest-stairs-thumb.webp
