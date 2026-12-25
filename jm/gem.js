@@ -178,7 +178,7 @@ function append(text,kind='',skipPersist=false){if(kind!=='user'&&kind!=='note')
   return p.parentNode?.querySelector?.('[data-speak]')||null;
 }
 function resize(){input.style.height='42px';input.style.height=Math.min(128,Math.max(42,input.scrollHeight))+'px'} // The memory composer keeps a stable height; long input scrolls.
-function update(){input.disabled=!preview&&!verifiedCaps.has('text');send.disabled=!input.value.trim()||(!preview&&!verifiedCaps.has('text'))||!!controller||storeInvalid;syncEngine()}
+function update(){input.disabled=!preview&&!session;send.disabled=!input.value.trim()||(!preview&&!verifiedCaps.has('text'))||!!controller||storeInvalid;syncEngine()}
 function abort(){generation++;delete root.dataset.finished;safeClear(idleTimer);safeClear(wakeTimer);safeClear(eggTimer);safeClear(autoSleepTimer);safeClear(seqTimer1);safeClear(seqTimer2);safeClear(idleMotionTimer);safeClear(flightTimer);delete root.dataset.flight;if(controller)controller.abort();controller=null;update()}
 function syncOnboardCard(){const ready=verifiedCaps.has('text');root.dataset.bound=String(ready);const oc=q('[data-onboard-card]');if(oc)oc.hidden=preview||!session||readStored(session.uid,'goldy.memory.jm.onboard.v1:'+session.uid,'')==='1'||!!activeThread()?.messages?.length}
 function clear(){abort();stopSpeech();chat.querySelectorAll('.gem-msg,.gem-msg-wrap').forEach(x=>{if(!x.querySelector?.('[data-greeting]'))x.remove()});syncOnboardCard();state('chat');chat.scrollTop=0;notice.textContent=''}
@@ -198,7 +198,7 @@ function renderThreads(){
  list(q('[data-history-list]'),rows.filter(row=>!term||(row.title||'').toLowerCase().includes(term)||row.messages.some(m=>typeof m?.text==='string'&&m.text.toLowerCase().includes(term))));list(q('[data-recent]'),rows);
 }
 async function submit(){
-  const text=input.value.trim();if(!text||send.disabled)return;const submittedThread=conversationId;
+  const text=input.value.trim();if(!text||send.disabled||window.GoldyGemInput?.canSubmit?.()===false)return;const submittedThread=conversationId;
   if(!preview&&(!provider||!session||!verifiedCaps.has('text')))return;
   if(!preview&&!recordMsg(text,'user')){saveDraft(session.uid,input.value);notice.textContent=t('本机对话尚未保存，草稿保留，请先恢复存储后再发送。','Chat not yet saved locally. Draft retained; restore storage before sending.');return}
   append(text,'user',!preview);input.value='';saveDraft(session?.uid||null,'');resize();
