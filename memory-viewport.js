@@ -15,6 +15,7 @@
     function update(){
       scheduled=0;
       const g=geometry(vv,win.innerWidth,win.innerHeight);
+      const keyboard=focus&&Math.max(restingHeight,win.innerHeight)-g.height>90;html.toggleAttribute('data-memory-keyboard',keyboard);
       const p=(key,value)=>html.style.setProperty(key,value+'px');
       p('--memory-vv-top',g.top);p('--memory-vv-left',g.left);
       p('--memory-vv-height',g.height);p('--memory-vv-width',g.width);

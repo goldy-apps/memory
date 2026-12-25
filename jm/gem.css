@@ -697,3 +697,8 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 
 /* The dropdown starts after the real header (including a physical safe inset), not a hard-coded Y offset. */
 .gem-shell[data-app="memory-jm"] .gem-panel{top:calc(var(--gem-header-bottom,120px) + 4px);max-height:calc(100% - var(--gem-header-bottom,120px) - 12px)}
+
+/* Do not add any glow around the existing egg asset. */
+.gem-shell[data-app="memory-jm"] .gem-egg,.gem-shell[data-app="memory-jm"] .egg-hd-img,.gem-shell[data-app="memory-jm"] .jm-flight-egg{filter:none!important;box-shadow:none!important}
+.gem-shell[data-app="memory-jm"] .gem-egg::before,.gem-shell[data-app="memory-jm"] .gem-egg::after{content:none!important}
+.gem-shell[data-app="memory-jm"] .gem-top,.gem-shell[data-app="memory-jm"] .gem-identity strong{background:transparent!important}
