@@ -15,11 +15,17 @@
     function update(){
       scheduled=0;
       const g=geometry(vv,win.innerWidth,win.innerHeight);
-      const keyboard=focus&&Math.max(restingHeight,win.innerHeight)-g.height>90;html.toggleAttribute('data-memory-keyboard',keyboard);
+      const frame=doc.querySelector?.('.memory-jm-frame');
+      // Child focus is the secondary signal if a host focus notification is
+      // delayed; a chrome/zoom-only visualViewport change is not a keyboard.
+      let childEditing=false;
+      try{childEditing=frame?.contentDocument?.activeElement?.matches?.('textarea,input:not([type=button]):not([type=checkbox]):not([type=file]),[contenteditable=true]')===true}catch{}
+      const editing=focus||childEditing;
+      const keyboard=editing&&(!Number.isFinite(vv?.scale)||Math.abs(vv.scale-1)<0.01)&&Math.max(restingHeight,win.innerHeight)-g.height>90;html.toggleAttribute('data-memory-keyboard',keyboard);
       const p=(key,value)=>html.style.setProperty(key,value+'px');
       p('--memory-vv-top',g.top);p('--memory-vv-left',g.left);
       p('--memory-vv-height',g.height);p('--memory-vv-width',g.width);
-      p('--memory-guide-inset',g.guideInset);if(!focus)restingHeight=Math.max(g.height,win.innerHeight);const frame=doc.querySelector?.('.memory-jm-frame');if(frame){try{const child=frame.contentDocument;const safe=win.getComputedStyle(html);child?.documentElement.setAttribute('data-memory-parent-canvas','true');child?.documentElement.style.setProperty('--jm-parent-safe-top',safe.getPropertyValue('--memory-safe-top').trim()||'0px');child?.documentElement.style.setProperty('--jm-parent-safe-bottom',safe.getPropertyValue('--memory-safe-bottom').trim()||'0px');const active=focus||child?.activeElement?.tagName==='TEXTAREA';child?.documentElement.toggleAttribute('data-gem-keyboard',!!active&&Math.max(restingHeight,win.innerHeight)-g.height>90)}catch{}}
+      p('--memory-guide-inset',g.guideInset);if(!editing)restingHeight=Math.max(g.height,win.innerHeight);if(frame){try{const child=frame.contentDocument;const safe=win.getComputedStyle(html);child?.documentElement.setAttribute('data-memory-parent-canvas','true');child?.documentElement.style.setProperty('--jm-parent-safe-top',safe.getPropertyValue('--memory-safe-top').trim()||'0px');child?.documentElement.style.setProperty('--jm-parent-safe-bottom',safe.getPropertyValue('--memory-safe-bottom').trim()||'0px');child?.documentElement.setAttribute('data-memory-host-nav','true');const nav=doc.getElementById?.('memory-nav');const navSize=nav?.getBoundingClientRect().height||0;child?.documentElement.style.setProperty('--jm-host-nav-space',keyboard?'0px':navSize>0?navSize+'px':safe.getPropertyValue('--goldy-nav-height').trim()||'0px');child?.documentElement.toggleAttribute('data-gem-keyboard',keyboard)}catch{}}
     }
     function schedule(){if(!scheduled)scheduled=win.requestAnimationFrame(update)}
     win.GoldyMemoryViewportFocus=active=>{if(active&&!focus)restingHeight=Math.max(geometry(vv,win.innerWidth,win.innerHeight).height,win.innerHeight,restingHeight);focus=active;schedule()};
