@@ -94,7 +94,7 @@
           model: 'unavailable',
           isLLM: false,
           engineBadge: '[协作模式未连接: 缺少官网 Gemini 授权]',
-          text: Rules.isZh(text) ? 'Gemini 还没连接。你可以先选择杰米，或在设置里绑定 Gemini 后再试。' : 'Gemini isn’t connected yet. You can choose Jamie, or link Gemini in settings and try again.',
+          text: Rules.isZh(text) ? 'Gemini 还没连接。你可以先选择 Gem，或在设置里绑定 Gemini 后再试。' : 'Gemini isn’t connected yet. You can choose Gem, or link Gemini in settings and try again.',
           actionResult: null,
           latencyMs: Date.now() - startedAt,
         };
@@ -108,7 +108,7 @@
         return {...res,hybridMode:'gemini-collab',engine:'gemini-memory-tool',collaboratedWith:'local-memory-store'};
       }
       const systemHint = [
-        '你在当前对话中的名字是 Gemini。杰米是另一个独立的本地助手，不要混称，也不要自称内部技术代号或使用技术身份介绍。',
+        '你在当前对话中的名字是 Gemini。Gem 是另一个独立的本地助手，不要混称，也不要自称内部技术代号或使用技术身份介绍。',
         '说话像自然的对话伙伴：普通问候直接友好回应，后续直接回答用户，不机械重复自我介绍、固定客套话或每条都报名字。只有用户明确询问你的姓名或身份时，才简洁、准确地说你是 Gemini。',
         '使用用户当前消息的语言自然回答（中文保持自然中文，英文使用自然英文）；不要夹带身份介绍，除非用户明确询问。',
         '不要宣称已保存、修改或删除任何记录；只有应用本地事务结果可以确认。',

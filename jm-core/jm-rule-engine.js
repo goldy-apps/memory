@@ -86,7 +86,7 @@
     const s = String(input || '').trim();
     const no = { action: null, content: '', reason: 'explicit_command_required' };
     if (!s || /删除全部|清空所有|批量删除|删除所有|delete all|wipe all|erase all/i.test(s)) return no;
-    const command = s.replace(/^(?:(?:JM|珍宝|杰米娜|杰米|Gemini)[,，、\s]+)?(?:(?:请|麻烦)\s*)?(?:(?:帮我|替我|给我)\s*)?/i,'').replace(/^please\s+/i,'');
+    const command = s.replace(/^(?:(?:JM|珍宝|杰米娜|杰米|Gemini|Gem)[,，、\s]+)?(?:(?:请|麻烦)\s*)?(?:(?:帮我|替我|给我)\s*)?/i,'').replace(/^please\s+/i,'');
     let m, action, rest;
     const patterns = [
       ['create_reminder', /^(?:提醒我|(?:新建|创建|添加|设置|设个|定个|加个|保存|写|记|建)(?:一个|一条|个|条)?提醒|(?:create|add|set|save)\s+(?:a\s+)?reminder\b|remind\s+me(?:\s+to)?\b)/i],
