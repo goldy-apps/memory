@@ -34,7 +34,7 @@ body[data-goldy-shared-home] #home-stage #home-view #goldy-home-skills{pointer-e
 html:root body[data-goldy-shared-home="memory"][data-goldy-english-surface="home"] #home-stage #home-view #goldy-home-skills{width:min(96%,440px)!important;display:grid;grid-template-columns:none!important;grid-template-rows:clamp(47px,13cqw,65px);grid-auto-flow:column;grid-auto-columns:calc((100% - 6 * var(--memory-card-gap))/7);--memory-card-gap:clamp(3px,.9cqw,5px);gap:var(--memory-card-gap);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x pan-y;padding:5px 0 7px;box-sizing:border-box;scroll-snap-type:x proximity}
 #goldy-home-skills::-webkit-scrollbar{display:none}
 html:root body[data-goldy-shared-home="memory"] #home-stage #goldy-home-orbit .go-card{background:color-mix(in srgb,var(--go-light) 48%,transparent)!important;box-shadow:none!important}
-html:root body[data-goldy-shared-home="memory"] #home-stage #goldy-home-orbit .go-card[aria-current="true"]{background:var(--go-ink)!important;color:white!important;box-shadow:none!important;border-color:var(--go-ink)!important}
+html:root body[data-goldy-shared-home="memory"] #home-stage #goldy-home-orbit .go-card[aria-current="true"]{background:var(--go-edge,#e9c584)!important;color:var(--go-ink,#79521e)!important;box-shadow:none!important;border-color:var(--go-ink)!important}
 html:root body[data-goldy-shared-home="memory"] #home-stage #goldy-home-orbit .go-card[aria-current="true"]::after{content:none!important}
 html:root body[data-goldy-shared-home="memory"] #home-stage #goldy-home-skills:not([data-goldy-editing]) .memory-angel-tile .go-card{animation:memory-card-float 4.8s ease-in-out infinite}
 html:root body[data-goldy-shared-home="memory"] #home-stage #goldy-home-skills:not([data-goldy-editing]) .memory-angel-tile:nth-child(even) .go-card{animation-delay:-2.4s}
@@ -47,11 +47,13 @@ html:root body[data-goldy-shared-home="memory"] #home-stage #goldy-home-skills:n
 #goldy-home-skills .memory-angel-tile .go-card svg{width:clamp(17px,5cqw,23px);height:clamp(17px,5cqw,23px)}
 #goldy-home-skills[data-goldy-editing] .memory-angel-tile .go-card{touch-action:none;cursor:grab}
 #goldy-home-skills .memory-angel-tile[data-dragging]{z-index:4;opacity:.9;pointer-events:none;translate:var(--memory-drag-x,0px) 0}
-html:root body[data-goldy-shared-home="memory"] #home-stage #home-view #goldy-home-skills .memory-angel-tile .go-card[aria-current=true]{border:1px solid var(--go-ink)!important;background:var(--go-ink)!important;color:white!important;box-shadow:none!important}
+html:root body[data-goldy-shared-home="memory"] #home-stage #home-view #goldy-home-skills .memory-angel-tile .go-card[aria-current=true]{border:1px solid var(--go-ink)!important;background:var(--go-edge,#e9c584)!important;color:var(--go-ink,#79521e)!important;box-shadow:none!important}
+html:root body[data-goldy-shared-home="memory"] #home-stage :is(#goldy-home-orbit,#goldy-home-skills) .go-card[aria-current=true] :is(.go-label,svg){color:var(--go-ink,#79521e)!important}
 #goldy-home-skills[data-goldy-editing] .go-card{animation:memory-angel-jiggle .24s ease-in-out infinite alternate}
 #goldy-home-skills[data-goldy-editing] .memory-angel-tile:nth-child(even) .go-card{animation-delay:-.12s}
 @keyframes memory-angel-jiggle{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
-@media(prefers-reduced-motion:reduce){#goldy-home-skills[data-goldy-editing] .go-card{animation:none}}
+@media(prefers-reduced-motion:reduce){html:root body[data-goldy-shared-home="memory"] #home-stage :is(#goldy-home-orbit,#goldy-home-skills) .go-card[aria-current=true] :is(.go-label,svg){color:var(--go-ink,#79521e)!important}
+#goldy-home-skills[data-goldy-editing] .go-card{animation:none}}
 #goldy-home-skills .memory-angel-minus{position:absolute;left:0;top:0;width:28px;height:28px;display:grid;place-items:center;z-index:3;border:0;background:none;padding:0;touch-action:manipulation}
 #goldy-home-skills .memory-angel-minus:before{content:'';width:18px;height:18px;box-sizing:border-box;border:1px solid rgba(255,255,255,.9);border-radius:50%;background:#929095}
 #goldy-home-skills .memory-angel-minus:after{content:'';position:absolute;width:8px;height:2px;border-radius:2px;background:white}

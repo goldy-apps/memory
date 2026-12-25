@@ -22,7 +22,7 @@ test('exact original Gem egg and cloud assets retain pre-1019 byte identity; fla
  assert.equal(hash('jm/assets/winged-egg-hd.webp'),'a5f0b8ebe4e404ae2936e90fbe6c7295235f6b9f5facafc7a48d4a09ee5c4578');
  assert.equal(hash('jm/assets/cloud-bg.webp'),'3ed88e95fc38553e880c936eafb297977c3583f4b352f1f4b9dffdb5ffed179a');
  assert.match(gemHtml,/class="egg-hd-img" src=".\/assets\/winged-egg-hd\.webp/);assert.match(gemHtml,/class="jm-flight-egg" src=".\/assets\/winged-egg-hd\.webp/);assert.doesNotMatch(gemHtml+sw,/winged-egg-gem-0958\.svg/);
- assert.match(gcss,/\.gem-cloud-bg\{object-fit:fill;/);assert.match(gcss,/\.egg-hd-img,.*\.jm-flight-egg\{filter:none!important;box-shadow:none!important/);
+ assert.match(gcss,/\.gem-cloud-bg\{object-fit:cover;/);assert.match(gcss,/\.egg-hd-img,.*\.jm-flight-egg\{filter:none!important;box-shadow:none!important/);
 });
 test('actual engine sync uses explicit mode in both languages and sets accessible composer label',()=>{
  const a=gem.indexOf('function engineLabel()'),b=gem.indexOf('function state(',a);assert(a>=0&&b>a);
@@ -60,3 +60,5 @@ test('original hold angel whole artwork replaces broken right-wing fragments; no
  assert.match(mcss,/height:clamp\(110px,37vw,165px\)/);
  assert.match(gcss,/html:root\{background:url\("\.\/assets\/cloud-bg\.webp/);
 });
+
+test('Gem header measures border-box including inherited safe-area padding changes',()=>{assert.match(gem,/headerObserver\.observe\(topBar,\{box:'border-box'\}\)/);assert.match(gem,/MutationObserver\(measureGemHeader\)\.observe\(document\.documentElement/);assert.match(gcss,/padding-top:calc\(var\(--gem-header-bottom,120px\) \+ 12px\)/);assert.match(gcss,/\.gem-avatar-layer\{top:var\(--gem-header-bottom,120px\)/);});
