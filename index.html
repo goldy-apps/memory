@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="/english/shared/onboarding/20261215-1324/goldy-account.css">
 <script defer src="./memory-account.js?v=20261224-2327"></script>
 <script defer src="/common-code/ai/current/goldy-gemini-auth.js?v=20261225-0031"></script>
-<script defer src="/english/shared/chrome/current/goldy-brand-registry.js?v=20261225-1328"></script><script defer src="/english/shared/chrome/current/goldy-header.js?goldy-rev=20261225-1328" data-website-home="1" data-version="20261225-2041" data-app="memory" data-inline-profile="1" data-app-launch="1"
+<script defer src="/english/shared/chrome/current/goldy-brand-registry.js?v=20261225-1328"></script><script defer src="/english/shared/chrome/current/goldy-header.js?goldy-rev=20261225-1328" data-website-home="1" data-version="20261225-2101" data-app="memory" data-inline-profile="1" data-app-launch="1"
   data-brand="Goldy AI Memory" data-logo="icons/memory-ai-20261225-1355-180.png" data-theme="gold" data-default-theme="gold" data-theme-key="goldy.memory.theme" data-guide-done-key="goldy.memory.first-guide"
   data-language-key="goldy.notepad.lang" data-content-root="main" data-modal-targets="header,main,#memory-nav" data-local-notice-zh="登录使用统一 Goldy Account；备忘优先保存在本设备。" data-local-notice-en="Sign in with Goldy Account; notes remain on this device." data-install-name-zh="AI记忆" data-install-name-en="Goldy AI Memory" data-manifest-zh="/memory/manifest-zh.webmanifest?v=20261225-1355" data-manifest-en="/memory/manifest.webmanifest?v=20261225-1355"></script>
 <script>
@@ -159,7 +159,21 @@ body:not([data-goldy-active-theme=pink]) #memoryTimeTabs .mt-tab:not([aria-press
 #editorPanel .mt-feedback[data-error=true]{color:#aa424d}
 #editorPanel .mt-feedback:not(:empty){animation:mt-feedback-pop .2s ease-out}
 @keyframes mt-feedback-pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
-</style><link rel="stylesheet" href="memory-recall.css?v=20261224-2327"><script>if('serviceWorker' in navigator){let memorySW,lastSWCheck=0;const checkMemorySW=()=>{if(document.hidden||Date.now()-lastSWCheck<60000)return;lastSWCheck=Date.now();if(memorySW)void memorySW.update().catch(()=>{});else navigator.serviceWorker.register('./launch-sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{memorySW=r}).catch(()=>{})};window.addEventListener('load',checkMemorySW);window.addEventListener('pageshow',checkMemorySW);document.addEventListener('visibilitychange',checkMemorySW)}</script><style>.memory-recall-attachments{display:flex;flex:none;gap:4px;overflow-x:auto;max-width:100%;white-space:nowrap;touch-action:pan-x}.memory-recall-attachments button{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}.memory-editor-attachments,#memory-note-attachments{overflow-wrap:anywhere}</style><style>.memory-filter-tabs{display:flex;gap:4px;margin-top:4px;width:100%}.memory-filter-tabs button{flex:1;min-width:0;height:27px;min-height:27px;padding:0 2px;line-height:1.2;border-radius:6px;font-size:12px}.memory-filter-tabs button[aria-pressed=true]{background:var(--ga-selected,var(--gh-selected,#f2d5e4));font-weight:600}.memory-doc-actions button{flex:1;max-width:72px;min-height:27px}.memory-jm-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483001;background:#7da6e8}.memory-jm-frame[hidden]{display:none}</style><link rel="stylesheet" href="memory-viewport.css?v=20261225-1328"><link rel="stylesheet" href="memory-fullscreen.css?v=20261225-1355"><script defer src="memory-viewport.js?v=20261225-1300"></script><script defer src="memory-fullscreen.js?v=20261225-1355"></script><link rel="stylesheet" href="./memory-comprehensive.css?v=20261225-1328"></head>
+</style><link rel="stylesheet" href="memory-recall.css?v=20261224-2327"><script>if('serviceWorker' in navigator){let memorySW,lastSWCheck=0;const checkMemorySW=()=>{if(document.hidden||Date.now()-lastSWCheck<60000)return;lastSWCheck=Date.now();if(memorySW)void memorySW.update().catch(()=>{});else navigator.serviceWorker.register('./launch-sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{memorySW=r}).catch(()=>{})};window.addEventListener('load',checkMemorySW);window.addEventListener('pageshow',checkMemorySW);document.addEventListener('visibilitychange',checkMemorySW)}</script><style>.memory-recall-attachments{display:flex;flex:none;gap:4px;overflow-x:auto;max-width:100%;white-space:nowrap;touch-action:pan-x}.memory-recall-attachments button{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}.memory-editor-attachments,#memory-note-attachments{overflow-wrap:anywhere}</style><style>.memory-filter-tabs{display:flex;gap:4px;margin-top:4px;width:100%}.memory-filter-tabs button{flex:1;min-width:0;height:27px;min-height:27px;padding:0 2px;line-height:1.2;border-radius:6px;font-size:12px}.memory-filter-tabs button[aria-pressed=true]{background:var(--ga-selected,var(--gh-selected,#f2d5e4));font-weight:600}.memory-doc-actions button{flex:1;max-width:72px;min-height:27px}.memory-jm-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483001;background:#7da6e8}.memory-jm-frame[hidden]{display:none}</style><link rel="stylesheet" href="memory-viewport.css?v=20261225-1328"><link rel="stylesheet" href="memory-fullscreen.css?v=20261225-1355"><script defer src="memory-viewport.js?v=20261225-1300"></script><script defer src="memory-fullscreen.js?v=20261225-1355"></script><link rel="stylesheet" href="./memory-comprehensive.css?v=20261225-1328"><style>
+
+/* The shared four-button menu has one geometry across Memory and Gem. */
+html:root{--memory-home-nav-safe:max(env(safe-area-inset-bottom,0px),var(--memory-safe-bottom,0px))}
+html:root:not([data-memory-gem-open="true"]) body>nav#memory-nav[data-goldy-main-nav]:not([hidden]){
+ bottom:0!important;height:calc(var(--goldy-nav-height,50px) + var(--memory-home-nav-safe))!important;
+ min-height:calc(var(--goldy-nav-height,50px) + var(--memory-home-nav-safe))!important;max-height:none!important;
+ padding-bottom:calc(5px + var(--memory-home-nav-safe))!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:600!important;
+}
+html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]) body>nav#memory-nav[data-goldy-main-nav]>button{
+ text-shadow:0 0 3px #fff,0 1px 2px #fff!important;
+}
+html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]) body>main[data-memory-fullscreen-scroll]{padding-bottom:calc(var(--goldy-nav-height,50px) + var(--memory-home-nav-safe) + 12px)!important}
+</style>
+</head>
 <body data-goldy-chrome-follow data-goldy-common-shell data-memory-page="present" data-goldy-active-theme="gold" data-title-zh="AI记忆" data-title-en="Goldy AI Memory">
 <header><div data-goldy-header-anchor></div></header>
 <main data-memory-fullscreen-scroll>
@@ -194,7 +208,7 @@ body:not([data-goldy-active-theme=pink]) #memoryTimeTabs .mt-tab:not([aria-press
     <span data-goldy-nav-label data-i18n="list">我的备忘</span>
   </button>
 </nav>
-<script src="memory-reminder-push.js?v=20261225-2041"></script><script src="memory-notification-http.js?v=20261225-2041"></script><script type="module" src="memory-notification-adapter.mjs?v=20261225-2041"></script><script src="memory-store.js?v=20261225-2041"></script><script src="jm-core/jm-config.js?v=20261224-2327"></script><script src="jm-core/jm-model-runner.js?v=20261224-2055"></script><script src="jm-core/jm-rule-engine.js?v=20261224-2327"></script><script src="jm-core/jm-learning-store.js?v=20261224-2055"></script><script src="jm-core/jm-memory-actions.js?v=20261224-2055"></script><script src="jm-core/jm-brain.js?v=20261224-2327"></script><script src="jm-core/jm-hybrid-bridge.js?v=20261224-2327"></script><script src="jm-core/jm-benchmark.js?v=20261224-2055"></script><dialog id="memoryDialog" class="memory-dialog"><button id="memoryClose" class="close">×</button><h3 id="memoryDialogTitle"></h3><div id="memoryDialogBody"></div></dialog><script>
+<script src="memory-reminder-push.js?v=20261225-2101"></script><script src="memory-notification-http.js?v=20261225-2101"></script><script type="module" src="memory-notification-adapter.mjs?v=20261225-2101"></script><script src="memory-store.js?v=20261225-2101"></script><script src="jm-core/jm-config.js?v=20261224-2327"></script><script src="jm-core/jm-model-runner.js?v=20261224-2055"></script><script src="jm-core/jm-rule-engine.js?v=20261224-2327"></script><script src="jm-core/jm-learning-store.js?v=20261224-2055"></script><script src="jm-core/jm-memory-actions.js?v=20261224-2055"></script><script src="jm-core/jm-brain.js?v=20261224-2327"></script><script src="jm-core/jm-hybrid-bridge.js?v=20261224-2327"></script><script src="jm-core/jm-benchmark.js?v=20261224-2055"></script><dialog id="memoryDialog" class="memory-dialog"><button id="memoryClose" class="close">×</button><h3 id="memoryDialogTitle"></h3><div id="memoryDialogBody"></div></dialog><script>
 document.addEventListener('DOMContentLoaded',()=>{
 const $=id=>document.getElementById(id), L=(z,e)=>lang==='en'?e:z;
 const cats=[['remind','🔔','提醒','Reminders'],['contacts','📒','通讯录','Contacts'],['date','💗','约会','Dates'],['money','💰','记账','Accounts'],['bills','🧾','账单','Bills'],['rent','🏠','租房','Housing'],['schedule','📅','日程','Schedule'],['todo','☑️','待办事项','To-do'],['diary','📖','生活日记','Diary'],['ideas','💡','灵感笔记','Ideas'],['work','💼','工作记录','Work'],['study','🎓','学习记录','Study'],['other','📝','其他备忘','Notes']];
@@ -606,19 +620,32 @@ function draw(){ sendHome();drawSource();$('memoryDueLabel').textContent=L('提�
 nav.replaceChildren();const paths=['M12 21H4V3h13v5m-6 8 1-4 8-8 3 3-8 8z','M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z','','M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21v-2a8 8 0 1 1 16 0v2'];['notes','important','jm','home'].forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.dataset.memoryPage=p;b.innerHTML=(p==='jm'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 3c-3 0-6 7-6 11a6 6 0 0 0 12 0c0-4-3-11-6-11ZM6 12C3 11 2 8 1 6c2 2 4 2 6 3M18 12c3-1 4-4 5-6-2 2-4 2-6 3M2 11c1 3 2 4 4 5m16-5c-1 3-2 4-4 5M12 9l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="'+paths[i]+'"/></svg>')+'<span data-goldy-nav-label></span>';b.onclick=()=>p==='jm'?openJM():selectPage(p);nav.append(b)});
 // JM uses only the active Memory session and original transaction/replica queue.
 let jmFrame=null,jmBusy=false,jmSession=null,jmController=null;const jmModeMemory=new Map();
-function syncJMTheme(){try{const doc=jmFrame?.contentDocument?.documentElement;if(!doc)return;const styles=getComputedStyle(document.body);for(const [to,from,fallback] of [['--jm-theme','--ga-ink','#805216'],['--jm-edge','--ga-edge','#d8c08a'],['--jm-soft','--ga-soft','#fff7df'],['--jm-mid','--ga-mid','#ecd29a']])doc.style.setProperty(to,styles.getPropertyValue(from).trim()||fallback)}catch{}}
+let jmSettingsDialog=null,jmSettingsReturnFocus=null;
+function installJMNavGeometry(doc){
+ if(!doc?.head||doc.getElementById('goldy-memory-unified-gem-nav'))return;
+ const style=doc.createElement('style');style.id='goldy-memory-unified-gem-nav';style.textContent=`
+html{--gem-unified-nav-safe:max(env(safe-area-inset-bottom,0px),var(--jm-parent-safe-bottom,0px))}
+.gem-shell[data-app="memory-jm"]>.gem-bottom-nav{box-sizing:border-box!important;position:relative;flex:none!important;width:min(100%,780px)!important;height:calc(50px + var(--gem-unified-nav-safe))!important;min-height:calc(50px + var(--gem-unified-nav-safe))!important;max-height:none!important;margin:0 auto!important;padding:0 max(clamp(12px,5vw,39px),env(safe-area-inset-right,0px)) calc(5px + var(--gem-unified-nav-safe)) max(clamp(12px,5vw,39px),env(safe-area-inset-left,0px))!important;display:flex;align-items:flex-end!important;justify-content:space-around!important;gap:0!important;border:0!important;border-radius:0!important;overflow:visible!important}
+.gem-shell[data-app="memory-jm"]>.gem-bottom-nav>button{box-sizing:border-box!important;flex:1;min-width:0;width:auto;min-height:44px!important;height:44px!important;display:grid!important;justify-items:center!important;align-content:end!important;gap:2px!important;font:400 12px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;white-space:nowrap;max-width:100%;padding:0!important;margin:0!important;color:#777!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:none!important;text-shadow:0 0 3px #fff,0 1px 2px #fff!important;grid-template-rows:23px auto!important;overflow:visible!important}
+.gem-shell[data-app="memory-jm"]>.gem-bottom-nav>button:is(.active,[aria-current="page"]){color:var(--jm-theme,#805216)!important;font-weight:700!important}
+.gem-shell[data-app="memory-jm"]>.gem-bottom-nav svg{width:23px!important;height:23px!important;stroke:currentColor!important;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.gem-shell[data-app="memory-jm"]>.gem-bottom-nav span{display:block;font-size:12px!important;line-height:1.45!important;font-weight:inherit!important;color:inherit!important}
+html[data-gem-keyboard] .gem-shell[data-app="memory-jm"]>.gem-bottom-nav{display:none!important}
+`;doc.head.append(style)
+}
+function syncJMTheme(){try{const frameDoc=jmFrame?.contentDocument,doc=frameDoc?.documentElement;if(!doc)return;installJMNavGeometry(frameDoc);const styles=getComputedStyle(document.body);for(const [to,from,fallback] of [['--jm-theme','--ga-ink','#805216'],['--jm-edge','--ga-edge','#d8c08a'],['--jm-soft','--ga-soft','#fff7df'],['--jm-mid','--ga-mid','#ecd29a']])doc.style.setProperty(to,styles.getPropertyValue(from).trim()||fallback)}catch{}}
 function jmModeKey(ctx=session){return ctx?.owner||'guest'}
 function getJMMode(ctx=session){const owner=jmModeKey(ctx);let mode=jmModeMemory.get(owner);if(!mode)try{mode=localStorage.getItem('goldy.memory.jm.mode.v1:'+encodeURIComponent(owner))}catch{}return mode==='gemini-collab'?'gemini-collab':'autonomous'}
 function setJMMode(mode,ctx=session){if(jmBusy||!ctx?.ready||ctx!==session||ctx.signal.aborted||!['autonomous','gemini-collab'].includes(mode))return false;try{assertSession(ctx,false)}catch{return false}const owner=jmModeKey(ctx);jmModeMemory.set(owner,mode);try{localStorage.setItem('goldy.memory.jm.mode.v1:'+encodeURIComponent(owner),mode)}catch{}if(jmFrame&&jmSession===ctx)jmFrame.contentWindow.GoldyGem?.setEngineMode?.(mode);return true}
-function closeJM(){window.GoldyMemoryViewportFocus?.(false);jmController?.abort();jmController=null;try{jmFrame?.contentWindow?.GoldyGem?.unbindProvider?.()}catch{}jmFrame?.remove();jmFrame=null;jmSession=null;window.document?.documentElement?.removeAttribute('data-memory-gem-open')}
+function closeJM(){closeJMSettings(false);window.GoldyMemoryViewportFocus?.(false);jmController?.abort();jmController=null;try{jmFrame?.contentWindow?.GoldyGem?.unbindProvider?.()}catch{}jmFrame?.remove();jmFrame=null;jmSession=null;window.document?.documentElement?.removeAttribute('data-memory-gem-open')}
 function openJM(){
  if(jmFrame)return;
  try{assertSession(session,false)}catch{alert(L('账号或本地记忆正在恢复，请稍后再试。','Account or local memory is restoring. Try again.'));return}
- saveDraftNow();window.GoldyMemoryFullscreenResetScroll?.();jmSession=session;jmController=new AbortController();const frame=node('iframe','memory-jm-frame');frame.title='Gem';frame.allow='microphone; camera';frame.src='./jm/index.html?v=20261225-1355';jmFrame=frame;document.documentElement.dataset.memoryGemOpen='true';document.body.append(frame);
- frame.onload=()=>{if(jmFrame!==frame||jmSession!==session)return;try{syncJMTheme();window.GoldyMemoryViewportFocus?.(false);frame.contentWindow.GoldyGem.setLanguage?.(lang);frame.contentWindow.GoldyGem.bindProvider({send:jmSend},{uid:session.owner||'guest',version:session.version},['text'])}catch{closeJM();alert(L('Gem 未加载，请刷新后重试。','Gem not loaded. Refresh and try again.'))}};
+ saveDraftNow();window.GoldyMemoryFullscreenResetScroll?.();jmSession=session;jmController=new AbortController();const frame=node('iframe','memory-jm-frame');frame.title='Gem';frame.allow='microphone; camera';frame.src='./jm/index.html?v=20261225-2101';jmFrame=frame;document.documentElement.dataset.memoryGemOpen='true';document.body.append(frame);
+ frame.onload=()=>{if(jmFrame!==frame||jmSession!==session)return;try{syncJMTheme();window.GoldyMemoryViewportFocus?.(false);frame.contentWindow.GoldyGem.setLanguage?.(lang);const guide=frame.contentDocument?.querySelector('[data-onboard-step] p');if(guide)guide.textContent=L('在这里直接验证并绑定 Gemini 密钥，无需切换页面。','Verify and bind your Gemini key here without changing pages.');frame.contentWindow.GoldyGem.bindProvider({send:jmSend},{uid:session.owner||'guest',version:session.version},['text'])}catch{closeJM();alert(L('Gem 未加载，请刷新后重试。','Gem not loaded. Refresh and try again.'))}};
 }
 window.GoldyMemoryJMHost=Object.freeze({
- openSettings(frame,sub='gem'){if(frame!==jmFrame?.contentWindow||frame.GoldyGemInput?.canLeave?.()===false)return false;closeJM();if(sub==='settings')openUnifiedSettings('settings');else openUnifiedSettings('ai',sub);return true},
+ openSettings(frame,sub='gem'){if(frame!==jmFrame?.contentWindow||jmSession!==session||session?.signal.aborted||frame.GoldyGemInput?.canLeave?.()===false)return false;return openJMSettings(sub)},
  composerFocus(frame,focused){if(frame!==jmFrame?.contentWindow)return;window.GoldyMemoryViewportFocus?.(!!focused)},
  voiceAccount(frame){const ctx=jmSession,u=window.GoldyAccount?.state?.();if(frame!==jmFrame?.contentWindow||!ctx||ctx!==session||ctx.signal.aborted||!u?.emailVerified||ctx.owner!=='uid:'+u.uid)return null;return {uid:u.uid,emailVerified:true,getIdToken:async()=>{assertSession(ctx);const token=await u.getIdToken();assertSession(ctx);if(frame!==jmFrame?.contentWindow||ctx!==jmSession)throw Error('Voice session changed');return token}}},
  navigate(frame,p){if(frame!==jmFrame?.contentWindow||!['notes','important','home','jm'].includes(p)||p==='jm'||frame.GoldyGemInput?.canLeave?.()===false)return;closeJM();if(p==='notes'){go('present');return}selectPage(p)},
@@ -778,12 +805,71 @@ function renderMemoryThemes(host,o){
   card.onclick=()=>{o?.setTheme?.(key);for(const c of cards)c.setAttribute('aria-pressed',String(p.getTheme?.()===c.dataset.theme));sendHome(true)};
  }
 }
+// Settings are a temporary view inside the real Gem conversation, not an overlay or page navigation.
+function closeJMSettings(restore=true){
+ const panel=jmSettingsDialog,focus=jmSettingsReturnFocus; jmSettingsDialog=null;jmSettingsReturnFocus=null;
+ if(!panel)return;
+ panel.cleanup?.();
+ if(restore&&jmFrame&&jmSession===session){try{jmFrame.focus();if(focus?.isConnected)focus.focus({preventScroll:true})}catch{}}
+}
+function openJMSettings(sub='gem'){
+ if(!jmFrame||jmSession!==session||session?.signal.aborted)return false;
+ const doc=jmFrame.contentDocument,shell=doc?.querySelector('.gem-shell[data-app="memory-jm"]'),chatBody=shell?.querySelector('.gem-body'),nav=shell?.querySelector('.gem-bottom-nav');
+ if(!doc||!shell||!chatBody||!nav)return false;
+ const entries=settingsGroups.find(g=>g[0]==='ai')[3],target=entries.some(x=>x[0]===sub)?sub:'gemini';
+ if(jmSettingsDialog?.isConnected){jmSettingsDialog.selectSection(target);return true}
+ const panel=node('section','gem-inline-settings');panel.setAttribute('aria-labelledby','gemInlineSettingsTitle');
+ const title=node('h2','',L('Gem 设置','Gem settings'));title.id='gemInlineSettingsTitle';
+ const intro=node('p','gem-msg gem-settings-intro',L('在这里绑定 Gemini 密钥或切换智能模式。不需要离开和我对话的页面。','Link your Gemini key or switch intelligence modes here, without leaving our chat.'));
+ const tabs=node('div','gem-inline-settings-tabs'),content=node('section','gem-inline-settings-content');tabs.setAttribute('role','group');tabs.setAttribute('aria-label',L('Gem 设置类别','Gem settings categories'));
+ const buttons=new Map();
+ function selectSection(id){
+   if(jmSettingsDialog!==panel||!entries.some(x=>x[0]===id))return;
+   for(const [k,b] of buttons)b.setAttribute('aria-pressed',String(k===id));
+   const row=entries.find(x=>x[0]===id);
+   content.replaceChildren();
+   if(id==='gemini')renderGeminiBinding(content);else{content.append(node('h3','',L(row[1],row[2])));if(id==='gem')renderJMModeChoice(content);else renderSettingBody(content,id)}
+   panel.scrollTop=0;
+ }
+ for(const [id,z,en] of entries){const b=btn(tabs,L(z,en),()=>selectSection(id));buttons.set(id,b)}
+ const action=node('div','gem-inline-settings-action'),close=btn(action,L('完成 · 返回聊天','Done · Back to chat'),()=>closeJMSettings());
+ close.setAttribute('aria-label',L('完成，返回聊天','Done, back to chat'));
+ const style=doc.createElement('style');style.textContent=`
+.gem-shell[data-gem-inline-settings] .gem-chat,.gem-shell[data-gem-inline-settings] .gem-composer,.gem-shell[data-gem-inline-settings] .gem-recent,.gem-shell[data-gem-inline-settings] .gem-notice{display:none!important}
+.gem-shell[data-gem-inline-settings] .gem-inline-settings{position:relative;z-index:2;display:flex;flex:1 1 0;min-height:0;flex-direction:column;gap:12px;margin-top:var(--gem-header-bottom,120px);padding:10px 14px 16px;overflow:auto;overscroll-behavior:contain;color:var(--jm-theme,#805216);font-size:16px}
+.gem-inline-settings h2{font-size:18px;margin:0;font-weight:650;color:var(--jm-theme,#805216);text-shadow:0 0 4px #fff}
+.gem-inline-settings .gem-settings-intro{max-width:94%;width:fit-content;background:rgba(255,255,255,.9);color:var(--jm-theme,#805216);font-size:15.5px;line-height:1.5}
+.gem-inline-settings-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}
+.gem-inline-settings-tabs button{min-width:0;min-height:44px;border:1px solid var(--jm-edge,#d8c08a);border-radius:13px;background:rgba(255,255,255,.78);color:var(--jm-theme,#805216);font:inherit;font-size:14px}
+.gem-inline-settings-tabs button[aria-pressed=true]{background:var(--jm-mid,#ecd29a);font-weight:700}
+.gem-inline-settings-content{padding:14px 16px;background:rgba(255,255,255,.91);border-radius:20px;color:var(--jm-theme,#805216);overflow-wrap:anywhere;flex:none}
+.gem-inline-settings-content h3{margin:0 0 8px}.gem-inline-settings-content p{margin:4px 0;line-height:1.45}
+.gem-inline-settings-content input:not([type=checkbox]),.gem-inline-settings-content select{width:100%;box-sizing:border-box;border:1px solid var(--jm-edge,#d8c08a);border-radius:10px;background:#fff;padding:10px;font-size:16px;color:var(--jm-theme,#805216)}
+.gem-inline-settings-content button{min-height:44px;border-radius:12px;border:1px solid var(--jm-edge,#d8c08a);color:var(--jm-theme,#805216);background:#fff;white-space:normal;font-size:14px;padding:5px}
+.gem-inline-settings-content .gem-btn-gold{background:var(--jm-soft,#fff7df);color:var(--jm-theme,#805216)}
+.gem-inline-settings-content .memory-binding-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gem-inline-settings-content .memory-binding-actions>button{min-width:0;width:100%}
+.gem-inline-settings-content [hidden]{display:none!important}
+.gem-inline-settings-action{position:relative;z-index:4;flex:none;margin:4px 14px 7px}
+.gem-inline-settings-action button{width:100%;min-height:48px;border:0;border-radius:999px;background:var(--jm-theme,#805216);color:white;font-size:16px;font-weight:650}
+html[data-gem-keyboard] .gem-inline-settings-action{margin-bottom:3px}
+`;
+ const key=e=>{if(e.key==='Escape'){e.preventDefault();closeJMSettings()}},outside=e=>{const hit=e.target.closest?.('[data-memory-nav="jm"],[data-history],[data-new]');if(hit)closeJMSettings()};
+ const focusIn=e=>{if(e.target.matches?.('input:not([type=checkbox])'))window.GoldyMemoryViewportFocus?.(true)},focusOut=e=>{if(e.target.matches?.('input:not([type=checkbox])'))window.GoldyMemoryViewportFocus?.(false)};
+ const top=shell.querySelector('.gem-top'),measureHeader=()=>{if(top?.isConnected&&panel.isConnected)panel.style.marginTop=Math.max(0,Math.ceil(top.getBoundingClientRect().bottom-chatBody.getBoundingClientRect().top))+'px'};
+ const headerObserver=top&&doc.defaultView?.ResizeObserver?new doc.defaultView.ResizeObserver(measureHeader):null;
+ panel.cleanup=()=>{headerObserver?.disconnect();doc.defaultView?.removeEventListener('resize',measureHeader);doc.removeEventListener('keydown',key,true);doc.removeEventListener('click',outside,true);panel.removeEventListener('focusin',focusIn);panel.removeEventListener('focusout',focusOut);window.GoldyMemoryViewportFocus?.(false);delete shell.dataset.gemInlineSettings;panel.remove();action.remove();style.remove()};
+ panel.selectSection=selectSection;panel.append(title,intro,tabs,content);
+ jmSettingsReturnFocus=doc.activeElement||null;jmSettingsDialog=panel;doc.head.append(style);chatBody.append(panel);nav.before(action);shell.dataset.gemInlineSettings='true';
+ doc.addEventListener('keydown',key,true);doc.addEventListener('click',outside,true);panel.addEventListener('focusin',focusIn);panel.addEventListener('focusout',focusOut);
+ selectSection(target);measureHeader();if(headerObserver)headerObserver.observe(top);doc.defaultView?.addEventListener('resize',measureHeader);return true
+}
 function renderJMModeChoice(host){
  const choice=selectField(L('智能模式','Intelligence mode'),[['autonomous','Gem 本地（免费省额度）','Gem Local (save quota)'],['gemini-collab','Gemini（用密钥）','Gemini (API key)']],getJMMode(),host);choice.dataset.jmMode='1';
  choice.onchange=()=>{if(!setJMMode(choice.value))choice.value=getJMMode()};
  host.append(node('p','mt-meta',L('仅在您主动选择 Gemini 时使用已绑定密钥和 Google 项目额度。切回 Gem 不需要解绑。','Only your explicit Gemini choice uses the bound key and Google project quota. Switching back to Gem does not unbind the key.')));
 }
-const MEMORY_RELEASE='20261225-2041';
+const MEMORY_RELEASE='20261225-2101';
 const APPLE_SHARE_PATH='<path d="M12 15V3m-4 4 4-4 4 4M8 10H5v11h14V10h-3"/>';
 function memoryShareIcon(b){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.innerHTML=APPLE_SHARE_PATH;b.prepend(svg);return b}
 /* Manual installation is the already integrated, canonical Goldy onboarding wizard. */
@@ -847,7 +933,7 @@ function renderSettingBody(host,id){const o=window.GoldyOnboarding;
  if(id==='language'){for(const [key,z] of [['zh','简体中文'],['en','English']])btn(host,z,()=>o?.setLanguage?.(key));return}
  if(id==='gemini'){renderGeminiBinding(host);return}
  if(id==='gem'){renderJMModeChoice(host);btn(host,L('打开 Gem','Open Gem'),()=>{if(dlg.open)dlg.close();openJM()});return}
- if(id==='voice'){host.append(node('p','',L('Gem 使用设备麦克风和本地录音转写。录音可暂停、继续及回放；转写内容由您检查、编辑后主动发送。设备不支持或模型未能载入时会如实提示，原录音保留。','Gem uses the device microphone and local recording transcription. Pause, resume and play the recording; review and edit the text before sending. Device or model failures are shown without discarding the recording.')));return}
+ if(id==='voice'){host.append(node('p','',L('Gem 使用设备或键盘的听写功能，语音直接转为输入框内的文字，由您检查后发送。不生成录音文件，不自动下载模型；若设备不支持应用内听写，请使用手机键盘的话筒。','Gem uses device or keyboard dictation to enter text directly. Review and send. No recording file or automatic model download; use your keyboard microphone if in-app dictation is unavailable.')));return}
  if(id==='local'){host.append(node('p','',L('Gem 本地模式使用现有本机规则与记忆能力，不自动切换至 Gemini；通用本地模型尚未配置时会明确提示。','Gem Local uses the existing device rules and memory capabilities without automatically switching to Gemini. A missing general local model is reported explicitly.')));renderJMModeChoice(host);return}
  if(id==='lock'){host.append(node('p','mt-meta',L('AI记忆尚未接入独立的应用锁屏功能。请使用设备系统的锁屏与解锁保护；现有账号及数据设置保持不变。','Memory has no connected app-specific screen lock yet. Use your device lock and unlock protection; existing account and data settings are unchanged.')));return}
  if(id==='time'){timeSettings(host);return}
