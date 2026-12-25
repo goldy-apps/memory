@@ -1,12 +1,14 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {createTranslator,translatorConfig} from './mail-translate.mjs';
-test('remote translation requires configured no-cost provider, verified account, consent and limit',async()=>{
- let calls=0;const config=translatorConfig({GOLDY_MAIL_TRANSLATION_ENABLED:'true',GOLDY_MAIL_TRANSLATION_NO_COST_CONFIRMED:'true',GOLDY_MAIL_TRANSLATION_URL:'https://translation.example.invalid/translate'});
- assert.equal(translatorConfig({GOLDY_MAIL_TRANSLATION_ENABLED:'true'}),null);
- const run=createTranslator({config,verify:async b=>b==='valid'?'uid':null,limit:async()=>true,fetcher:async(_u,o)=>{calls++;assert.equal(o.redirect,'error');return {ok:true,json:async()=>({translatedText:['你好']})}}});
- const input={source:'en',target:'zh',texts:['Hello']};
- assert.equal((await run('valid',input)).status,400);assert.equal((await run('wrong',{...input,consent:true})).status,401);assert.equal(calls,0);
- assert.deepEqual((await run('valid',{...input,consent:true})).body,{texts:['你好']});assert.equal(calls,1);
+import {createTranslator,translatorConfig,PRIVATE_TRANSLATION_CONSENT} from './mail-translate.mjs';
+test('unverified provider fails closed, including old app consent and arbitrary configured endpoint',async()=>{
+ let calls=0,limits=0;const config=translatorConfig({GOLDY_MAIL_TRANSLATION_ENABLED:'true',GOLDY_MAIL_TRANSLATION_NO_COST_CONFIRMED:'true',GOLDY_MAIL_TRANSLATION_URL:'https://translation.example.invalid/translate'});
+ assert.equal(config,null);
+ const verify=async b=>b==='valid'?'uid':null,limit=async()=>{limits++;return true},fetcher=async()=>{calls++;throw Error('must not call')};
+ const input={source:'en',target:'zh',texts:['PRIVATE MAIL SENTINEL'],consent:true,clicked:true,privateDataConsent:PRIVATE_TRANSLATION_CONSENT};
+ for(const conf of [config,{provider:'private',url:'https://translation.example.invalid/translate',privateDataVerified:true},{provider:'google',url:'https://translation.example.invalid/translate',privateDataVerified:true}]){
+  const run=createTranslator({config:conf,verify,limit,fetcher});assert.equal((await run('valid',input)).status,503);
+ }
+ assert.equal(calls,0);assert.equal(limits,0);
 });
 
 import {billingMonth,reserveTranslationChars} from './mail-translate.mjs';
@@ -20,7 +22,8 @@ test('Google budget reserves against the cap and fails closed on invalid counter
 test('Google requires approved switch, verified account, consent, click and budget',async()=>{
  const env={GOLDY_MAIL_TRANSLATION_PROVIDER:'google',GOLDY_MAIL_TRANSLATION_ENABLED:'true',GOLDY_MAIL_GOOGLE_TRANSLATION_API_KEY:'DUMMY-for-local-tests-only'};
  assert.equal(translatorConfig(env),null);
- const config=translatorConfig({...env,GOLDY_MAIL_GOOGLE_BILLING_APPROVED:'true'});
+ assert.equal(translatorConfig({...env,GOLDY_MAIL_GOOGLE_BILLING_APPROVED:'true'}),null);
+ const config=translatorConfig({...env,GOLDY_MAIL_GOOGLE_BILLING_APPROVED:'true',GOLDY_MAIL_GOOGLE_TRANSLATION_PRIVACY_VERIFIED:'true'});
  let spent=0,calls=0;
  const run=createTranslator({config,verify:async b=>b==='fake-valid'?'uid':null,limit:async(uid,n)=>{assert.equal(uid,'uid');spent+=n;return spent>4?'monthly':true},fetcher:async(url,o)=>{
   calls++;assert.equal(url,'https://translation.googleapis.com/language/translate/v2');assert.equal(o.redirect,'error');
@@ -31,11 +34,12 @@ test('Google requires approved switch, verified account, consent, click and budg
  const p={source:'en',target:'zh',texts:['Hi😀']};
  assert.equal((await run('bad',{...p,consent:true,clicked:true})).status,401);
  assert.equal((await run('fake-valid',{...p,clicked:true})).status,400);
- assert.equal((await run('fake-valid',{...p,consent:true})).body.error,'translation_click_required');
+ assert.equal((await run('fake-valid',{...p,consent:true})).body.error,'private_translation_opt_in_required');
+ assert.equal((await run('fake-valid',{...p,consent:true,clicked:true})).body.error,'private_translation_opt_in_required');
  assert.equal(calls,0);
- assert.deepEqual((await run('fake-valid',{...p,consent:true,clicked:true})).body,{texts:['你好😀']});
+ assert.deepEqual((await run('fake-valid',{...p,consent:true,clicked:true,privateDataConsent:PRIVATE_TRANSLATION_CONSENT})).body,{texts:['你好😀']});
  assert.equal(spent,3);
- assert.equal((await run('fake-valid',{...p,consent:true,clicked:true})).body.error,'translation_monthly_limit');
+ assert.equal((await run('fake-valid',{...p,consent:true,clicked:true,privateDataConsent:PRIVATE_TRANSLATION_CONSENT})).body.error,'translation_monthly_limit');
  assert.equal(calls,1);
 });
 
