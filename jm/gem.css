@@ -690,9 +690,11 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 @keyframes gem-original-bitmap-fold{45%,55%{transform:scaleX(.76)}}
 .gem-shell[data-app="memory-jm"] .gem-top{flex:none;position:absolute;inset:0 0 auto;z-index:6;pointer-events:none;background:transparent!important;padding-top:calc(10px + max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px)))}
 .gem-shell[data-app="memory-jm"] .gem-body{position:relative;min-height:0;flex:1 1 0;overflow:hidden}
-.gem-shell[data-app="memory-jm"] .gem-chat{position:relative;min-height:0;flex:1 1 0;padding-top:calc(var(--gem-header-bottom,120px) + 12px);scroll-padding-top:12px}
+/* Keep a real chat viewport below the transparent measured header. Messages
+   scroll within this rectangle; the sky and original avatar stay full-screen. */
+.gem-shell[data-app="memory-jm"] .gem-chat{position:relative;min-height:0;flex:1 1 0;margin-top:var(--gem-header-bottom,120px);padding-top:12px;scroll-padding-top:12px}
 .gem-shell[data-app="memory-jm"] .gem-bottom-nav{padding-bottom:max(7px,env(safe-area-inset-bottom,0px),var(--jm-parent-safe-bottom,0px))}
-@media(max-height:350px){.gem-shell[data-app="memory-jm"] .gem-top{padding-top:calc(4px + max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px)))}.gem-shell[data-app="memory-jm"] .gem-egg{width:min(76px,23vw)}.gem-shell[data-app="memory-jm"] .gem-chat{padding-top:calc(var(--gem-header-bottom,120px) + 6px)}}
+@media(max-height:350px){.gem-shell[data-app="memory-jm"] .gem-top{padding-top:calc(4px + max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px)))}.gem-shell[data-app="memory-jm"] .gem-egg{width:min(76px,23vw)}.gem-shell[data-app="memory-jm"] .gem-chat{padding-top:6px}}
 @media(prefers-reduced-motion:reduce){.egg-hd-img{animation:none!important}}
 
 /* The dropdown starts after the real header (including a physical safe inset), not a hard-coded Y offset. */
@@ -703,7 +705,7 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 .gem-shell[data-app="memory-jm"] .gem-egg::before,.gem-shell[data-app="memory-jm"] .gem-egg::after{content:none!important}
 .gem-shell[data-app="memory-jm"] .gem-top,.gem-shell[data-app="memory-jm"] .gem-identity strong{background:transparent!important}
 
-/* Header overlay: scrolling chat starts at the screen top; only real controls capture touches.
+/* Transparent header: only real controls capture touches; chat viewport begins beneath it.
    Preserve avatar geometry by keeping its own original header-relative plane. */
 .gem-shell[data-app="memory-jm"] .gem-avatar-layer{top:var(--gem-header-bottom,120px)}
 .gem-shell[data-app="memory-jm"] .gem-top :is(button,a){pointer-events:auto}
