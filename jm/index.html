@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f2f0fa">
   <title>Gem · Goldy AI</title>
-  <link rel="stylesheet" href="./gem.css?v=20261225-2154">
+  <link rel="stylesheet" href="./gem.css?v=20261226-0720">
   <style>.gem-shell{--gem-logo:url("./assets/logo-master.jpeg?v=20261224-2027")}</style>
-<link rel="stylesheet" href="./gem-composer.css?v=20261225-2308">
+<link rel="stylesheet" href="./gem-composer.css?v=20261226-0720">
 </head>
 <body>
-  <main class="gem-shell" data-preview="false" data-app="memory-jm" data-state="chat" data-bound="false" data-task-action="hold_egg" data-egg-phase="idle" data-version="20261225-2308">
-    <img class="gem-cloud-bg" src="./assets/cloud-bg-540.webp?v=20261225-2154" alt="">
+  <main class="gem-shell" data-preview="false" data-app="memory-jm" data-state="chat" data-bound="false" data-task-action="hold_egg" data-egg-phase="idle" data-version="20261226-0720">
+    <img class="gem-cloud-bg" src="./assets/goldy-background-500.webp?v=20261226-0720" alt="">
     <header class="gem-top">
       <div class="gem-tools left">
         <button class="gem-btn" type="button" data-history aria-label="历史对话">
@@ -22,11 +22,11 @@
         </button>
       </div>
 
-      <button class="gem-identity" type="button" aria-label="Gem">
+      <button class="gem-identity" type="button" aria-label="杰米">
         <div class="gem-egg" aria-hidden="true">
           <img class="egg-hd-img" src="./assets/winged-egg-hd.webp?v=20261224-2027" alt="">
         </div>
-        <strong data-engine-status>Gem</strong>
+        <strong data-engine-status>杰米</strong><span class="gem-work-status" data-work-status role="status" aria-live="polite">等待指令</span>
       </button>
 
       <div class="gem-tools right">
@@ -51,18 +51,20 @@
         </div>
       <div class="jm-flight" aria-hidden="true"><div class="jm-flight-carrier"><img class="jm-flight-angel" src="./assets/flying-angel.png" alt=""><img class="jm-flight-egg" src="./assets/winged-egg-hd.webp?v=20261224-2027" alt=""></div></div></div>
       <div class="gem-chat" aria-live="polite" role="log">
-        <p class="gem-greeting" data-greeting>你好呀！今天想聊些什么？</p><div class="gem-onboard-card" data-onboard-card hidden><p data-onboard-text>如果需要更自由的写作与对话，可使用你已有的 Gemini 密钥。无需绑定也可以先使用 Gem 本地记忆功能。</p><div class="gem-onboard-btns"><button type="button" data-onboard-next>下一步</button><button type="button" data-onboard-skip>暂不绑定，先用 Gem</button></div><div data-onboard-step hidden><p>在这里直接验证并绑定 Gemini 密钥，无需切换页面。</p><button type="button" data-onboard-auth>验证并绑定</button><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">获取 Gemini API Key ↗</a></div></div>
+        <p class="gem-greeting" data-greeting>你好呀！今天想聊些什么？</p>
       </div>
     </section>
 
-    <img class="jm-transfer-egg" hidden src="./assets/winged-egg-hd.webp?v=20261224-2027" alt=""><p class="gem-notice" role="status"></p>
+    <img class="jm-transfer-egg" hidden src="./assets/winged-egg-hd.webp?v=20261224-2027" alt="">
+    <div class="gem-footer">
+    <p class="gem-notice" role="status"></p>
 
     <div class="gem-recent" data-recent aria-label="最近对话"></div>
     <form class="gem-composer">
       <button class="gem-btn gem-circle-btn" type="button" data-attach aria-label="添加">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
       </button>
-      <textarea rows="1" aria-label="Message Gem" placeholder="给 Gem 发消息…"></textarea>
+      <textarea rows="1" aria-label="Message 杰米" placeholder="给 杰米 发消息…"></textarea>
       <button class="gem-btn gem-mic" type="button" data-voice aria-label="语音输入">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
       </button>
@@ -73,12 +75,11 @@
 
     <nav class="gem-bottom-nav" aria-label="主菜单"><button type="button" data-memory-nav="notes"><svg viewBox="0 0 24 24"><path d="M12 21H4V3h13v5m-6 8 1-4 8-8 3 3-8 8z"/></svg><span>记事</span></button><button type="button" data-memory-nav="important"><svg viewBox="0 0 24 24"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></svg><span>记忆</span></button><button type="button" data-memory-nav="jm" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 3c-3 0-6 7-6 11a6 6 0 0 0 12 0c0-4-3-11-6-11ZM6 12C3 11 2 8 1 6c2 2 4 2 6 3M18 12c3-1 4-4 5-6-2 2-4 2-6 3M2 11c1 3 2 4 4 5m16-5c-1 3-2 4-4 5M12 9l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/></svg><span>Gem</span></button><button type="button" data-memory-nav="home"><svg viewBox="0 0 24 24"><path d="M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>我的</span></button></nav>
 
-    <!-- State / Settings Panel -->
-    <div class="gem-panel" hidden>
-      <div class="gem-panel-sec"><p data-auto-status>陪伴</p><label for="jm-engine">智能核心</label><select id="jm-engine"><option value="autonomous">Gem 本地（免费省额度）</option><option value="gemini-collab">Gemini（本人密钥与额度）</option></select><p class="gem-mini-note">本地仅使用现有离线规则及记忆能力；切换不会解绑密钥，也不会自动切回另一引擎。</p><div class="gem-egg-controls"><button type="button" data-egg-action="flap">扇翅</button><button type="button" data-egg-action="float">轻浮</button><button type="button" data-egg-action="spin">旋转</button><button type="button" data-egg-action="fold">收展翅</button></div><p class="gem-mini-note">私人朗读由现有微软语音服务处理、按账号加密缓存；仅主动启用自动朗读后播放新回复，关闭即停。</p></div>
-      <div class="gem-panel-sec">
-        <button type="button" class="gem-bind-trigger gem-btn-gold" data-auth-open>🔑 绑定 Gemini 账号 / 密钥…</button>
-      </div>
+    </div><!-- gem-footer -->
+
+    <div class="gem-panel" role="group" aria-label="选择 AI" hidden>
+      <button type="button" data-engine-mode="gemini-collab">Gemini</button>
+      <button type="button" data-engine-mode="autonomous">杰米</button>
     </div>
 
     <!-- History Drawer -->
@@ -87,34 +88,16 @@
         <span>当前账号对话</span>
         <button type="button" data-history-close>关闭</button>
       </div>
-      <div class="gem-drawer-nav"><button type="button" data-memory-nav="notes">首页</button><button type="button" data-engine-mode="autonomous">Gem <small>本地免费</small></button><button type="button" data-engine-mode="gemini-collab">Gemini <small>使用密钥</small></button><button type="button" data-memory-nav="home">更多</button></div><small class="gem-drawer-label">置顶</small><a class="gem-pinned" href="https://goldyai.top/" target="_blank" rel="noopener noreferrer">Goldy Apps ↗</a><small class="gem-drawer-label">聊天</small><input type="search" data-history-search placeholder="搜索聊天" aria-label="搜索聊天" hidden><div class="gem-history-list" data-history-list></div><div class="gem-drawer-bottom"><button type="button" data-drawer-new>＋ 新建</button><div><button type="button" data-drawer-search aria-label="搜索聊天">⌕</button><button type="button" data-drawer-settings aria-label="我的设置">⚙</button></div></div></aside>
+      <div class="gem-drawer-nav"><button type="button" data-memory-nav="notes">首页</button><button type="button" data-memory-nav="home">更多</button></div><small class="gem-drawer-label">置顶</small><a class="gem-pinned" href="https://goldyai.top/" target="_blank" rel="noopener noreferrer">Goldy Apps ↗</a><small class="gem-drawer-label">聊天</small><input type="search" data-history-search placeholder="搜索聊天" aria-label="搜索聊天" hidden><div class="gem-history-list" data-history-list></div><div class="gem-drawer-bottom"><button type="button" data-drawer-new>＋ 新建</button><div><button type="button" data-drawer-search aria-label="搜索聊天">⌕</button><button type="button" data-drawer-settings aria-label="我的设置">⚙</button></div></div></aside>
 
-    <!-- Host Account & Unified Gemini Authorization Status Dialog (no standalone key storage) -->
-    <div class="gem-modal-backdrop" data-auth-modal hidden>
-      <div class="gem-modal" role="dialog" aria-modal="true" aria-label="绑定 Gemini 账号与密钥">
-        <div class="gem-modal-head">
-          <strong>🔑 绑定 Gemini 账号 / 密钥</strong>
-          <button type="button" data-auth-close aria-label="关闭">✕</button>
-        </div>
-        <p class="gem-modal-desc">直接在 AI记忆内绑定 Gemini 密钥；无需跳转官网。</p>
-        <div class="gem-modal-status" data-auth-status>当前状态：未连接</div>
-        <div class="gem-byok-actions">
-          <button type="button" class="gem-btn-gold" data-auth-launch>直接绑定 Gemini 密钥</button>
-        </div>
-        <div class="gem-modal-links">
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">免费获取 Gemini API Key ↗</a>
-          <button type="button" data-copy-prompt>复制「问 Gemini 获取步骤」提示词</button>
-        </div>
-      </div>
-    </div>
   </main>
 
   <script defer src="./wm-microsoft-voice.js?v=20261224-2327"></script>
   <script defer src="/common-code/audio/ga-voice-config.js"></script>
   <script defer src="/common-code/audio/releases/20261222-2012/ga-audio.js"></script>
   <script defer src="/common-code/audio/releases/20261223-1217/ga-private-provider.js"></script>
-  <script defer src="./gem-composer.js?v=20261225-2308"></script>
-  <script defer src="./gem.js?v=20261225-2308"></script>
+  <script defer src="./gem-composer.js?v=20261226-0720"></script>
+  <script defer src="./gem.js?v=20261226-0720"></script>
 <script defer src="./memory-ui.js?v=20261225-1019"></script>
-<script>document.addEventListener('DOMContentLoaded',()=>{if(window.parent!==window&&window.GoldyGem?.bindProvider)window.parent.postMessage({type:'goldy-memory-gem-ready',version:'20261225-2308'},location.origin)},{once:true});</script></body>
+<script>document.addEventListener('DOMContentLoaded',()=>{if(window.parent!==window&&window.GoldyGem?.bindProvider)window.parent.postMessage({type:'goldy-memory-gem-ready',version:'20261226-0720'},location.origin)},{once:true});</script></body>
 </html>
