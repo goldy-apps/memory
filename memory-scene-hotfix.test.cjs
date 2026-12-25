@@ -61,7 +61,7 @@ test('original hold angel whole artwork replaces broken right-wing fragments; no
  assert.match(gcss,/html:root\{background:url\("\.\/assets\/cloud-bg\.webp/);
 });
 
-test('Gem header measures border-box including inherited safe-area padding changes',()=>{assert.match(gem,/headerObserver\.observe\(topBar,\{box:'border-box'\}\)/);assert.match(gem,/MutationObserver\(measureGemHeader\)\.observe\(document\.documentElement/);assert.match(gcss,/padding-top:calc\(var\(--gem-header-bottom,120px\) \+ 12px\)/);assert.match(gcss,/\.gem-avatar-layer\{top:var\(--gem-header-bottom,120px\)/);});
+test('Gem header measures border-box including inherited safe-area padding changes',()=>{assert.match(gem,/headerObserver\.observe\(topBar,\{box:'border-box'\}\)/);assert.match(gem,/MutationObserver\(measureGemHeader\)\.observe\(document\.documentElement/);assert.match(gcss,/margin-top:var\(--gem-header-bottom,120px\);padding-top:12px/);assert.match(gcss,/\.gem-avatar-layer\{top:var\(--gem-header-bottom,120px\)/);});
 
 test('My root and body are locked, only dedicated main scrolls; hosted Gem uses one unobscured parent canvas',()=>{
  const css=fullscreen;
@@ -73,3 +73,5 @@ test('My root and body are locked, only dedicated main scrolls; hosted Gem uses 
  assert.match(gcss,/html\[data-memory-parent-canvas="true"\] \.gem-cloud-bg\{visibility:hidden\}/);
  assert.match(root,/GoldyMemoryFullscreenResetScroll/);assert.match(fullscreenJS,/main\.scrollTop=0/);assert.match(fullscreenJS,/observer\.observe\(header,\{box:'border-box'\}\)/);
 });
+
+test('Gem chat viewport begins below measured header, artwork remains original and overlay has no opaque patch',()=>{assert.match(gcss,/\.gem-chat\{position:relative;min-height:0;flex:1 1 0;margin-top:var\(--gem-header-bottom,120px\);padding-top:12px/);assert.doesNotMatch(gcss,/padding-top:calc\(var\(--gem-header-bottom,120px\) \+ (?:12|6)px\)/);assert.match(gcss,/\.gem-avatar-layer\{top:var\(--gem-header-bottom,120px\)/);assert.match(gcss,/\.gem-top\{flex:none;position:absolute;inset:0 0 auto;z-index:6;pointer-events:none;background:transparent!important/)});

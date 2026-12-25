@@ -8,23 +8,25 @@
 #goldy-coachmark #goldy-language-choice .mkt-app-hint[hidden]{display:none}
 #goldy-coachmark #goldy-language-choice .mkt-app-entry button:disabled{opacity:.5;cursor:default}
 
+/* Keep existing local non-install polish only. Manual/automatic install guide
+   directly inherits the current English shared template; no local substitute. */
 /* ==========================================================================
    Goldy Apps Guide Crop & Polish (20261223-0108)
    Original content and card styles preserved; modal tightly cropped to content.
    ========================================================================== */
 
 /* Soft backdrop */
-#goldy-guide-backdrop{
+:where(body:not(:has(#goldy-coachmark[data-stage="guide"]:not([hidden])))) #goldy-guide-backdrop{
   background:rgba(15,23,42,.42)!important;
   backdrop-filter:blur(3px);
   -webkit-backdrop-filter:blur(3px);
 }
 
 /* Crop modal height tightly to content — no more fixed 640px blank white box */
-body[data-goldy-guide-owner="english"] #goldy-coachmark,
-body[data-goldy-guide-owner="english"] #goldy-coachmark[data-step],
-body[data-goldy-guide-owner="english"] #goldy-coachmark[data-step][data-stage],
-body[data-goldy-guide-owner="english"] #goldy-coachmark:is([data-mkt-visual="first"],[data-mkt-visual="register"]){
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])),
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"]))[data-step],
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"]))[data-step][data-stage],
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])):is([data-mkt-visual="first"],[data-mkt-visual="register"]){
   left:0!important;right:0!important;margin-inline:auto!important;transform:none!important;
   top:auto!important;
   bottom:calc(16px + env(safe-area-inset-bottom))!important;
@@ -44,14 +46,14 @@ body[data-goldy-guide-owner="english"] #goldy-coachmark:is([data-mkt-visual="fir
 }
 
 /* Compact header row & refined close button */
-body[data-goldy-guide-owner="english"] #goldy-coachmark #goldy-guide-heading-row{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])) #goldy-guide-heading-row{
   padding-bottom:9px!important;margin:0 0 10px!important;
   border-bottom:1px solid #f0f1f3!important;
 }
-body[data-goldy-guide-owner="english"] #goldy-coachmark #goldy-guide-heading{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])) #goldy-guide-heading{
   font-size:18px!important;font-weight:650!important;line-height:1.25!important;
 }
-body[data-goldy-guide-owner="english"] #goldy-coachmark #goldy-coach-close{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])) #goldy-coach-close{
   display:grid!important;place-items:center!important;
   width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
   padding:0!important;margin:0!important;border-radius:50%!important;
@@ -60,49 +62,49 @@ body[data-goldy-guide-owner="english"] #goldy-coachmark #goldy-coach-close{
 }
 
 /* Prevent flex children from stretching into empty vertical space */
-body[data-goldy-guide-owner="english"] #goldy-coachmark[data-stage="language"] #goldy-language-choice{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"]))[data-stage="language"] #goldy-language-choice{
   gap:8px!important;flex:0 1 auto!important;min-height:0!important;
 }
-body[data-goldy-guide-owner="english"] #goldy-coachmark:is([data-mkt-visual="first"],[data-mkt-visual="register"]) #mkt-custom-body{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])):is([data-mkt-visual="first"],[data-mkt-visual="register"]) #mkt-custom-body{
   gap:8px!important;flex:0 1 auto!important;min-height:0!important;
 }
-body[data-goldy-guide-owner="english"] #goldy-coachmark[data-mkt-visual="first"] #goldy-language-choice .mkt-app-entry{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"]))[data-mkt-visual="first"] #goldy-language-choice .mkt-app-entry{
   padding:4px 0 2px!important;gap:6px!important;
 }
-body[data-goldy-guide-owner="english"] #goldy-coachmark:is([data-mkt-visual="first"],[data-mkt-visual="register"]) #goldy-language-choice .mkt-skip{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])):is([data-mkt-visual="first"],[data-mkt-visual="register"]) #goldy-language-choice .mkt-skip{
   margin:4px 0 0!important;padding:6px 0 2px!important;min-height:30px!important;height:auto!important;
   border-top:1px solid #f0f1f3!important;width:100%!important;
 }
-body[data-goldy-guide-owner="english"] #goldy-coachmark #goldy-guide-body{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])) #goldy-guide-body{
   flex:0 1 auto!important;min-height:0!important;overflow:visible!important;
 }
 
 /* Refine original card corners & shadows without changing content or structure */
-body[data-goldy-guide-owner="english"] #goldy-coachmark:is([data-mkt-visual="first"],[data-mkt-visual="register"]) #goldy-language-header-sample{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])):is([data-mkt-visual="first"],[data-mkt-visual="register"]) #goldy-language-header-sample{
   border-radius:12px!important;
   border:1px solid color-mix(in srgb,var(--gh-border,#d8c08a) 75%,#fff)!important;
   box-shadow:0 2px 8px rgba(0,0,0,.04)!important;
 }
-body[data-goldy-guide-owner="english"] #goldy-coachmark[data-mkt-visual="first"] #goldy-language-header-sample .goldy-header-languages button{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"]))[data-mkt-visual="first"] #goldy-language-header-sample .goldy-header-languages button{
   border-radius:10px!important;
   box-shadow:0 1px 2px rgba(0,0,0,.03)!important;
 }
-body[data-goldy-guide-owner="english"] #goldy-coachmark .mkt-secondary{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])) .mkt-secondary{
   width:100%!important;height:38px!important;min-height:38px!important;
   border:1px solid var(--gh-border)!important;border-radius:9px!important;
   background:#fff!important;color:var(--gh-ink)!important;font-size:13px!important;
 }
-body[data-goldy-guide-owner="english"] #goldy-coachmark #goldy-guide-nav{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])) #goldy-guide-nav{
   margin-top:10px!important;padding-top:10px!important;border-top:1px solid #f0f1f3!important;
 }
-body[data-goldy-guide-owner="english"] #goldy-coachmark #goldy-guide-progress{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])) #goldy-guide-progress{
   margin:10px 0 5px!important;padding-top:9px!important;border-top:1px solid #f0f1f3!important;
 }
-body[data-goldy-guide-owner="english"] #goldy-coachmark #goldy-guide-progress span{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])) #goldy-guide-progress span{
   border-radius:999px!important;
 }
 
 /* Preserve semantic hidden controls while refining the visible close button. */
-body[data-goldy-guide-owner="english"] #goldy-coachmark #goldy-coach-close[hidden]{
+body[data-goldy-guide-owner="english"] #goldy-coachmark:where(:not([data-stage="guide"])) #goldy-coach-close[hidden]{
   display:none!important;
 }
