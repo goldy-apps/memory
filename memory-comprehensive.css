@@ -20,7 +20,7 @@ body[data-goldy-header-app="memory"] header:has(#goldy-onboarding),body[data-gol
 .memory-angel-gallery .goldy-cal-choice[aria-pressed=true]::after{content:'✓';position:absolute;right:6px;top:6px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--ga-ink);color:white}
 .memory-angel-gallery .goldy-portrait{display:flex;align-items:flex-end;justify-content:center;width:100%;height:clamp(110px,37vw,165px);min-width:0}
 .memory-angel-gallery .goldy-portrait img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:center bottom}
-.memory-angel-gallery .goldy-portrait[data-kind=scene] img{width:100%;height:100%;object-fit:contain;object-position:center;border-radius:8px}
+.memory-angel-gallery .goldy-portrait[data-kind=scene] img{width:100%;height:100%;object-fit:cover;object-position:center;border-radius:8px}
 #noteList .memory-swipe-wrap{margin:6px 0}
 #goldy-coachmark:has(.memory-account-signed){position:fixed!important;top:calc(var(--memory-vv-top,0px) + max(12px,8vh))!important;bottom:auto!important;left:calc(var(--memory-vv-left,0px) + var(--memory-vv-width,100vw)/2)!important;right:auto!important;margin:0!important;transform:translateX(-50%)!important;max-width:calc(var(--memory-vv-width,100vw) - 24px)!important;max-height:calc(var(--memory-vv-height,100vh) - max(12px,8vh) - 12px)!important;overflow:auto}
 .memory-account-signed{text-align:center;display:flex!important;flex-direction:column;align-items:center;gap:10px}
