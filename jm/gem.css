@@ -613,7 +613,7 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 
 /* Approved 0958: Memory-only interface */
 .gem-shell[data-app="memory-jm"] .gem-top{grid-template-columns:1fr minmax(85px,130px) 1fr;align-items:center;padding-bottom:8px;gap:4px}
-.gem-shell[data-app="memory-jm"] .gem-tools{width:max-content;border-radius:999px;background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.85);padding:0 3px;box-shadow:none}
+.gem-shell[data-app="memory-jm"] .gem-tools{width:max-content;border-radius:999px;background:transparent!important;border:1px solid transparent;padding:0 3px;box-shadow:none}
 .gem-shell[data-app="memory-jm"] .gem-tools.right{justify-self:end}
 .gem-shell[data-app="memory-jm"] .gem-tools .gem-btn{border-radius:999px;width:34px;height:34px}
 .gem-shell[data-app="memory-jm"] .gem-identity strong{padding:3px 9px;border-radius:999px;white-space:nowrap;font-size:12px;background:rgba(255,255,255,.69);color:var(--jm-theme,#805216);font-weight:650}
@@ -665,7 +665,7 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 
 /* Memory-only palette bridge: the actual parent theme supplies color values, never the scene. */
 .gem-shell[data-app="memory-jm"] .gem-top,.gem-shell[data-app="memory-jm"] .gem-bottom-nav{background-color:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.gem-shell[data-app="memory-jm"] :is(.gem-tools,.gem-history-item,.gem-identity strong,.gem-input-menu,.gem-file-card){border-color:var(--jm-edge,#d8c08a)}
+.gem-shell[data-app="memory-jm"] :is(.gem-history-item,.gem-identity strong,.gem-input-menu,.gem-file-card){border-color:var(--jm-edge,#d8c08a)}
 .gem-shell[data-app="memory-jm"] :is(.gem-tools .gem-btn,.gem-bottom-nav button,.gem-drawer-nav button,.gem-act-btn){color:var(--jm-theme,#805216)}
 .gem-shell[data-app="memory-jm"] :is(.gem-history-item button[aria-current=true],.gem-drawer-nav button[aria-pressed=true],.gem-btn[data-auto-speak][aria-pressed=true]){background:var(--jm-soft,#fff7df);color:var(--jm-theme,#805216)}
 .gem-shell[data-app="memory-jm"] .gem-msg.user{background:var(--jm-mid,#ecd29a);color:var(--jm-theme,#805216)}
@@ -678,7 +678,7 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 .gem-shell[data-app="memory-jm"] .gem-composer .gem-btn:not(.gem-send):not(.gem-plus):not([aria-pressed=true]){color:var(--jm-theme,#805216)}
 
 /* Original approved full-size sky and exact winged egg artwork (no added glow or hue change). */
-.gem-shell[data-app="memory-jm"] .gem-cloud-bg{object-fit:fill;object-position:center top;inset:0;width:100%;height:100%}
+.gem-shell[data-app="memory-jm"] .gem-cloud-bg{object-fit:cover;object-position:center top;inset:0;width:100%;height:100%}
 .gem-shell[data-app="memory-jm"] .gem-egg{width:min(136px,32vw);aspect-ratio:280/175;height:auto;max-height:none}
 .gem-shell[data-app="memory-jm"] .egg-hd-img,.gem-shell[data-app="memory-jm"] .jm-flight-egg{filter:none!important;box-shadow:none!important;object-fit:contain}
 .gem-shell[data-flight=true] .egg-hd-img{visibility:hidden}
@@ -688,11 +688,11 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 .gem-egg[data-motion=fold] .egg-hd-img{animation:gem-original-bitmap-fold 2.4s ease-in-out}
 @keyframes gem-original-bitmap-flap{50%{transform:scaleX(.91) translateY(-2px)}}
 @keyframes gem-original-bitmap-fold{45%,55%{transform:scaleX(.76)}}
-.gem-shell[data-app="memory-jm"] .gem-top{flex:none;position:relative;background:transparent!important;padding-top:calc(10px + max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px)))}
+.gem-shell[data-app="memory-jm"] .gem-top{flex:none;position:absolute;inset:0 0 auto;z-index:6;pointer-events:none;background:transparent!important;padding-top:calc(10px + max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px)))}
 .gem-shell[data-app="memory-jm"] .gem-body{position:relative;min-height:0;flex:1 1 0;overflow:hidden}
-.gem-shell[data-app="memory-jm"] .gem-chat{position:relative;min-height:0;flex:1 1 0;padding-top:12px;scroll-padding-top:12px}
+.gem-shell[data-app="memory-jm"] .gem-chat{position:relative;min-height:0;flex:1 1 0;padding-top:calc(var(--gem-header-bottom,120px) + 12px);scroll-padding-top:12px}
 .gem-shell[data-app="memory-jm"] .gem-bottom-nav{padding-bottom:max(7px,env(safe-area-inset-bottom,0px),var(--jm-parent-safe-bottom,0px))}
-@media(max-height:350px){.gem-shell[data-app="memory-jm"] .gem-top{padding-top:calc(4px + max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px)))}.gem-shell[data-app="memory-jm"] .gem-egg{width:min(76px,23vw)}.gem-shell[data-app="memory-jm"] .gem-chat{padding-top:6px}}
+@media(max-height:350px){.gem-shell[data-app="memory-jm"] .gem-top{padding-top:calc(4px + max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px)))}.gem-shell[data-app="memory-jm"] .gem-egg{width:min(76px,23vw)}.gem-shell[data-app="memory-jm"] .gem-chat{padding-top:calc(var(--gem-header-bottom,120px) + 6px)}}
 @media(prefers-reduced-motion:reduce){.egg-hd-img{animation:none!important}}
 
 /* The dropdown starts after the real header (including a physical safe inset), not a hard-coded Y offset. */
@@ -702,3 +702,11 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 .gem-shell[data-app="memory-jm"] .gem-egg,.gem-shell[data-app="memory-jm"] .egg-hd-img,.gem-shell[data-app="memory-jm"] .jm-flight-egg{filter:none!important;box-shadow:none!important}
 .gem-shell[data-app="memory-jm"] .gem-egg::before,.gem-shell[data-app="memory-jm"] .gem-egg::after{content:none!important}
 .gem-shell[data-app="memory-jm"] .gem-top,.gem-shell[data-app="memory-jm"] .gem-identity strong{background:transparent!important}
+
+/* Header overlay: scrolling chat starts at the screen top; only real controls capture touches.
+   Preserve avatar geometry by keeping its own original header-relative plane. */
+.gem-shell[data-app="memory-jm"] .gem-avatar-layer{top:var(--gem-header-bottom,120px)}
+.gem-shell[data-app="memory-jm"] .gem-top :is(button,a){pointer-events:auto}
+.gem-shell[data-app="memory-jm"] .gem-top,
+.gem-shell[data-app="memory-jm"] .gem-top :is(.gem-tools,.gem-btn,.gem-identity){background:transparent!important;background-image:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important}
+.gem-shell[data-app="memory-jm"] .gem-top::before,.gem-shell[data-app="memory-jm"] .gem-top::after,.gem-shell[data-app="memory-jm"] .gem-tools::before,.gem-shell[data-app="memory-jm"] .gem-tools::after{content:none!important;display:none!important}

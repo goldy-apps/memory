@@ -3,7 +3,7 @@
 const root=document.querySelector('.gem-shell');if(!root)return;
 const preview=root.dataset.preview==='true';
 const q=s=>root.querySelector(s), chat=q('.gem-chat'), input=q('textarea'), send=q('.gem-send'), panel=q('.gem-panel'), notice=q('.gem-notice');
-const topBar=q('.gem-top');const measureGemHeader=()=>{if(topBar)root.style.setProperty('--gem-header-bottom',Math.ceil(topBar.getBoundingClientRect().bottom-root.getBoundingClientRect().top)+'px')};if(topBar&&typeof ResizeObserver==='function')new ResizeObserver(measureGemHeader).observe(topBar);window.addEventListener('resize',measureGemHeader);measureGemHeader();
+const topBar=q('.gem-top');const measureGemHeader=()=>{if(topBar)root.style.setProperty('--gem-header-bottom',Math.ceil(topBar.getBoundingClientRect().bottom-root.getBoundingClientRect().top)+'px')};if(topBar&&typeof ResizeObserver==='function'){const headerObserver=new ResizeObserver(measureGemHeader);try{headerObserver.observe(topBar,{box:'border-box'})}catch{headerObserver.observe(topBar)}}if(typeof MutationObserver==='function')new MutationObserver(measureGemHeader).observe(document.documentElement,{attributes:true,attributeFilter:['style']});window.addEventListener('resize',measureGemHeader);measureGemHeader();
 const isZh=()=>(document.documentElement.lang||'').startsWith('zh');
 const t=(a,b)=>isZh()?a:b;
 const stateNames={chat:t('陪伴','Chat'),thinking:t('思考','Thinking'),work:t('工作','Working'),reminder:t('提醒','Reminder'),sleep:t('待机','Resting')};
