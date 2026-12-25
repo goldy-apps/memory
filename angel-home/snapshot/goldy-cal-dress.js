@@ -173,7 +173,7 @@ function memoryMountChoices(host,kind,locale,rerender){
  for(const item of items){const id=item.id,b=doc.createElement('button'),box=doc.createElement('div'),im=doc.createElement('img'),caption=doc.createElement('span');b.type='button';b.className='goldy-cal-choice';b.dataset.choice=id;box.className='goldy-portrait';box.dataset.kind=kind;
  const label=names[id]?.[en?1:0]||item.name;im.alt=label;caption.textContent=label;box.append(im);b.append(box,caption);grid.append(b);
  const chosen=kind==='scene'?s.scene===id:kind==='dress'?selected(s.slots[0])===id:kind==='pet'?s.slots.includes(id):s.slots[0]===id;b.setAttribute('aria-pressed',String(chosen));
- if(kind==='scene')im.src='/memory/angel-home/assets/'+C.sceneFile(id,true);
+ if(kind==='scene')im.src='/memory/angel-home/assets/'+C.sceneFile(id,id!=='forest-stairs');
  else if(kind==='dress'||kind==='angel-select'){const actor=kind==='dress'?s.slots[0]:id;const mode=kind==='dress'?id:selected(actor);void pathAsync(kind==='dress'?'thumb':'portrait',mode,actor).then(url=>{if(im.isConnected){if(url)im.src=url;else im.alt=label+' — '+(en?'Image unavailable':'素材暂不可用')}}).catch(()=>{im.alt=label});}
  else im.src='/memory/angel-home/assets/'+(id==='koala'?'v6438-koala-leaf.webp':'v39-'+id+'-idle.webp');
  b.onclick=()=>{const state=C.read();if(kind==='scene')state.scene=id;else if(kind==='dress')setSelected(state.slots[0]===JACK?JACK:CAL,id);else if(kind==='angel-select')state.slots[0]=id;else state.slots=state.slots.includes(id)?state.slots.filter(x=>x!==id):[state.slots[0],id];C.save(state);rerender()};}
