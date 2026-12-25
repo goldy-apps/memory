@@ -734,3 +734,12 @@ html[data-memory-parent-canvas="true"] .gem-cloud-bg{visibility:hidden}
 .gem-shell[data-app="memory-jm"] .gem-recent :is(.gem-history-item,.gem-history-item button,.gem-suggestion){background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
 .gem-shell[data-app="memory-jm"] .gem-recent :is(.gem-history-item button,.gem-suggestion){color:#49320f}
 .gem-shell[data-app="memory-jm"] .gem-recent .gem-history-item button[aria-current=true]{font-weight:700;color:var(--jm-theme,#805216)}
+
+
+/* Hosted Memory uses the real body-level parent GA-NAV. Keep standalone
+   fallback markup for direct links, but never paint a second hosted nav.
+   The measured shared nav reserve is in the footer (including inline
+   settings Done action) so the original full-height reading plane remains. */
+html[data-memory-host-nav="true"] .gem-shell[data-app="memory-jm"]>.gem-footer>.gem-bottom-nav{display:none!important}
+html[data-memory-host-nav="true"] .gem-shell[data-app="memory-jm"]>.gem-footer{padding-bottom:var(--jm-host-nav-space,0px)!important}
+html[data-memory-host-nav="true"][data-gem-keyboard] .gem-shell[data-app="memory-jm"]>.gem-footer{padding-bottom:0!important}
