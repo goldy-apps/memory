@@ -79,3 +79,7 @@ html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chr
 html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header:is(header)::after,
 html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header :is([data-goldy-header-anchor],#goldy-onboarding.goldy-header-controls)::before,
 html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header :is([data-goldy-header-anchor],#goldy-onboarding.goldy-header-controls)::after{content:none!important;display:none!important}
+
+/* Only the three requested backup actions; preserve all other existing two-button rows. */
+#memoryAngelContent .memory-backup-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+#memoryAngelContent .memory-backup-actions>button{min-width:0;padding:8px 3px;line-height:1.2;font-size:clamp(11px,3.5vw,14px);white-space:normal;overflow-wrap:anywhere}
