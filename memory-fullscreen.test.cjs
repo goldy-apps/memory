@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
 const html=read('index.html'),css=read('memory-fullscreen.css'),js=read('memory-fullscreen.js'),sw=read('launch-sw.js');
 test('local fullscreen module is separately versioned, stage scroll is exclusive, duplicated parent background gone',()=>{
- for(const f of ['memory-fullscreen.css','memory-fullscreen.js','memory-viewport.css','memory-viewport.js','memory-home.css']){const v=f==='memory-fullscreen.css'||f==='memory-fullscreen.js'?'20261225-1355':f==='memory-viewport.css'?'20261225-1328':'20261225-1300';assert(html.includes(f+'?v='+v));assert(sw.includes(f+'?v='+v))}
+ for(const f of ['memory-fullscreen.css','memory-fullscreen.js','memory-viewport.css','memory-viewport.js','memory-home.css']){const v=f==='memory-fullscreen.css'?'20261225-2154':f==='memory-fullscreen.js'?'20261225-1355':f==='memory-viewport.css'?'20261225-1328':'20261225-1300';assert(html.includes(f+'?v='+v));assert(sw.includes(f+'?v='+v))}
  assert.match(css,/background-size:cover!important;background-attachment:scroll!important/);assert.match(css,/overflow-x:hidden!important;overflow-y:auto!important/);assert.match(css,/body>main\[data-memory-fullscreen-scroll\]\{[\s\S]*?overflow:visible!important/);assert.doesNotMatch(read('memory-home.css'),/background-image:var\(--memory-scene-image/);assert.doesNotMatch(read('memory-viewport.css'),/--memory-scene-image/);assert.doesNotMatch(css,/body::after/);
 });
 function moduleFixture(){

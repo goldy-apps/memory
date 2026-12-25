@@ -58,7 +58,7 @@ test('original hold angel whole artwork replaces broken right-wing fragments; no
  assert.doesNotMatch(gcss,/hold-wing-flap|hold-blink/);
  assert.match(mcss,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:8px/);
  assert.match(mcss,/height:clamp\(110px,37vw,165px\)/);
- assert.match(gcss,/html:root\{background:url\("\.\/assets\/cloud-bg\.webp/);
+ assert.match(gcss,/html:root\{background:url\("\.\/assets\/cloud-bg-540\.webp/);
 });
 
 test('Gem header measures border-box including inherited safe-area padding changes',()=>{assert.match(gem,/headerObserver\.observe\(topBar,\{box:'border-box'\}\)/);assert.match(gem,/MutationObserver\(measureGemHeader\)\.observe\(document\.documentElement/);assert.match(gcss,/margin-top:var\(--gem-header-bottom,120px\);padding-top:12px/);assert.match(gcss,/\.gem-avatar-layer\{top:var\(--gem-header-bottom,120px\)/);});
