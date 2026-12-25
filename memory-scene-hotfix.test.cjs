@@ -8,8 +8,8 @@ test('official English updated forest image exact SHA; stale Memory-only legacy 
  assert.doesNotMatch(shared+media+root,/v39-scene-forest-stairs-legacy\.webp/);assert.match(shared,/new URL\(C.sceneFile\(scene\),location.origin\+'\/memory\/angel-home\/assets\/'\)/);
  assert.match(media,/"v39-scene-forest-stairs.webp":"v39-scene-forest-stairs.webp\?v=20261214-1713"/);
 });
-test('six scene thumbnails fit entire image and forest preview uses current full-size official asset',()=>{
- assert.match(dress,/C.sceneFile\(id,id!=='forest-stairs'\)/);assert.match(mcss,/\.goldy-portrait\[data-kind=scene\] img\{width:100%;height:100%;object-fit:contain;object-position:center/);
+test('six scene thumbnails retain original filled square panels and forest preview uses current full-size official asset',()=>{
+ assert.match(dress,/C.sceneFile\(id,id!=='forest-stairs'\)/);assert.match(mcss,/\.goldy-portrait\[data-kind=scene\] img\{width:100%;height:100%;object-fit:cover;object-position:center/);
  assert.match(root,/seedMemoryScene/);assert.match(root,/document\.documentElement\.style\.setProperty\('--memory-scene-image'/);
 });
 test('native PWA status metadata and actual artwork safe-area CSS are scoped to My/Gem',()=>{
@@ -49,4 +49,14 @@ test('retired forest thumbnail is removed physically and both supported resolver
  assert.equal(c.resolve('forest-stairs',true),'v39-scene-forest-stairs.webp');assert.equal(c.resolve('forest-stairs',false),'v39-scene-forest-stairs.webp');assert.equal(c.resolve('coast-stairs',true),'v39-scene-coast-stairs-thumb.webp');
  assert.match(media,/"v39-scene-forest-stairs-thumb.webp":"v39-scene-forest-stairs.webp\?v=20261214-1713"/);
  assert.equal(fs.existsSync(path.join(__dirname,'angel-home/assets/v39-scene-forest-stairs-thumb.webp')),false);
+});
+
+test('original hold angel whole artwork replaces broken right-wing fragments; no changed egg or cloud',()=>{
+ assert.equal(hash('jm/assets/angel-hold-egg-transparent.webp'),'4d205b28dcfb26df585cd5adedb30177ec059cf188a54331c64134d9387f8926');
+ assert.match(gemHtml,/class="cg-layer cg-hold-original"/);
+ assert.doesNotMatch(gemHtml+sw,/angel-hold-egg-(?:body|wing-l|wing-r)\.webp/);
+ assert.doesNotMatch(gcss,/hold-wing-flap|hold-blink/);
+ assert.match(mcss,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\);gap:8px/);
+ assert.match(mcss,/height:clamp\(110px,37vw,165px\)/);
+ assert.match(gcss,/html:root\{background:url\("\.\/assets\/cloud-bg\.webp/);
 });
