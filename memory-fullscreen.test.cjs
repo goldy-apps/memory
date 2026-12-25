@@ -1,0 +1,25 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
+const html=read('index.html'),css=read('memory-fullscreen.css'),js=read('memory-fullscreen.js'),sw=read('launch-sw.js');
+test('local fullscreen module is separately versioned, stage scroll is exclusive, duplicated parent background gone',()=>{
+ for(const f of ['memory-fullscreen.css','memory-fullscreen.js','memory-viewport.css','memory-viewport.js','memory-home.css']){assert(html.includes(f+'?v=20261225-1300'));assert(sw.includes(f+'?v=20261225-1300'))}
+ assert.match(css,/background-size:cover!important;background-attachment:scroll!important/);assert.match(css,/overflow-x:hidden!important;overflow-y:hidden!important/);assert.match(css,/body>main\[data-memory-fullscreen-scroll\]\{[\s\S]*?overflow-y:auto!important/);assert.doesNotMatch(read('memory-home.css'),/background-image:var\(--memory-scene-image/);assert.doesNotMatch(read('memory-viewport.css'),/--memory-scene-image/);assert.doesNotMatch(css,/body::after/);
+});
+function moduleFixture(){
+ const props=new Map(),listeners={},obs=[],mut=[];let headerBottom=70;
+ const root={dataset:{memoryPage:'home'},style:{setProperty:(k,v)=>props.set(k,v),getPropertyValue:k=>props.get(k)||''},getBoundingClientRect:()=>({top:0})},main={scrollTop:250},body={dataset:{goldyActiveTheme:'pink'},scrollTop:19},head={getBoundingClientRect:()=>({bottom:headerBottom})},meta={content:'#E4AC53'};
+ const doc={documentElement:root,body,querySelector:s=>s==='body>header'?head:s==='body>main[data-memory-fullscreen-scroll]'?main:s.includes('theme-color')?meta:null};let windowScroll;
+ const win={document:doc,visualViewport:{addEventListener:(n,f)=>listeners['vv:'+n]=f},addEventListener:(n,f)=>listeners[n]=f,scrollTo:(x,y)=>{windowScroll=[x,y]}};
+ const ctx={window:win,ResizeObserver:class{constructor(fn){this.fn=fn}observe(n,opt){obs.push({fn:this.fn,n,opt})}},MutationObserver:class{constructor(fn){this.fn=fn}observe(n,opt){mut.push({fn:this.fn,n,opt})}}};
+ vm.runInNewContext(js,ctx);return{root,main,body,meta,props,obs,mut,win,headerHeight:v=>{headerBottom=v},windowScroll:()=>windowScroll,listeners};
+}
+test('header adapter observes border box, updates stage after inherited safe inset changes, restores previous meta off root canvas',()=>{
+ const f=moduleFixture();assert.equal(f.props.get('--memory-home-header-bottom'),'70px');assert.equal(f.meta.content,'#F8DEEA');assert.equal(f.obs[0].opt.box,'border-box');f.headerHeight(129);f.obs[0].fn();assert.equal(f.props.get('--memory-home-header-bottom'),'129px');f.root.dataset.memoryPage='present';for(const o of f.mut)o.fn();assert.equal(f.meta.content,'#E4AC53');
+});
+test('route transition resets only scroll coordinates, not content',()=>{const f=moduleFixture();f.win.GoldyMemoryFullscreenResetScroll();assert.equal(f.main.scrollTop,0);assert.equal(f.body.scrollTop,0);assert.deepEqual(f.windowScroll(),[0,0])});
+test('diagnostics solely reads technical metrics, env probe removed, no raw URL/UA/account data or upload',()=>{
+ const s=html.slice(html.indexOf('function readFullscreenEvidence()'),html.indexOf('function renderFullscreenDiagnostics('));const e=()=>({scrollTop:0,scrollHeight:860,clientHeight:860,getBoundingClientRect:()=>({x:0,y:0,width:387,height:860})}),root=e(),body=e();let added=0,removed=0;body.append=()=>added++;const probe={style:{},setAttribute(){},remove(){removed++}};
+ const doc={documentElement:root,body,createElement:()=>probe,querySelector:q=>q.includes('viewport')?{content:'width=device-width,viewport-fit=cover'}:q.includes('capable')?{content:'yes'}:q.includes('status-bar')?{content:'black-translucent'}:q.includes('theme-color')?{content:'#F8DEEA'}:null};
+ const ctx={document:doc,navigator:{standalone:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) PRIVATE-UA',maxTouchPoints:5},matchMedia:q=>({matches:q.includes('standalone')}),window:{visualViewport:{width:387,height:860,offsetLeft:0,offsetTop:0,scale:1},scrollX:0,scrollY:0},innerWidth:387,innerHeight:860,screen:{width:387,height:860},getComputedStyle:x=>x===probe?{paddingTop:'59px',paddingRight:'0px',paddingBottom:'34px',paddingLeft:'0px'}:{overflowY:'hidden',position:'static',backgroundImage:x===root?'url("https://example.invalid/private/scene.webp?SECRET")':'none',backgroundAttachment:'scroll',backgroundSize:'cover',backgroundColor:'rgba(0, 0, 0, 0)'},URL,location:{href:'https://example.invalid/private'},MEMORY_RELEASE:'20261225-1300'};
+ const report=vm.runInNewContext(s+';readFullscreenEvidence()',ctx);assert.equal(added,1);assert.equal(removed,1);assert.match(probe.style.cssText,/env\(safe-area-inset-top,0px\)/);assert.match(report,/59px \/ 0px \/ 34px \/ 0px/);assert.match(report,/scene: scene.webp/);assert.doesNotMatch(report,/PRIVATE-UA|example.invalid|SECRET|Mozilla/);assert.doesNotMatch(s,/fetch\(|localStorage|sessionStorage|indexedDB|\.uid|\.email/);
+});

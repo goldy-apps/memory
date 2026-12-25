@@ -1,8 +1,6 @@
 /* Memory-specific overlays only. The complete angel home and all four controls are live English components. */
 body[data-goldy-chrome-follow]{--goldy-deep:var(--gh-ink,#934c6c);--goldy-edge:var(--gh-border,#e6c7df);--goldy-shell-theme-light:var(--gh-soft,#FFF5DD);--goldy-light:var(--goldy-shell-theme-light)}
 body[data-goldy-chrome-follow] main{padding-bottom:calc(var(--goldy-nav-space,45px) + 12px)}
-/* The scene image comes only from the live English shared-home scene message. */
-body[data-memory-page="home"][data-goldy-page-bg="preserve"]{background-color:var(--goldy-page-bg,#fff);background-image:var(--memory-scene-image,none);background-position:center top;background-size:100% 100%;background-repeat:no-repeat}
 body[data-memory-page="home"] main{max-width:none;width:100%;padding:0 0 calc(var(--goldy-nav-space,45px) + 12px);background:transparent!important}
 #magicHome{container-type:inline-size;margin:0!important;padding:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
 #magicHome .memory-scene{position:relative;width:100%;height:var(--scene-height,222.222vw);max-height:none;overflow:hidden;background:none!important;border-radius:0}
@@ -10,12 +8,3 @@ body[data-memory-page="home"] main{max-width:none;width:100%;padding:0 0 calc(va
 #goldy-release-version{position:static!important;background:transparent!important;border:0!important;box-shadow:none!important}
 
 #memorySharedStatus{position:absolute;top:8px;left:8px;right:8px;z-index:9;background:#fff;color:var(--gh-ink,#79521e);padding:8px;border-radius:8px;font-size:12px}
-
-
-
-/* Full-screen My background uses the existing selected angel scene, never a new image. */
-body[data-memory-page="home"][data-goldy-page-bg="preserve"]{min-height:100dvh}
-
- /* My uses the genuine selected scene as its full viewport canvas, including safe-area pixels. */
-html[data-memory-page="home"]{background-color:transparent!important;background-image:var(--memory-scene-image,url('/memory/angel-home/assets/v39-scene-forest-stairs.webp'))!important;background-repeat:no-repeat!important;background-position:center top!important;background-size:100% 100%!important;background-attachment:fixed!important;min-height:100%}
-html[data-memory-page="home"] body[data-memory-page="home"][data-goldy-page-bg="preserve"]{background:transparent!important;min-height:100dvh}
