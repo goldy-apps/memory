@@ -79,3 +79,11 @@ html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chr
 html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header:is(header)::after,
 html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header :is([data-goldy-header-anchor],#goldy-onboarding.goldy-header-controls)::before,
 html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header :is([data-goldy-header-anchor],#goldy-onboarding.goldy-header-controls)::after{content:none!important;display:none!important}
+
+/* Regular My > Guide / Install uses the existing shared inline wizard. Only its containment is local.
+   Preserve the canonical fixed 50px navigation; never raise its z-index over an account/safety dialog. */
+#memoryAngelContent .memory-setting-guide{box-sizing:border-box;min-width:0;width:100%;max-width:100%}
+body[data-memory-page="home"] #memoryAngelContent .memory-setting-guide #goldy-coachmark[data-inline-profile]{position:static!important;inset:auto!important;transform:none!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;z-index:auto!important;box-shadow:none!important}
+body[data-memory-page="home"] #memoryAngelContent .memory-setting-guide #goldy-coachmark[data-inline-profile] #goldy-guide-body{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;flex:0 0 auto!important}
+body[data-memory-page="home"] #memoryAngelContent .memory-setting-guide #goldy-coachmark[data-inline-profile] #goldy-guide-nav{position:static!important}
+body[data-memory-page="home"] #memoryAngelContent .memory-setting-guide #goldy-coachmark[data-inline-profile] :is(#goldy-guide-help,#goldy-guide-title){white-space:normal!important}

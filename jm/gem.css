@@ -539,7 +539,7 @@ body{
 .gem-shell[data-state=sleep] .nav-egg-hd{--egg-hue:300deg}
 .gem-shell[data-state=chat] .nav-egg-hd{--egg-hue:0deg}
 
-html:root{background:url("./assets/cloud-bg.webp?v=20261224-2027") center top/100% 100% no-repeat fixed}
+html:root{background:url("./assets/cloud-bg-540.webp?v=20261225-2154") center top/100% 100% no-repeat fixed}
 body{background:transparent}
 .gem-shell{width:100%;height:100dvh;max-height:none;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
 .gem-cloud-bg{opacity:1!important;animation:none;z-index:0}
@@ -718,3 +718,21 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 html[data-memory-parent-canvas="true"],html[data-memory-parent-canvas="true"] body,
 html[data-memory-parent-canvas="true"] .gem-shell{background:transparent!important}
 html[data-memory-parent-canvas="true"] .gem-cloud-bg{visibility:hidden}
+
+
+/* Memory Gem only: confirmed 30% transparency means background alpha .70.
+   Keep text, radii, spacing, and the original theme color completely unchanged. */
+.gem-shell[data-app="memory-jm"] .gem-chat :is(.gem-greeting,.gem-msg:not(.user):not(.note)){background:rgba(255,255,255,.70)}
+.gem-shell[data-app="memory-jm"] .gem-chat .gem-msg.user{background:color-mix(in srgb,var(--jm-mid,#ecd29a) 70%,transparent)}
+
+/* Animate only the original bitmap, never the measured header or the parent canvas.
+   Existing explicit egg motions/flight retain priority. */
+@media(prefers-reduced-motion:no-preference){
+ .gem-shell[data-app="memory-jm"]:not([data-flight=true]) .gem-egg:not([data-motion]) .egg-hd-img{animation:gem-soft-hop 3.8s ease-in-out infinite}
+}
+@keyframes gem-soft-hop{
+ 0%,40%,82%,100%{transform:translateY(0)}
+ 57%{transform:translateY(-5px)}
+ 71%{transform:translateY(-1px)}
+ 76%{transform:translateY(-2px)}
+}

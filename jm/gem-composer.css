@@ -16,3 +16,13 @@
 .gem-shell .gem-record-caption{flex-basis:100%;font-size:11px;line-height:1.35;margin:0;color:#4d4133}
 .gem-shell .gem-recorder button:disabled{opacity:.5}
 @media(max-height:560px){.gem-shell .gem-recorder{padding:4px 8px}.gem-shell .gem-record-caption{font-size:10px}}
+
+
+/* Align the three controls to the center of the final 42px text row, preserving
+   the original 54px composer, bottom anchoring and the existing round plus. */
+.gem-shell[data-app="memory-jm"] .gem-composer :is([data-attach],[data-voice]){
+ height:38px;min-height:38px;margin-block-end:2px
+}
+.gem-shell[data-app="memory-jm"] .gem-composer :is([data-attach],[data-voice]) svg{width:26px;height:26px}
+.gem-shell[data-app="memory-jm"] .gem-composer .gem-plus{margin-block-end:2px}
+.gem-shell[data-app="memory-jm"] .gem-composer .gem-send{margin-block-end:1px}
