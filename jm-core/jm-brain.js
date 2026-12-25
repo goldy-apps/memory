@@ -75,8 +75,8 @@
           reply.model = status.model;
           reply.isLLM = status.llmAvailable;
           reply.text = zh
-            ? '我是 Gem，你的记忆小助手。可以帮你记事、整理待办和提醒。'
-            : 'I’m Gem, your memory companion. I can help with notes, to-dos and reminders.';
+            ? '我是杰米。'
+            : 'I’m Jamie.';
           return finalize(reply, text, startedAt);
         }
 
@@ -105,6 +105,11 @@
         }
 
         // 5. Direct Memory actions (only report success after actual commit receipt!)
+        if(intentInfo.intent==='memory_clarify'){
+          reply.pendingAction=Rules.explicitMemoryCommand(text).requestedAction;
+          reply.text=zh?'好的，请告诉我具体要记录什么内容。':'What exactly would you like me to record?';
+          return finalize(reply,text,startedAt);
+        }
         const memoryIntentMap = {
           create_note: 'create_note',
           create_memo: 'create_memo',
@@ -114,6 +119,8 @@
           query_history: 'query_history',
           organize_records: 'organize_records',
           mark_done: 'mark_done',
+          update_record: 'update_record',
+          delete_record: 'delete_record',
         };
         if (memoryIntentMap[intentInfo.intent]) {
           const action = memoryIntentMap[intentInfo.intent];
@@ -123,9 +130,11 @@
           }
           const task = Rules.buildStructuredTask(text, ctx.nowMs || Date.now());
           const params = action === 'query_history'
-            ? { query: Rules.stripCommandPrefix(text) }
-            : action === 'mark_done'
-              ? { query: Rules.stripCommandPrefix(text), id: ctx.recordId }
+            ? { query: text.replace(/^(?:请)?(?:帮我|替我)?\s*(?:查找|查询|搜索|找一下|看看我之前|历史记忆|有什么记事|search|find note|query memory|show my notes|what did i save)\s*[:：,，]?\s*/i,'').trim() }
+            : action === 'mark_done' || action === 'delete_record'
+              ? { query: task.text.replace(/(?:标记为|标记|为|已)?完成[。！!]*$|\s+(?:as\s+)?(?:done|complete)[.!]*$/i,'').trim(), id: ctx.recordId }
+              : action === 'update_record'
+                ? {query:task.text.split(/(?:改成|改为|更新为|修改为|\s+to\s+)/i)[0].trim(),text:task.text.split(/(?:改成|改为|更新为|修改为|\s+to\s+)/i).slice(1).join('改为').trim()}
               : { text: task.text, category: task.category, due: task.due, dueTime: task.dueTime, idempotencyKey: ctx.idempotencyKey };
           const res = await actions.execute(action, params, ctx);
           reply.actionResult = res;
@@ -146,12 +155,14 @@
             reply.text = zh
               ? `已完成整理：新增分类 ${res.changed} 条记录（版本 rev=${res.rev}）。`
               : `Organized ${res.changed} records (rev=${res.rev}).`;
+          } else if (action === 'delete_record') {
+            reply.text=zh?'已删除这条记忆：「'+res.record.text+'」。':'Deleted this record: '+res.record.text;
           } else if (action === 'mark_done') {
             reply.text = zh
               ? `已标记完成：「${res.record.text}」（已确认提交 rev=${res.rev}）。`
               : `Marked done: "${res.record.text}" (rev=${res.rev}).`;
           } else {
-            const when = task.due ? `（${task.due}${task.dueTime ? ' ' + task.dueTime : ''}）` : '';
+            const when = res.record.reminder ? `（${res.record.due} ${res.record.dueTime}）` : action==='create_reminder' ? (zh?'（未设置通知时间）':' (no notification time)') : '';
             reply.text = zh
               ? `已保存到 AI记忆：「${res.record.text}」${when}（已确认提交 rev=${res.rev}）。`
               : `Saved to Memory: "${res.record.text}"${when} (rev=${res.rev}).`;
