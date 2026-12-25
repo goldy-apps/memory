@@ -1,0 +1,45 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
+const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),hash=f=>crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,f))).digest('hex');
+const root=read('index.html'),gem=read('jm/gem.js'),gemHtml=read('jm/index.html'),gcss=read('jm/gem.css'),mcss=read('memory-comprehensive.css'),home=read('memory-home.css'),shared=read('angel-home/shared-home.js'),media=read('angel-home/snapshot/wm-media.js'),dress=read('angel-home/snapshot/goldy-cal-dress.js'),sw=read('launch-sw.js'),viewport=read('memory-viewport.js');
+test('official English updated forest image exact SHA; stale Memory-only legacy no longer exists or referenced',()=>{
+ assert.equal(hash('angel-home/assets/v39-scene-forest-stairs.webp'),'983e4c4348e10f52d011cfe51e024ca23009036351190e7ccddf742e889dd505');
+ assert.equal(fs.existsSync(path.join(__dirname,'angel-home/assets/v39-scene-forest-stairs-legacy.webp')),false);
+ assert.doesNotMatch(shared+media+root,/v39-scene-forest-stairs-legacy\.webp/);assert.match(shared,/new URL\(C.sceneFile\(scene\),location.origin\+'\/memory\/angel-home\/assets\/'\)/);
+ assert.match(media,/"v39-scene-forest-stairs.webp":"v39-scene-forest-stairs.webp\?v=20261214-1713"/);
+});
+test('six scene thumbnails fit entire image and forest preview uses current full-size official asset',()=>{
+ assert.match(dress,/C.sceneFile\(id,id!=='forest-stairs'\)/);assert.match(mcss,/\.goldy-portrait\[data-kind=scene\] img\{width:100%;height:100%;object-fit:contain;object-position:center/);
+ assert.match(root,/seedMemoryScene/);assert.match(root,/document\.documentElement\.style\.setProperty\('--memory-scene-image'/);
+});
+test('native PWA status metadata and actual artwork safe-area CSS are scoped to My/Gem',()=>{
+ assert.match(root,/viewport-fit=cover/);assert.match(root,/apple-mobile-web-app-status-bar-style" content="black-translucent"/);
+ assert.match(home,/html\[data-memory-page="home"\].*background-image:var\(--memory-scene-image/);
+ assert.match(mcss,/body\[data-memory-page="home"\].*#goldy-onboarding\.goldy-header-controls/);
+ assert.match(viewport,/--jm-parent-safe-top/);assert.match(gcss,/max\(env\(safe-area-inset-top,0px\),var\(--jm-parent-safe-top,0px\)\)/);assert.match(root,/dataset\.memoryGemOpen='true'/);
+});
+test('exact original Gem egg and cloud assets retain pre-1019 byte identity; flat SVG no longer loaded',()=>{
+ assert.equal(hash('jm/assets/winged-egg-hd.webp'),'a5f0b8ebe4e404ae2936e90fbe6c7295235f6b9f5facafc7a48d4a09ee5c4578');
+ assert.equal(hash('jm/assets/cloud-bg.webp'),'3ed88e95fc38553e880c936eafb297977c3583f4b352f1f4b9dffdb5ffed179a');
+ assert.match(gemHtml,/class="egg-hd-img" src=".\/assets\/winged-egg-hd\.webp/);assert.match(gemHtml,/class="jm-flight-egg" src=".\/assets\/winged-egg-hd\.webp/);assert.doesNotMatch(gemHtml+sw,/winged-egg-gem-0958\.svg/);
+ assert.match(gcss,/\.gem-cloud-bg\{object-fit:fill;/);assert.match(gcss,/\.egg-hd-img,.*\.jm-flight-egg\{filter:none!important;box-shadow:none!important/);
+});
+test('actual engine sync uses explicit mode in both languages and sets accessible composer label',()=>{
+ const a=gem.indexOf('function engineLabel()'),b=gem.indexOf('function state(',a);assert(a>=0&&b>a);
+ const input={placeholder:'',setAttribute(k,v){this[k]=v}},label={},q=s=>s==='[data-engine-status]'?label:null,root={querySelectorAll:()=>[]};
+ const c={input,q,root,current:'chat',stateNames:{chat:'Chat'},engineMode:'autonomous',controller:null,session:{uid:'fixture'},en:false,t:(zh,en)=>c.en?en:zh,window:{parent:{GoldyMemoryJMHost:{setMode:()=>true}}}};
+ vm.createContext(c);vm.runInContext(gem.slice(a,b),c);
+ c.syncEngine();assert.equal(input.placeholder,'给 Gem 发消息…');assert(c.requestEngine('gemini-collab'));assert.equal(input.placeholder,'给 Gemini 发消息…');assert.equal(input['aria-label'],input.placeholder);c.en=true;c.syncEngine();assert.equal(input.placeholder,'Message Gemini…');assert(c.requestEngine('autonomous'));assert.equal(input.placeholder,'Message Gem…');
+ c.window.parent.GoldyMemoryJMHost.setMode=()=>false;assert.equal(c.requestEngine('gemini-collab'),false);assert.equal(input.placeholder,'Message Gem…');
+});
+test('bound and unbound mode share existing canonical button nodes; no new provider mutate action',()=>{
+ const section=root.slice(root.indexOf('function renderGeminiBinding('),root.indexOf('function renderMemoryThemes('));
+ assert.match(section,/api.mount\(box/);assert.match(section,/linkedRow.append\(unbind\)/);assert.match(section,/if\(form.hidden\).*linkedRow.append\(retry\)/);assert.match(section,/else\{linkedRow.hidden=true;.*row.append\(retry\)/);assert.doesNotMatch(section,/api\.(bind|unbind|status)\(/);
+ assert.match(mcss,/memory-gemini-binding \.memory-binding-actions\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+});
+test('restored conversation greeting scrolls to the top while actual new replies retain previous scroll behavior',()=>{
+ assert.match(gem,/activeThread\(\)\?\.messages.forEach\([^\n]+?chat.scrollTop=0;window.GoldyGemInput/);
+ assert.match(gem,/input.value=loadDraft\(session.uid\);resize\(\);chat.scrollTop=0;/);
+ assert.match(gem,/chat.scrollTop=chat.scrollHeight/);
+ assert.match(gcss,/\.gem-panel\{top:calc\(var\(--gem-header-bottom/);
+});
