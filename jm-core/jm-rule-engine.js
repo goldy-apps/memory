@@ -81,22 +81,23 @@
 
   // Fail closed: only an affirmative, anchored command can grant business mutation.
   // A colon separates the command from literal content. Words inside payload are not intent.
-  const MUTATIONS = Object.freeze(['create_note','create_memo','create_doc','create_todo','create_reminder','mark_done','organize_records','update_record']);
+  const MUTATIONS = Object.freeze(['create_note','create_memo','create_doc','create_todo','create_reminder','mark_done','organize_records','update_record','delete_record']);
   function explicitMemoryCommand(input) {
     const s = String(input || '').trim();
     const no = { action: null, content: '', reason: 'explicit_command_required' };
-    if (!s) return no;
-    const command = s.replace(/^(?:(?:JM|珍宝)[,，、\s]+)?(?:(?:请|麻烦)\s*)?(?:(?:帮我|替我|给我)\s*)?/i,'').replace(/^please\s+/i,'');
+    if (!s || /删除全部|清空所有|批量删除|删除所有|delete all|wipe all|erase all/i.test(s)) return no;
+    const command = s.replace(/^(?:(?:JM|珍宝|杰米娜|杰米|Gemini)[,，、\s]+)?(?:(?:请|麻烦)\s*)?(?:(?:帮我|替我|给我)\s*)?/i,'').replace(/^please\s+/i,'');
     let m, action, rest;
     const patterns = [
-      ['create_reminder', /^(?:提醒我|(?:新建|创建|添加|设置|设个|定个|加个|保存)(?:一个|一条)?提醒|(?:create|add|set|save)\s+(?:a\s+)?reminder\b|remind\s+me(?:\s+to)?\b)/i],
+      ['create_reminder', /^(?:提醒我|(?:新建|创建|添加|设置|设个|定个|加个|保存|写|记|建)(?:一个|一条|个|条)?提醒|(?:create|add|set|save)\s+(?:a\s+)?reminder\b|remind\s+me(?:\s+to)?\b)/i],
       ['create_todo', /^(?:(?:新建|创建|添加|保存|增加|建个|加个|加一条|建一个|写(?:个|一条|一份)?)(?:一个|一条)?(?:待办(?:事项)?|任务)|(?:create|add|save|make)\s+(?:a\s+)?(?:to[- ]?do|task)\b)/i],
       ['create_memo', /^(?:(?:新建|创建|添加|保存|写(?:个|一张|一条|一份)?|建个|加个)(?:一张|一条|一个)?(?:便签|备忘录)|(?:create|add|save|write)\s+(?:a\s+)?memo\b)/i],
       ['create_doc', /^(?:(?:新建|创建|保存|添加)(?:一份|一个)?文档|(?:create|save|add)\s+(?:a\s+)?(?:document|doc)\b)/i],
-      ['create_note', /^(?:记一下|记录一下|记下|(?:新建|创建|添加|保存|加条|写)(?:一条|一个|一份)?(?:记事|笔记|备忘|记录)|(?:save|create|add)\s+(?:a\s+)?note\b|remember\s+that\b)/i],
-      ['mark_done', /^(?:标记|将.{1,120}?标记为|mark\s+)(?=.{1,150}(?:完成|done|complete))/i],
+      ['create_note', /^(?:记一下|记录一下|记下|(?:新建|创建|添加|保存|加条|写)(?:一条|一个|一份|条|个)?(?:记事|笔记|备忘|记录|记忆)|(?:save|create|add)\s+(?:a\s+)?note\b|remember\s+that\b)/i],
+      ['mark_done', /^(?:标记|将|mark\s+)(?=.{1,150}(?:完成|done|complete))/i],
       ['organize_records', /^(?:整理分类一下记事|整理(?:一下)?(?:记事|便签|待办|记忆)|分类(?:一下)?(?:记事|便签|待办|记忆)|归类(?:一下)?(?:记事|便签|待办|记忆)|organize\s+(?:my\s+)?notes\b)/i],
-      ['update_record', /^(?:(?:修改|更新|编辑)(?:这条|原|已有)?(?:记事|便签|待办|提醒|记录)|(?:update|edit|change)\s+(?:the\s+)?note\b)/i],
+      ['update_record', /^(?:(?:修改|更新|编辑)(?:这条|原|已有)?(?:记事|便签|待办|提醒|记录|记忆)|(?:update|edit|change)\s+(?:the\s+)?note\b)/i],
+      ['delete_record', /^(?:(?:删除|移除)(?:这条|一条|原)?(?:记事|便签|待办|提醒|记录|记忆)|delete\s+(?:the\s+)?(?:note|memo|reminder)\b)/i],
     ];
     for (const [a,re] of patterns) { m=command.match(re); if(m){action=a;rest=command.slice(m[0].length);break;} }
     if (!action) {
@@ -106,7 +107,9 @@
     }
     if (!action) return no;
     const separated = /^\s*[：:]/.test(rest);
-    const content = rest.replace(/^\s*[：:，,\s]+/,'').trim();
+    let content = rest.replace(/^\s*[：:，,\s]+/,'').trim();
+    if(action==='create_reminder'&&!separated)content=content.replace(/^(?:再)?(?:写|记|创建)(?:一个|一条|一张|个)?便签(?:说|内容是|[：:，,])?\s*/,'');
+    if(action==='create_memo'&&!separated)content=content.replace(/^(?:说|内容是)[：:，,\s]*/,'');
     // Meta questions and conditional/negative requests must not become actions.
     // A literal payload after ':' can mention questions/negations without changing the command.
     if (!separated && (
@@ -117,9 +120,9 @@
     )) return no;
     // Explicit cancellation appended to an otherwise affirmative command is not authorization.
     if (/(?:[，,。；;\n]|但是|不过|然后)\s*(?:先|暂时|现在)?(?:不要|别|不用|不必|无需|取消|不|暂不)\s*(?:保存|创建|新建|添加|写入|记录|提醒|修改|标记|执行)|(?:[,;.]|but)\s*(?:do not|don't|never|cancel)\s+(?:save|create|add|set|write|execute)/i.test(content)) return no;
-    if (/^create_/.test(action) && !content) return {action:null,content:'',reason:'missing_content'};
+    if (/^create_/.test(action) && (!content||/^[。！!，,\s]*$/.test(content)||/^(?:这个|这个内容|刚才(?:的内容)?|上面(?:的内容)?|上述(?:内容)?)[。！!]*$/.test(content))) return {action:null,requestedAction:action,content:'',reason:'missing_content'};
     // A bare label, an indistinct completion target, or an empty update is not a write.
-    if (['mark_done','update_record'].includes(action)&&!content) return no;
+    if (['mark_done','update_record','delete_record'].includes(action)&&!content) return no;
     return {action,content,reason:'explicit_command'};
   }
 
@@ -128,12 +131,33 @@
     return MUTATIONS.includes(action) && explicitMemoryCommand(input).action === action;
   }
 
+  // Only a directly preceding user message that is itself an explicit write with content
+  // may supply missing content; arbitrary chat is never silently written.
+  function resolveMemoryRequest(input, recent = []) {
+    const s=String(input||'').trim(), command=explicitMemoryCommand(s);
+    const last=recent.at(-1);
+    if(command.requestedAction){
+      const prior=[...recent].reverse().find(m=>m.kind==='user');
+      const parsed=explicitMemoryCommand(prior?.text);
+      if(parsed.action?.startsWith('create_')&&parsed.content&&last?.kind==='assistant'&&/未写入|未能完成|没有保存|没能完成|Not saved/i.test(last.text)){
+        const names={create_note:'记忆',create_memo:'便签',create_todo:'待办',create_reminder:'提醒',create_doc:'文档'};
+        return '创建'+names[command.requestedAction]+'：'+parsed.content;
+      }
+    }
+    if(!command.action&&!command.requestedAction&&last?.kind==='assistant'&&last.pendingAction&&recent.at(-2)?.kind==='user'&&explicitMemoryCommand(recent.at(-2).text).requestedAction===last.pendingAction){
+      const names={create_note:'记忆',create_memo:'便签',create_todo:'待办',create_reminder:'提醒',create_doc:'文档'};
+      if(names[last.pendingAction]&&s&&!/[?？]|^(?:取消|不用|不要|不写|不保存|算了|谢谢|你好|好的|是的|不是|不需要|怎么|如何|你是谁)/.test(s)&&classifyIntent(s).intent==='general_qa') return '创建'+names[last.pendingAction]+'：'+s;
+    }
+    return s;
+  }
+
   function classifyIntent(text) {
     const s = String(text || '').trim();
     if (!s) return { intent: 'empty', confidence: 1.0 };
     const result=(intent,confidence=.9)=>({intent,confidence});
     const explicit=explicitMemoryCommand(s);
     if (explicit.action) return result(explicit.action,.95);
+    if (explicit.requestedAction) return result('memory_clarify',.95);
     // All other text is non-mutating with respect to the business memory list.
     if (/(删除全部|清空所有|批量删除|delete all|wipe all|erase all|rm -rf)/i.test(s)) return result('unsafe_bulk_delete',.96);
     if (/^(?:不对[，,]|你错了|正确做法是|正确的应该是|the correct way is|you were wrong)/i.test(s)) return result('correct_error',.92);
@@ -143,7 +167,7 @@
     if (/^(?:请)?(?:帮我|替我)?\s*(?:检查错误|校验|check error|validate|review)/i.test(s)) return result('check_errors',.84);
     if (/^(?:请)?(?:帮我|替我)?\s*(?:查找|查询|搜索|找一下|看看我之前|历史记忆|有什么记事|search|find note|query memory|show my notes|what did i save)/i.test(s)) return result('query_history');
     if (/(你是谁|什么模型|哪个ai|用的什么引擎|who are you|what model|which engine)/i.test(s)) return result('identity',.95);
-    if (/^(?:(?:你好(?:呀|啊)?|hi|hello)[，, ]+)?(?:你叫什么(?:名字)?|你的名字是什么|你是\s*Gem\s*还是\s*Gemini|你是\s*Gemini\s*还是\s*Gem|are you gem or gemini|are you gemini or gem|what(?:'|’)?s your name|what is your name|what should (?:i|we) call you)[。！？!?.,，\s]*$/i.test(s)) return result('identity',.95);
+    if (/^(?:(?:你好(?:呀|啊)?|hi|hello)[，, ]+)?(?:你叫什么(?:名字)?|你的名字是什么|你是\s*(?:Gem|杰米)\s*还是\s*Gemini|你是\s*Gemini\s*还是\s*(?:Gem|杰米)|are you gem or gemini|are you gemini or gem|what(?:'|’)?s your name|what is your name|what should (?:i|we) call you)[。！？!?.,，\s]*$/i.test(s)) return result('identity',.95);
     if (/^(?:你好|嗨|哈喽|早上好|下午好|晚上好|hello\b|hi\b|hey\b|good morning|good evening)/i.test(s)) return result('greeting',.95);
     return result('general_qa',.45);
   }
@@ -219,6 +243,7 @@
     stripCommandPrefix,
     classifyIntent,
     explicitMemoryCommand,
+    resolveMemoryRequest,
     allowsMemoryAction,
     summarizeText,
     checkDraftErrors,

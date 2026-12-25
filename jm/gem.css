@@ -260,22 +260,12 @@ body{
   box-shadow:0 14px 36px rgba(40,30,80,0.16);
 }
 .gem-panel[hidden],.gem-history-panel[hidden]{display:none}
-.gem-panel-sec+.gem-panel-sec{margin-top:8px;padding-top:8px;border-top:1px solid var(--gem-divider)}
 .gem-panel button{
   font:13px/1.3 inherit;color:var(--gem-ink);
   border:0;background:none;padding:8px 10px;border-radius:8px;
   text-align:left;display:block;width:100%;cursor:pointer;
 }
 .gem-panel button[aria-pressed=true]{background:#efeaf9;font-weight:600}
-.gem-byok-title{font-size:11.5px;font-weight:600;color:#5a5272;margin-bottom:6px;padding:0 2px}
-.gem-byok input{
-  width:100%;border:1px solid #d7d0e5;border-radius:9px;padding:7px 10px;font-size:12.5px;margin-bottom:6px;
-}
-.gem-byok-actions{display:flex;gap:6px}
-.gem-byok-actions button{
-  flex:1;text-align:center;background:#f4f1fb;font-size:12px;padding:6px;
-}
-.gem-byok-link{display:block;margin-top:6px;font-size:11px;color:#8a6b24;text-decoration:none;text-align:center}
 
 .gem-history-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;margin-bottom:6px}
 .gem-history-head button{border:0;background:none;color:#6f668c;cursor:pointer;font-size:12px}
@@ -338,57 +328,6 @@ body{
 .gem-act-btn:hover{background:rgba(120,112,150,0.1);color:#3a3250}
 .gem-act-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .gem-act-btn.is-active{color:#b08420;background:#fef9c3}
-
-/* Dedicated Gemini API Key Binding Modal */
-.gem-bind-trigger{font-weight:600;color:#8a6b24!important;background:#fffbeb!important;border:1px solid rgba(212,168,56,0.35)!important}
-.gem-modal-backdrop{
-  position:absolute;inset:0;z-index:20;
-  background:rgba(32,26,56,0.36);backdrop-filter:blur(4px);
-  display:flex;align-items:center;justify-content:center;padding:18px;
-}
-.gem-modal-backdrop[hidden]{display:none}
-.gem-modal{
-  width:100%;max-width:340px;background:#fff;border-radius:20px;padding:16px;
-  border:1px solid rgba(212,168,56,0.38);
-  box-shadow:0 18px 46px rgba(32,24,68,0.22);
-  display:flex;flex-direction:column;gap:10px;
-}
-.gem-modal-head{display:flex;align-items:center;justify-content:space-between;font-size:15px}
-.gem-modal-head button{border:0;background:none;font-size:16px;color:#6f668c;cursor:pointer;padding:2px 6px}
-.gem-modal-desc{font-size:12px;line-height:1.45;color:#646078;margin:0}
-.gem-modal-status{font-size:12px;font-weight:600;color:#6f668c;padding:6px 10px;background:#f5f3fb;border-radius:9px}
-.gem-modal-status.ok{color:#15803d;background:#f0fdf4}
-.gem-modal input{width:100%;border:1px solid #d5cde6;border-radius:10px;padding:9px 11px;font-size:13px}
-.gem-btn-gold{
-  background:linear-gradient(145deg,#e1be6a,#c79c44)!important;
-  color:#fff!important;font-weight:600;border-radius:10px;border:0;padding:8px!important;cursor:pointer;
-}
-.gem-modal-links{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:11.5px;margin-top:2px}
-.gem-modal-links a{color:#8a6b24;text-decoration:none}
-.gem-modal-links button{border:0;background:none;color:#5a5272;font-size:11.5px;text-decoration:underline;cursor:pointer;padding:2px}
-
-/* Conversational inline Gemini onboarding card inside chat stream */
-.gem-onboard-card{
-  align-self:flex-start;max-width:86%;
-  background:rgba(255,255,255,0.95);
-  border:1px solid rgba(212,168,56,0.38);
-  border-radius:18px;padding:12px 14px;
-  box-shadow:0 4px 16px rgba(48,40,90,0.06);
-  display:flex;flex-direction:column;gap:8px;
-}
-.gem-onboard-card[hidden]{display:none}
-.gem-onboard-text{margin:0;font-size:13px;line-height:1.5;color:#48425e}
-.gem-onboard-btns{display:flex;flex-direction:column;gap:6px}
-.gem-onboard-btns .gem-btn-gold{font-size:13px;text-align:center}
-.gem-onboard-link{
-  display:block;text-align:center;font-size:12px;color:#8a6b24;
-  background:#fffbeb;border:1px solid rgba(212,168,56,0.3);
-  border-radius:10px;padding:7px;text-decoration:none;font-weight:500;
-}
-.gem-onboard-sub{
-  border:0;background:transparent;color:#625a7a;font-size:11.5px;
-  text-decoration:underline;cursor:pointer;padding:2px;
-}
 
 /* Hold-egg angel layer (Action B) + anti-duplicate-egg rule */
 .gem-avatar-hold-egg{
@@ -539,7 +478,7 @@ body{
 .gem-shell[data-state=sleep] .nav-egg-hd{--egg-hue:300deg}
 .gem-shell[data-state=chat] .nav-egg-hd{--egg-hue:0deg}
 
-html:root{background:url("./assets/cloud-bg-540.webp?v=20261225-2154") center top/100% 100% no-repeat fixed}
+html:root{background:url("./assets/goldy-background-500.webp?v=20261226-0720") center top/cover no-repeat fixed}
 body{background:transparent}
 .gem-shell{width:100%;height:100dvh;max-height:none;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
 .gem-cloud-bg{opacity:1!important;animation:none;z-index:0}
@@ -550,7 +489,7 @@ body{background:transparent}
 .gem-bottom-nav>a.active,.gem-bottom-nav>button.active{color:var(--jm-theme,#805216)}
 .gem-bottom-nav svg{width:24px;height:24px;stroke-width:1.65;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .gem-egg,.gem-egg.is-touched{filter:none!important;box-shadow:none!important;animation:gem-float 3.8s ease-in-out infinite!important}
-.gem-shell[data-state=chat] .gem-avatar-hold-egg,.gem-shell[data-state=thinking] .gem-avatar-hold-egg{opacity:.2!important;transform:scale(.90)!important}
+.gem-shell[data-state=chat] .gem-avatar-hold-egg,.gem-shell[data-state=thinking] .gem-avatar-hold-egg{opacity:.3!important;transform:scale(.90)!important}
 .gem-shell[data-state=sleep] .gem-avatar-hold-egg{opacity:0!important}
 .gem-shell[data-state=work] .gem-avatar-hold-egg,.gem-shell[data-state=reminder] .gem-avatar-hold-egg{opacity:0!important}
 .gem-shell[data-state=work] .gem-egg,.gem-shell[data-state=reminder] .gem-egg{opacity:1!important;transform:none}
@@ -640,8 +579,7 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 @keyframes gem0958-land{0%{transform:translate(-50%,-220%);opacity:.25}24%,80%{transform:translate(-50%,-72%);opacity:1}100%{transform:translate(-50%,-72%);opacity:.9}}
 .gem-shell[data-app="memory-jm"] .gem-panel{top:max(80px,calc(env(safe-area-inset-top,0px) + 76px));max-height:calc(100% - 90px);overflow-y:auto;z-index:20;left:50%;right:auto;width:min(90%,336px);transform:translateX(-50%)}
 .gem-panel select{max-width:100%;font:inherit;min-height:36px}
-.gem-mini-note{font-size:11px;line-height:1.4;color:#555}
-.gem-egg-controls{display:flex;gap:4px;flex-wrap:wrap}.gem-egg-controls button{flex:1}
+.gem-egg-controls button{flex:1}
 .gem-drawer-backdrop{position:absolute;inset:0;z-index:40;border:0;background:rgba(24,27,45,.25)}.gem-drawer-backdrop[hidden]{display:none}
 .gem-shell[data-app="memory-jm"] .gem-history-panel{position:absolute;inset:0 auto 0 0;width:min(82%,330px);max-height:none;border-radius:0;z-index:41;padding:max(12px,env(safe-area-inset-top,0px)) 15px max(16px,env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.96);display:flex;flex-direction:column;gap:8px;overflow:hidden}
 .gem-shell[data-app="memory-jm"] .gem-history-panel[hidden]{display:none}
@@ -658,8 +596,6 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 .gem-recent .gem-history-item{flex:none;background:rgba(255,255,255,.78);border-radius:999px;max-width:190px}.gem-recent .gem-history-item button{font-size:12px;padding:6px 7px}
 .gem-voice-disclosure{font-size:10px;color:#484752;max-width:100%;background:#fff9;padding:3px 7px;border-radius:6px}
 .gem-btn[data-auto-speak][aria-pressed=true]{background:color-mix(in srgb,var(--jm-theme,#805216) 20%,white);color:var(--jm-theme,#805216)}
-.gem-auto-consent{display:flex;gap:5px;padding:5px 10px;background:#fffe;align-items:center;font-size:11px}.gem-auto-consent button{background:var(--jm-theme,#805216);color:#fff;border:0;border-radius:10px;padding:8px;flex:none}
-.gem-onboard-card{background:rgba(255,255,255,.9);padding:12px;max-width:90%;border-radius:16px}.gem-onboard-card button,.gem-onboard-card a{display:block;padding:8px;color:var(--jm-theme,#805216);background:transparent;border:1px solid currentColor;border-radius:10px;font:inherit;margin-top:4px}.gem-onboard-card [hidden],.gem-auto-consent[hidden]{display:none!important}
 @media(max-height:400px){.gem-shell[data-app="memory-jm"] .gem-top{padding:3px 8px}.gem-shell[data-app="memory-jm"] .gem-egg{width:56px}.gem-recent{padding-block:2px}.gem-drawer-nav button{padding-block:4px}}
 @media(prefers-reduced-motion:reduce){.gem-egg-vector,.gem-egg-vector .wing-left,.gem-egg-vector .wing-right,.jm-flight-carrier,.jm-flight-egg{animation:none!important}.jm-flight-carrier{transform:translateX(-50%)}.jm-flight-egg{transform:translate(-50%,-72%)}}
 
@@ -672,7 +608,6 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 /* Keep disclosure readable without squeezing the action labels on small phones. */
 .gem-shell[data-app="memory-jm"] .gem-msg-actions{flex-wrap:wrap;align-items:center}
 .gem-shell[data-app="memory-jm"] .gem-msg-actions .gem-act-btn{white-space:nowrap;flex:none}
-.gem-shell[data-app="memory-jm"] .gem-voice-disclosure{order:10;flex:1 0 100%;white-space:normal;overflow-wrap:anywhere}
 .gem-shell[data-app="memory-jm"] .gem-panel .gem-btn-gold{background:var(--jm-theme,#805216);color:#fff;border-color:var(--jm-edge,#d8c08a)}
 .gem-shell[data-app="memory-jm"] .gem-panel button[aria-pressed=true]{background:var(--jm-soft,#fff7df);color:var(--jm-theme,#805216)}
 .gem-shell[data-app="memory-jm"] .gem-composer .gem-btn:not(.gem-send):not(.gem-plus):not([aria-pressed=true]){color:var(--jm-theme,#805216)}
@@ -690,11 +625,22 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 @keyframes gem-original-bitmap-fold{45%,55%{transform:scaleX(.76)}}
 .gem-shell[data-app="memory-jm"] .gem-top{flex:none;position:absolute;inset:0 0 auto;z-index:6;pointer-events:none;background:transparent!important;padding-top:calc(10px + max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px)))}
 .gem-shell[data-app="memory-jm"] .gem-body{position:relative;min-height:0;flex:1 1 0;overflow:hidden}
-/* Keep a real chat viewport below the transparent measured header. Messages
-   scroll within this rectangle; the sky and original avatar stay full-screen. */
-.gem-shell[data-app="memory-jm"] .gem-chat{position:relative;min-height:0;flex:1 1 0;margin-top:var(--gem-header-bottom,120px);padding-top:12px;scroll-padding-top:12px}
+/* Full-screen continuous reading plane: overlays do not set the scrollport bounds.
+   The measured in-flow end spacers give the first/last bubble a clear resting position. */
+.gem-shell[data-app="memory-jm"]:not([data-gem-inline-settings])>.gem-body{position:absolute;inset:0;min-height:0;overflow:visible}
+.gem-shell[data-app="memory-jm"] .gem-chat{position:absolute;inset:0;min-height:0;margin:0;padding:0 14px;scroll-padding-block:calc(var(--gem-header-bottom,120px) + 12px) calc(var(--gem-footer-height,130px) + 12px);overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overflow-anchor:none}
+.gem-shell[data-app="memory-jm"] .gem-chat::before,.gem-shell[data-app="memory-jm"] .gem-chat::after{content:"";display:block;flex:none;pointer-events:none}
+.gem-shell[data-app="memory-jm"] .gem-chat::before{height:var(--gem-header-bottom,120px)}
+.gem-shell[data-app="memory-jm"] .gem-chat::after{height:var(--gem-footer-height,130px)}
+.gem-shell[data-app="memory-jm"] .gem-chat>*{flex:none;min-width:0}
+.gem-shell[data-app="memory-jm"] .gem-msg-wrap>.gem-msg{flex:none}
+.gem-shell[data-app="memory-jm"]>.gem-footer{position:absolute;inset:auto 0 0;z-index:5;display:flex;flex-direction:column;min-width:0;pointer-events:none;padding-bottom:0;background:transparent}
+.gem-shell[data-app="memory-jm"]>.gem-footer :is(.gem-recent,.gem-composer,.gem-input-drafts,.gem-input-saved,.gem-recorder,.gem-bottom-nav,.gem-inline-settings-action){pointer-events:auto}
+.gem-shell[data-app="memory-jm"][data-gem-inline-settings]>.gem-footer{position:relative;inset:auto;flex:none}
+.gem-shell[data-app="memory-jm"][data-gem-inline-settings]>.gem-footer :is(.gem-input-drafts,.gem-input-saved,.gem-recorder){display:none!important}
+.gem-shell[data-app="memory-jm"]>.gem-footer>.gem-bottom-nav{padding-bottom:max(7px,env(safe-area-inset-bottom,0px),var(--jm-parent-safe-bottom,0px))}
 .gem-shell[data-app="memory-jm"] .gem-bottom-nav{padding-bottom:max(7px,env(safe-area-inset-bottom,0px),var(--jm-parent-safe-bottom,0px))}
-@media(max-height:350px){.gem-shell[data-app="memory-jm"] .gem-top{padding-top:calc(4px + max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px)))}.gem-shell[data-app="memory-jm"] .gem-egg{width:min(76px,23vw)}.gem-shell[data-app="memory-jm"] .gem-chat{padding-top:6px}}
+@media(max-height:350px){.gem-shell[data-app="memory-jm"] .gem-top{padding-top:calc(4px + max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px)))}.gem-shell[data-app="memory-jm"] .gem-egg{width:min(76px,23vw)}}
 @media(prefers-reduced-motion:reduce){.egg-hd-img{animation:none!important}}
 
 /* The dropdown starts after the real header (including a physical safe inset), not a hard-coded Y offset. */
@@ -705,9 +651,9 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 .gem-shell[data-app="memory-jm"] .gem-egg::before,.gem-shell[data-app="memory-jm"] .gem-egg::after{content:none!important}
 .gem-shell[data-app="memory-jm"] .gem-top,.gem-shell[data-app="memory-jm"] .gem-identity strong{background:transparent!important}
 
-/* Transparent header: only real controls capture touches; chat viewport begins beneath it.
-   Preserve avatar geometry by keeping its own original header-relative plane. */
+/* Transparent overlays: only real controls capture touches. Keep avatar in its original middle plane. */
 .gem-shell[data-app="memory-jm"] .gem-avatar-layer{top:var(--gem-header-bottom,120px)}
+.gem-shell[data-app="memory-jm"]:not([data-gem-inline-settings]) .gem-avatar-layer{bottom:var(--gem-footer-height,130px)}
 .gem-shell[data-app="memory-jm"] .gem-top :is(button,a){pointer-events:auto}
 .gem-shell[data-app="memory-jm"] .gem-top,
 .gem-shell[data-app="memory-jm"] .gem-top :is(.gem-tools,.gem-btn,.gem-identity){background:transparent!important;background-image:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important}
@@ -720,10 +666,10 @@ html[data-memory-parent-canvas="true"] .gem-shell{background:transparent!importa
 html[data-memory-parent-canvas="true"] .gem-cloud-bg{visibility:hidden}
 
 
-/* Memory Gem only: confirmed 30% transparency means background alpha .70.
+/* Memory Gem only: confirmed 50% background alpha.
    Keep text, radii, spacing, and the original theme color completely unchanged. */
-.gem-shell[data-app="memory-jm"] .gem-chat :is(.gem-greeting,.gem-msg:not(.user):not(.note)){background:rgba(255,255,255,.70)}
-.gem-shell[data-app="memory-jm"] .gem-chat .gem-msg.user{background:color-mix(in srgb,var(--jm-mid,#ecd29a) 70%,transparent)}
+.gem-shell[data-app="memory-jm"] .gem-chat :is(.gem-greeting,.gem-msg:not(.user):not(.note)){background:rgba(255,255,255,.50)}
+.gem-shell[data-app="memory-jm"] .gem-chat .gem-msg.user{background:color-mix(in srgb,var(--jm-mid,#ecd29a) 50%,transparent)}
 
 /* Animate only the original bitmap, never the measured header or the parent canvas.
    Existing explicit egg motions/flight retain priority. */
@@ -736,3 +682,32 @@ html[data-memory-parent-canvas="true"] .gem-cloud-bg{visibility:hidden}
  71%{transform:translateY(-1px)}
  76%{transform:translateY(-2px)}
 }
+
+/* Chat release: identity, work receipt, and first-paint geometry. */
+.gem-shell[data-app="memory-jm"] .gem-top{padding-top:max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px));padding-bottom:2px;grid-template-columns:1fr minmax(100px,142px) 1fr;align-items:start}
+.gem-shell[data-app="memory-jm"] .gem-egg{width:min(142px,36vw);height:72px;max-height:72px;aspect-ratio:auto}
+.gem-shell[data-app="memory-jm"] .gem-identity strong{opacity:1!important;font-size:14px!important;font-weight:650}
+.gem-work-status{display:block;max-width:100%;padding:3px 9px;margin-top:2px;border-radius:999px;background:#ffffff80;color:#513b23;font-size:11px;line-height:1.4;white-space:nowrap}
+.gem-shell[data-app="memory-jm"] .gem-panel{background:rgba(255,255,255,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:5px;width:min(220px,86%);border-radius:16px}
+.gem-panel[hidden]{display:none!important}
+.gem-shell[data-app="memory-jm"] .gem-panel>button{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:44px;padding:0 14px;background:transparent;color:#403120;opacity:1;border:0;font-size:16px}
+.gem-panel>button+button{border-top:1px solid #b9a17a55!important}
+.gem-panel>button[aria-pressed=true]::after{content:'✓';color:#805216}
+.gem-shell[data-app="memory-jm"] .gem-chat .gem-msg{opacity:1;color:#292526}
+.gem-chat .gem-msg.notice{background:#ffffff80;color:#292526;max-width:92%;white-space:pre-wrap}
+.gem-notice{display:none!important}
+.gem-inline-options{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
+.gem-inline-options button,.gem-suggestion{min-height:36px;background:#ffffff80;border:1px solid #d8c08a;color:#654715;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px}
+.gem-recent{overflow-x:auto;overscroll-behavior-x:contain;flex-wrap:nowrap;touch-action:pan-x}
+.gem-suggestion{flex:none;white-space:nowrap}
+.gem-shell[data-app="memory-jm"] .gem-act-btn svg{width:18px;height:18px}
+.gem-shell[data-app="memory-jm"] .gem-act-btn{opacity:1}
+.gem-shell[data-app="memory-jm"]>.gem-footer>.gem-bottom-nav{flex:none;height:50px;min-height:50px;margin:0 auto;transition:none!important;animation:none!important}
+@media(max-height:350px){.gem-shell[data-app="memory-jm"] .gem-egg{height:40px;max-height:40px}}
+
+.gem-shell[data-app="memory-jm"] .gem-panel>button[aria-pressed=true]{background:rgba(236,210,154,.25)}
+
+.gem-author{display:block;font-size:11px;font-weight:650;line-height:1.5;color:var(--jm-theme,#805216);opacity:1;margin:0 0 3px 7px;align-self:flex-start}
+
+/* Keep the composer translucent while allowing messages to remain visible behind it. */
+.gem-shell[data-app="memory-jm"] .gem-composer{backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important}

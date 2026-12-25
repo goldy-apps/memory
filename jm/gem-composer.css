@@ -27,11 +27,8 @@
 .gem-shell[data-app="memory-jm"] .gem-composer .gem-plus{margin-block-end:2px}
 .gem-shell[data-app="memory-jm"] .gem-composer .gem-send{margin-block-end:1px}
 
-/* First-use speech disclosure lives above the existing composer, with no layout
-   change when closed. Native mic uses an explicit stop affordance while active. */
-.gem-shell .gem-dictation-consent[hidden],.gem-shell[data-gem-inline-settings] .gem-dictation-consent{display:none!important}
-.gem-shell .gem-dictation-consent{flex:none;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;margin:0 10px 4px;border:1px solid var(--jm-theme,#805216);border-radius:16px;background:#fffffff2;color:#302a20;max-width:calc(100% - 20px);box-sizing:border-box}
-.gem-shell .gem-dictation-consent p{flex-basis:100%;font-size:12px;line-height:1.4;margin:0;overflow-wrap:anywhere}
-.gem-shell .gem-dictation-consent button{min-height:36px;padding:4px 9px;border:1px solid currentColor;border-radius:15px;color:var(--jm-theme,#805216);background:transparent;font:inherit;font-size:12px}
+
+/* Recording and playback never overlap; live capture indication only. */
 .gem-shell .gem-mic[aria-pressed=true] svg{display:none}
 .gem-shell .gem-mic[aria-pressed=true]::before{content:'';display:block;width:13px;height:13px;border-radius:3px;background:currentColor;margin:auto}
+.gem-shell .gem-mic[data-dictation-state="transcribing"]{opacity:.65}

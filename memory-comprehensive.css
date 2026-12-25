@@ -29,7 +29,7 @@ body[data-goldy-header-app="memory"] header:has(#goldy-onboarding),body[data-gol
 .memory-account-verified{color:var(--ga-ink);font-size:12px}
 
 /* Memory-only confirmed My settings: original shared chrome and theme variables retained. */
-body[data-memory-page=home] #memory-nav,body[data-memory-page=home] #memory-nav::before,body[data-memory-page=home] #memory-nav::after{background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-color:transparent!important}
+/* GA-NAV: My page inherits the English master translucent navigation surface. */
 body[data-memory-page=home] header,body[data-memory-page=home] header::before,body[data-memory-page=home] header::after{background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border-color:transparent!important}
 body[data-memory-page=home] #memoryAngelContent{padding-bottom:calc(var(--goldy-nav-space,45px) + 12px)}
 #memoryAngelContent .memory-inline-setting{box-sizing:border-box;width:min(100%,660px);margin-inline:auto;padding:12px;background:color-mix(in srgb,var(--ga-soft,#fff) 88%,transparent);border:1px solid var(--ga-edge);border-radius:12px;overflow-wrap:anywhere}
@@ -49,10 +49,6 @@ body[data-memory-page=home] #memoryAngelContent{padding-bottom:calc(var(--goldy-
 .memory-binding-actions button{min-width:0;white-space:normal;margin:0!important}
 .memory-gemini-binding [hidden]{display:none!important}
 #memoryAngelContent .memory-privacy-content .gp-title .gp-back{display:none}
-/* Override only Memory's My surface: the common nav has a higher-specificity shell background. */
-html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] nav#memory-nav[data-goldy-main-nav],
-html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] nav#memory-nav[data-goldy-main-nav]::before,
-html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] nav#memory-nav[data-goldy-main-nav]::after{background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-top-color:transparent!important;box-shadow:none!important}
 
 /* Scope transparency to the real My page header, never onboarding samples or other pages. */
 html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header,

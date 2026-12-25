@@ -8,7 +8,7 @@ html:root:is([data-memory-page="home"],[data-memory-gem-open="true"]){
   background-size:cover!important;background-attachment:scroll!important;
 }
 html:root[data-memory-gem-open="true"]{
-  background-image:url('/memory/jm/assets/cloud-bg-540.webp?v=20261225-2154')!important;
+  background-image:url('/memory/jm/assets/goldy-background-500.webp?v=20261226-0720')!important;
 }
 html:root:is([data-memory-page="home"],[data-memory-gem-open="true"]) body{
   position:relative!important;inset:auto!important;margin:0!important;
