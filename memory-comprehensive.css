@@ -66,9 +66,18 @@ html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chr
 
 /* Local settings visual consistency. Preserve existing scene/gallery geometry. */
 #memoryAngelContent .memory-inline-setting{background:color-mix(in srgb,var(--ga-soft,#fff) 72%,transparent)}
-.memory-setting-card[aria-pressed=true]{background:var(--ga-ink,#79521e);color:white}
+.memory-setting-card[aria-pressed=true]{background:var(--ga-mid,#e9c584);color:var(--ga-ink,#79521e)}
 .memory-local-account{display:grid;gap:5px;overflow-wrap:anywhere}
 .memory-install-guide{margin-top:12px;padding:10px;border:1px solid var(--ga-edge);border-radius:10px;background:color-mix(in srgb,var(--ga-soft,#fff) 65%,transparent)}
 .memory-install-guide ol{padding-inline-start:22px}.memory-install-guide li{margin:8px 0}
 .memory-binding-actions button svg{width:20px;height:20px;vertical-align:middle;margin-inline-end:5px}
 body[data-goldy-header-app="memory"] #goldy-coachmark:is([data-account-view="account"],[data-account-origin="account"],:has(.memory-account-signed)){position:fixed!important;inset:auto!important;top:calc(var(--memory-vv-top,0px) + max(calc(env(safe-area-inset-top,0px) + 8px), 7vh))!important;left:calc(var(--memory-vv-left,0px) + var(--memory-vv-width,100vw)/2)!important;transform:translateX(-50%)!important;margin:0!important;max-height:calc(var(--memory-vv-height,100vh) - max(calc(env(safe-area-inset-top,0px) + 8px),7vh) - 16px)!important;overflow:auto!important}
+
+/* Original English header transparency, including the host wrapper and its pseudo paints. */
+html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header,
+html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header > [data-goldy-header-anchor],
+html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header #goldy-onboarding.goldy-header-controls{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;filter:none!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;mask-image:none!important;-webkit-mask-image:none!important}
+html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header:is(header)::before,
+html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header:is(header)::after,
+html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header :is([data-goldy-header-anchor],#goldy-onboarding.goldy-header-controls)::before,
+html body[data-memory-page="home"][data-goldy-page-bg="preserve"][data-goldy-chrome-follow] > header :is([data-goldy-header-anchor],#goldy-onboarding.goldy-header-controls)::after{content:none!important;display:none!important}

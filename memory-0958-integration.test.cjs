@@ -43,7 +43,7 @@ test('Gem actual editor is not a preview, mode switching never implicit, storage
 });
 test('every new entrypoint asset matches versioned static cache; no authenticated network cache',()=>{
  const v=html.match(/data-version="(\d{8}-\d{4})"/)[1];assert.match(sw,new RegExp('goldy-memory-shell-'+v));assert.match(gemHtml,/gem-composer.js\?v=\d{8}-\d{4}/);const gemVersion=gemHtml.match(/data-version="(\d{8}-\d{4})"/)[1];assert(gemHtml.includes('gem.js?v='+gemVersion));assert(html.includes('jm/index.html?v='+gemVersion));
- for(const name of ['jm/gem.js','jm/gem.css'])assert(sw.includes(name+'?v='+gemVersion)&&fs.existsSync(path.join(__dirname,name)),name);for(const name of ['jm/gem-composer.js','jm/gem-composer.css','jm/gem-whisper-worker.js','jm/memory-ui.js'])assert(sw.includes(name+'?v=20261225-1019')&&fs.existsSync(path.join(__dirname,name)),name);
+ for(const name of ['jm/gem.js','jm/gem.css'])assert(sw.includes(name+'?v='+gemVersion)&&fs.existsSync(path.join(__dirname,name)),name);for(const name of ['gem-composer.js','gem-composer.css','memory-ui.js']){const v=gemHtml.match(new RegExp(name.replace('.','\\.')+'\\?v=(\\d{8}-\\d{4})'))?.[1];assert(v&&sw.includes('jm/'+name+'?v='+v)&&fs.existsSync(path.join(__dirname,'jm',name)),name)}const composerV=gemHtml.match(/gem-composer\.js\?v=(\d{8}-\d{4})/)[1];assert(sw.includes('jm/gem-whisper-worker.js?v='+composerV)&&fs.existsSync(path.join(__dirname,'jm/gem-whisper-worker.js')));
  for(const name of ['jm/assets/flying-angel.png','jm/assets/winged-egg-hd.webp'])assert(sw.includes(name)&&fs.statSync(path.join(__dirname,name)).size>0);
  assert.match(sw,/req\.method!=='GET'\|\|req\.headers\.has\('Authorization'\)/);assert.match(sw,/if\(!nav&&!allowed\.has\(u\.href\)\)return/);
 });
