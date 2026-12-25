@@ -21,9 +21,9 @@
 <script defer src="/common-code/header-time-navigation/goldy-header-time-navigation.js"></script>
 <script src="memory-backend-config.js?v=20261224-2327"></script><script defer src="memory.js?v=20261224-0739"></script>
 <link rel="stylesheet" href="/english/shared/onboarding/20261215-1324/goldy-account.css">
-<script defer src="./memory-account.js?v=20261224-2327"></script>
+<script defer src="./memory-account.js?v=20261225-2227"></script>
 <script defer src="/common-code/ai/current/goldy-gemini-auth.js?v=20261225-0031"></script>
-<script defer src="/english/shared/chrome/current/goldy-brand-registry.js?v=20261225-1328"></script><script defer src="/english/shared/chrome/current/goldy-header.js?goldy-rev=20261225-1328" data-website-home="1" data-version="20261225-2154" data-app="memory" data-inline-profile="1" data-app-launch="1"
+<script defer src="/english/shared/chrome/current/goldy-brand-registry.js?v=20261225-1328"></script><script defer src="/english/shared/chrome/current/goldy-header.js?goldy-rev=20261225-1328" data-website-home="1" data-version="20261225-2227" data-app="memory" data-inline-profile="1" data-app-launch="1"
   data-brand="Goldy AI Memory" data-logo="icons/memory-ai-20261225-1355-180.png" data-theme="gold" data-default-theme="gold" data-theme-key="goldy.memory.theme" data-guide-done-key="goldy.memory.first-guide"
   data-language-key="goldy.notepad.lang" data-content-root="main" data-modal-targets="header,main,#memory-nav" data-local-notice-zh="登录使用统一 Goldy Account；备忘优先保存在本设备。" data-local-notice-en="Sign in with Goldy Account; notes remain on this device." data-install-name-zh="AI记忆" data-install-name-en="Goldy AI Memory" data-manifest-zh="/memory/manifest-zh.webmanifest?v=20261225-1355" data-manifest-en="/memory/manifest.webmanifest?v=20261225-1355"></script>
 <script>
@@ -861,7 +861,7 @@ function renderJMModeChoice(host){
  choice.onchange=()=>{if(!setJMMode(choice.value))choice.value=getJMMode()};
  host.append(node('p','mt-meta',L('仅在您主动选择 Gemini 时使用已绑定密钥和 Google 项目额度。切回 Gem 不需要解绑。','Only your explicit Gemini choice uses the bound key and Google project quota. Switching back to Gem does not unbind the key.')));
 }
-const MEMORY_RELEASE='20261225-2154';
+const MEMORY_RELEASE='20261225-2227';
 const APPLE_SHARE_PATH='<path d="M12 15V3m-4 4 4-4 4 4M8 10H5v11h14V10h-3"/>';
 function memoryShareIcon(b){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.innerHTML=APPLE_SHARE_PATH;b.prepend(svg);return b}
 /* Manual installation is the already integrated, canonical Goldy onboarding wizard. */
@@ -917,6 +917,14 @@ function renderFullscreenDiagnostics(host){
  const controls=node('div','memory-binding-actions'),status=node('p','mt-meta','');status.setAttribute('role','status');
  function refresh(){report.textContent=readFullscreenEvidence();status.textContent=''}
  btn(controls,L('重新读取','Refresh readings'),refresh);btn(controls,L('复制诊断','Copy diagnostics'),async()=>{try{await navigator.clipboard.writeText(report.textContent);status.textContent=L('诊断已复制','Diagnostics copied')}catch{try{const range=document.createRange();range.selectNodeContents(report);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range)}catch{}status.textContent=L('请手动长按复制上方文字','Please copy the text above manually')}});
+ // Owner-only pilot entry inside existing diagnostics, accessible from an installed PWA without opening Safari first.
+ if((navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)&&window.GoldyAccount?.diagnostics?.().ready===true&&!window.GoldyAccount.state()?.uid){
+  btn(controls,L('统一账号接力测试','Account handoff pilot'),()=>{
+   if(window.GoldyAccount?.diagnostics?.().ready!==true||window.GoldyAccount.state()?.uid||!memoryCanApplyUpdate()||!saveDraftNow()){status.textContent=L('请先完成编辑或同步，并确认当前未登录。原账号不会被退出。','Finish editing or syncing and confirm that you are signed out. Existing accounts will not be signed out.');return}
+   const u=new URL(location.href);if(u.origin!=='https://goldy-apps.github.io'||!/^\/memory\/(?:index\.html)?$/.test(u.pathname))return;
+   u.searchParams.set('goldy-handoff-pilot','1');location.assign(u.href)
+  })
+ }
  panel.append(note,report,controls,status);host.append(panel)
 }
 function memoryFreshUpdateUrl(base,now){const u=new URL('index.html',base);u.searchParams.set('release-check',String(now));return u}
