@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const root=document.querySelector('.gem-shell');if(!root)return;
-const workerURL=new URL('./gem-whisper-worker.js',location.href);if(document.currentScript?.src)workerURL.search=new URL(document.currentScript.src).search;
+const workerURL=new URL('./gem-whisper-worker.js',location.href);workerURL.search='?v=20261225-2101'; // Existing explicit old-recording recovery asset only.
 const q=s=>root.querySelector(s),form=q('.gem-composer'),text=q('textarea'),notice=q('.gem-notice'),mic=q('[data-voice]'),send=q('.gem-send'),cam=q('[data-attach]');
 if(!form||!text||!mic||!send||!cam)return;
 const t=(zh,en)=>document.documentElement.lang.startsWith('zh')?zh:en;
@@ -13,7 +13,7 @@ cam.setAttribute('aria-label','拍照 / Camera');cam.replaceChildren();cam.inser
 const picker=(accept,capture)=>{const p=el('input',{type:'file',hidden:true});if(accept)p.accept=accept;if(capture)p.setAttribute('capture',capture);form.append(p);return p};
 const camera=picker('image/*','environment'),photo=picker('image/*'),file=picker('');
 const menu=el('div',{className:'gem-input-menu',hidden:true}),choices=[btn('',()=>choose(camera)),btn('',()=>choose(photo)),btn('',()=>choose(file))],recover=btn('',()=>{menu.hidden=true;if(legacyRow&&owned(key)){recording=legacyRow;showRecording()}});recover.hidden=true;recover.style.display='none';menu.append(...choices,recover);form.append(menu);
-function syncMenu(){[t('拍照','Camera'),t('上传照片','Upload photo'),t('上传文件','Upload file')].forEach((s,i)=>choices[i].textContent=s);recover.textContent=t('恢复旧录音','Recover old recording')}
+function syncMenu(){[t('拍照','Camera'),t('上传照片','Upload photo'),t('上传文件','Upload file')].forEach((s,i)=>choices[i].textContent=s);recover.textContent=t('恢复旧录音','Recover old recording');revokeSpeech.textContent=t('撤销系统语音许可','Remove system speech consent');revokeSpeech.hidden=!systemConsent();revokeSpeech.style.display=revokeSpeech.hidden?'none':''}
 const selections=new WeakMap();
 function choose(p){menu.hidden=true;if(!key){say('请先登录并打开对话。','Sign in and open a conversation first.');return}selections.set(p,{ctx:key,n:epoch});p.click()}
 cam.addEventListener('click',()=>choose(camera));
@@ -21,8 +21,18 @@ const drafts=el('div',{className:'gem-input-drafts',hidden:true}),saved=el('div'
 const recbar=el('div',{className:'gem-recorder',hidden:true}),play=el('audio',{controls:true,preload:'metadata',hidden:true}),convert=btn('',()=>{if(confirm(t('旧录音本地转文字可能下载约41MB模型及运行库。继续？','Transcribing an old recording locally may download a 41 MB model plus runtime. Continue?')))void transcribe()}),discard=btn('',()=>{if(confirm(t('删除这段旧录音？','Delete this old recording?')))void removeRecording()}),hideRecovery=btn('',()=>{endJob();detachRecording();showRecording()}),caption=el('p',{className:'gem-record-caption',textContent:''});caption.setAttribute('role','status');recbar.append(play,convert,discard,hideRecovery,caption);drafts.insertAdjacentElement('beforebegin',recbar);
 const MAX_FILES=8,MAX_FILE=20*1024*1024,MAX_TOTAL=60*1024*1024,DB='goldy.memory.gem-input.v1',STORE='items';
 let dbPromise,key=null,epoch=0,legacyRow=null,recording=null,recURL=null,worker=null,job=null,jobId=0,urls=[],renderSeq=0;
-let nativeSession=null,localReadyLanguage='',probeGeneration=0;
+let nativeSession=null,localReadyLanguage='',probeGeneration=0,consentContext=null;
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const START_MS=8000,QUIET_MS=12000,STOP_MS=2500,MAX_MS=120000,consents=new Set();
+const consentKey=uid=>'goldy.memory.jm.system-dictation-consent.v1:'+encodeURIComponent(uid);
+function systemConsent(ctx=key){if(!ctx)return false;try{return localStorage.getItem(consentKey(ctx[0]))==='1'||consents.has(ctx[0])}catch{return consents.has(ctx[0])}}
+function grantSystemConsent(ctx){if(!owned(ctx))return false;consents.add(ctx[0]);try{localStorage.setItem(consentKey(ctx[0]),'1')}catch{}return true}
+function revokeSystemConsent(){if(!key)return;consents.delete(key[0]);try{localStorage.removeItem(consentKey(key[0]))}catch{}if(nativeSession?.kind==='system')clearNative(nativeSession,true);hideSpeechConsent();syncMenu();say('已取消系统语音授权。下次可重新选择。','System speech consent removed. You can choose again next time.')}
+const speechConsent=el('section',{className:'gem-dictation-consent',hidden:true}),speechExplain=el('p'),speechAllow=btn('',()=>{const ctx=consentContext;if(!owned(ctx)||text.disabled){hideSpeechConsent();return}if(grantSystemConsent(ctx)){hideSpeechConsent();beginNative('system',ctx)}}),speechKeyboard=btn('',()=>{hideSpeechConsent();keyboardDictation()}),speechCancel=btn('',()=>{hideSpeechConsent();say('已取消语音授权。','Speech consent cancelled.')});
+speechConsent.setAttribute('role','group');speechConsent.append(speechExplain,speechAllow,speechKeyboard,speechCancel);form.insertAdjacentElement('beforebegin',speechConsent);
+const revokeSpeech=btn('',revokeSystemConsent);revokeSpeech.hidden=true;menu.append(revokeSpeech);
+function showSpeechConsent(ctx){consentContext=ctx;speechExplain.textContent=t('系统语音识别可能联网，由手机或浏览器的语音服务处理。Goldy 不保存录音、不下载模型，也不会自动发送文字。','System speech may use a network service operated by your device or browser. Goldy does not store recordings, download a model, or send the text automatically.');speechAllow.textContent=t('允许系统识别','Allow system speech');speechKeyboard.textContent=t('键盘话筒','Keyboard microphone');speechCancel.textContent=t('取消','Cancel');speechConsent.setAttribute('aria-label',t('系统语音识别授权','System speech consent'));speechConsent.hidden=false;speechAllow.focus({preventScroll:true})}
+function hideSpeechConsent(){consentContext=null;speechConsent.hidden=true}
 function speechLanguage(){return document.documentElement.lang.startsWith('zh')?'zh-CN':'en-AU'}
 async function probeLocalSpeech(){
  const seq=++probeGeneration,language=speechLanguage();localReadyLanguage='';
@@ -30,31 +40,97 @@ async function probeLocalSpeech(){
  try{const result=await Recognition.available({langs:[language],processLocally:true});if(seq===probeGeneration&&result==='available'&&language===speechLanguage())localReadyLanguage=language}catch{}
 }
 function keyboardDictation(){
- // iOS home-screen web apps cannot reliably start system dictation themselves.
- // Opening the existing text field is safe and requires no audio file or model download.
- text.focus();say('请点手机键盘的话筒说话，文字会直接填入；说完点击发送。','Tap the microphone on your keyboard to dictate, then send.');
+ // An iOS Home Screen web app may not expose native Web Speech. The OS keyboard
+ // microphone can be activated only by the user, never by this page.
+ if(!key||text.disabled){say('请先登录并打开可编辑的对话。','Sign in and open an editable conversation first.');return}
+ window.dispatchEvent(new Event('goldy:gem-recording-start'));
+ try{text.focus({preventScroll:true})}catch{text.focus()}
+ say('请点输入框，再点手机键盘的话筒说话。文字填入后检查并发送。','Tap the text field and your keyboard microphone. Review the inserted text, then send.');
 }
+function active(session){return !!session&&nativeSession===session&&owned(session.ctx)&&session.n===epoch&&!text.disabled}
+function cancelTimers(session){for(const k of ['startTimer','quietTimer','stopTimer','maxTimer']){clearTimeout(session[k]);session[k]=null}}
 function clearNative(session,abort=false){
  if(!session||nativeSession!==session)return;
- nativeSession=null;mic.setAttribute('aria-pressed','false');mic.setAttribute('aria-label',t('语音输入','Dictate'));
- if(abort)try{session.recognition.abort()}catch{}
+ nativeSession=null;cancelTimers(session);
+ mic.setAttribute('aria-pressed','false');mic.setAttribute('aria-label',t('语音输入','Dictate'));delete mic.dataset.dictationState;
+ // Clear handlers before abort so aborted callbacks cannot mutate the old draft.
+ const rec=session.recognition;for(const k of ['onstart','onresult','onerror','onend','onspeechstart'])try{rec[k]=null}catch{}
+ if(abort)try{rec.abort()}catch{}
+}
+function finishNative(session,reason='end',abort=false){
+ if(nativeSession!==session)return;const keep=owned(session.ctx)&&session.n===epoch,heard=session.heard;
+ clearNative(session,abort);if(!keep)return;
+ if(reason==='start-timeout'){if(session.kind==='local')localReadyLanguage='';say('语音识别启动超时。请重试或点输入框使用键盘话筒。','Speech could not start in time. Retry or use the keyboard microphone.');return}
+ if(reason==='cancel'){say('已停止语音输入；已有文字保留。','Dictation stopped; existing text retained.');return}
+ if(heard){say('文字已填入，检查后发送。','Text inserted; review and send.');return}
+ say('没有识别到文字，请再试或使用键盘话筒。','No speech recognized; retry or use the keyboard microphone.');
+}
+function stopNative(session,reason='end'){
+ if(nativeSession!==session)return;
+ if(session.phase==='starting'){finishNative(session,'cancel',true);return}
+ if(session.phase==='stopping'){finishNative(session,reason,true);return}
+ session.phase='stopping';mic.dataset.dictationState='stopping';clearTimeout(session.quietTimer);clearTimeout(session.maxTimer);
+ say('正在结束语音输入…','Finishing dictation…');
+ session.stopTimer=setTimeout(()=>finishNative(session,reason,true),STOP_MS);
+ try{session.recognition.stop()}catch{finishNative(session,reason,true)}
+}
+function quiet(session){clearTimeout(session.quietTimer);if(active(session)&&session.phase==='listening')session.quietTimer=setTimeout(()=>stopNative(session,'quiet'),QUIET_MS)}
+function recognitionError(session,code){
+ if(nativeSession!==session)return;const keep=owned(session.ctx)&&session.n===epoch;
+ clearNative(session,true);if(!keep)return;
+ if(session.kind==='local'&&!['not-allowed','service-not-allowed','aborted','no-speech'].includes(code))localReadyLanguage='';
+ if(code==='not-allowed'||code==='service-not-allowed')say('麦克风或语音识别权限未允许；请检查系统设置，或使用键盘话筒。','Microphone or speech permission denied. Check system settings or use the keyboard microphone.');
+ else if(code==='audio-capture')say('无法使用麦克风，请检查设备或使用键盘话筒。','Microphone unavailable. Check your device or use the keyboard microphone.');
+ else if(code==='no-speech')say('没有识别到文字，已有文字保留；可重试或使用键盘话筒。','No speech recognized; existing text retained. Retry or use the keyboard microphone.');
+ else if(code==='aborted')say('语音输入已结束，已有文字保留。','Dictation ended; existing text retained.');
+ else say('语音识别暂不可用，请重试或使用键盘话筒。已有文字保留。','Speech recognition is unavailable. Retry or use the keyboard microphone. Existing text retained.');
+}
+function appendPhrase(phrase,language){
+ const previous=text.value;const join=previous&&!/\s$/.test(previous)&&(!language.startsWith('zh')||!/[\u3400-\u9fff\u3000-\u303f\uff00-\uffef]$/.test(previous)||!/[\u3400-\u9fff\u3000-\u303f\uff00-\uffef]/.test(phrase[0]))?' ':'';
+ text.value=previous+join+phrase;text.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function beginNative(kind,ctx){
+ if(!owned(ctx)||text.disabled||nativeSession)return;
+ let rec;
+ try{rec=new Recognition();if(kind==='local'){if(!('processLocally' in rec)||localReadyLanguage!==speechLanguage()){localReadyLanguage='';startDictation();return}rec.processLocally=true;if(rec.processLocally!==true){localReadyLanguage='';startDictation();return}}else{if(!systemConsent(ctx))return;if('processLocally' in rec)rec.processLocally=false}
+  rec.lang=speechLanguage();rec.continuous=true;rec.interimResults=true;
+ }catch{if(kind==='local')localReadyLanguage='';keyboardDictation();return}
+ const current={ctx,n:epoch,kind,language:speechLanguage(),recognition:rec,finals:new Set(),heard:false,phase:'starting'};
+ nativeSession=current;mic.setAttribute('aria-pressed','true');mic.setAttribute('aria-label',t('停止语音输入','Stop dictating'));mic.dataset.dictationState='starting';
+ say('正在启动语音识别… 再点话筒停止。','Starting speech recognition… Tap the microphone again to stop.');
+ // Stop the existing private TTS before the device microphone starts.
+ window.dispatchEvent(new Event('goldy:gem-recording-start'));
+ current.startTimer=setTimeout(()=>finishNative(current,'start-timeout',true),START_MS);
+ const listening=()=>{if(!active(current)||current.phase!=='starting')return;clearTimeout(current.startTimer);current.phase='listening';mic.dataset.dictationState='listening';say('正在听你说话… 再点停止。','Listening… Tap again to stop.');quiet(current);current.maxTimer=setTimeout(()=>stopNative(current,'limit'),MAX_MS)};
+ rec.onstart=listening;
+ rec.onspeechstart=()=>quiet(current);
+ rec.onresult=e=>{
+  if(!active(current))return;if(current.phase==='starting')listening();if(!['listening','stopping'].includes(current.phase))return;
+  quiet(current);let preview='';
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const result=e.results[i],phrase=String(result[0]?.transcript||'').trim();
+   if(result.isFinal&&phrase&&!current.finals.has(i)){current.finals.add(i);current.heard=true;appendPhrase(phrase,current.language)}else if(!result.isFinal)preview+=phrase;
+  }
+  if(preview&&notice)notice.textContent=preview;
+ };
+ rec.onerror=e=>recognitionError(current,e.error);
+ rec.onend=()=>finishNative(current,'end');
+ try{rec.start()}catch{if(kind==='local')localReadyLanguage='';clearNative(current,true);keyboardDictation()}
 }
 function startDictation(){
- if(!key){say('请先登录并打开对话。','Sign in and open a conversation first.');return}
- if(nativeSession){try{nativeSession.recognition.stop()}catch{clearNative(nativeSession,true)}return}
+ if(!key||text.disabled){say('请先登录并打开可编辑的对话。','Sign in and open an editable conversation first.');return}
+ if(nativeSession){stopNative(nativeSession);return}
  if(recording){endJob();detachRecording();showRecording()}
- if(!Recognition||localReadyLanguage!==speechLanguage()){keyboardDictation();return}
- const ctx=key,rec=new Recognition();
- if(!('processLocally' in rec)){keyboardDictation();return}
- rec.processLocally=true;rec.lang=speechLanguage();rec.continuous=true;rec.interimResults=true;
- const current={ctx,recognition:rec,finals:new Set(),heard:false};nativeSession=current;
- rec.onstart=()=>{if(nativeSession===current&&owned(ctx)){mic.setAttribute('aria-pressed','true');mic.setAttribute('aria-label',t('结束语音输入','Finish dictating'));say('正在听你说话…','Listening…');window.dispatchEvent(new Event('goldy:gem-recording-start'))}};
- rec.onresult=e=>{if(nativeSession!==current||!owned(ctx))return;let preview='';for(let i=e.resultIndex;i<e.results.length;i++){const result=e.results[i],phrase=String(result[0]?.transcript||'').trim();if(result.isFinal&&phrase&&!current.finals.has(i)){current.finals.add(i);current.heard=true;text.value+=(text.value?' ':'')+phrase;text.dispatchEvent(new Event('input',{bubbles:true}))}else if(!result.isFinal)preview+=phrase}if(preview)notice.textContent=preview};
- rec.onerror=()=>{if(nativeSession!==current)return;clearNative(current,true);if(owned(ctx))say('设备语音识别不可用，请点输入框，再点手机键盘的话筒。没有下载模型。','Device speech recognition is unavailable; tap the text field and keyboard microphone. No model downloaded.')};
- rec.onend=()=>{if(nativeSession!==current)return;clearNative(current);if(owned(ctx))say(current.heard?'文字已填入，检查后发送。':'没有识别到文字，请再试或使用键盘话筒。',current.heard?'Text inserted; review and send.':'No speech recognized; retry or use the keyboard microphone.')};
- try{rec.start()}catch{clearNative(current,true);keyboardDictation()}
+ if(!Recognition){hideSpeechConsent();keyboardDictation();return}
+ if(localReadyLanguage===speechLanguage()){hideSpeechConsent();beginNative('local',key);return}
+ if(systemConsent()){hideSpeechConsent();beginNative('system',key);return}
+ if(!speechConsent.hidden){hideSpeechConsent();return}
+ showSpeechConsent(key);
 }
-new MutationObserver(()=>void probeLocalSpeech()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+let lastSpeechLanguage=speechLanguage();
+new MutationObserver(()=>{const language=speechLanguage();if(language===lastSpeechLanguage)return;lastSpeechLanguage=language;if(nativeSession&&nativeSession.language!==language)finishNative(nativeSession,'cancel',true);hideSpeechConsent();void probeLocalSpeech()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(nativeSession)finishNative(nativeSession,'cancel',true);hideSpeechConsent()}});
+window.addEventListener('storage',e=>{if(key&&e.key===consentKey(key[0])&&e.newValue!=='1'){consents.delete(key[0]);if(nativeSession?.kind==='system')finishNative(nativeSession,'cancel',true);hideSpeechConsent();syncMenu()}});
 void probeLocalSpeech();
 const id=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 function db(){if(!dbPromise)dbPromise=new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{const s=r.result.createObjectStore(STORE,{keyPath:['uid','conversation','id']});s.createIndex('context',['uid','conversation'],{unique:false})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(Error('Unavailable'))}).catch(e=>{dbPromise=null;throw e});return dbPromise}
@@ -72,7 +148,7 @@ text.addEventListener('input',syncSend);new MutationObserver(syncSend).observe(s
 function setContext(uid,conversation){if(!uid||!conversation){reset();return}const next=[String(uid),String(conversation)];if(same(next,key))return;reset();key=next;syncSend();void renderCards()}
 function endJob(){jobId++;if(worker){worker.terminate();worker=null}job=null}
 function detachRecording(){if(recURL){URL.revokeObjectURL(recURL);recURL=null}try{play.pause()}catch{}play.removeAttribute('src');play.load?.();recording=null}
-function reset(){epoch++;renderSeq++;key=null;menu.hidden=true;for(const p of [camera,photo,file]){p.value='';selections.delete(p)}clearNative(nativeSession,true);endJob();releaseURLs();drafts.replaceChildren();saved.replaceChildren();drafts.hidden=saved.hidden=true;detachRecording();legacyRow=null;recover.hidden=true;recover.style.display='none';recbar.hidden=true;mic.setAttribute('aria-pressed','false');syncSend()}
+function reset(){epoch++;renderSeq++;key=null;menu.hidden=true;for(const p of [camera,photo,file]){p.value='';selections.delete(p)}clearNative(nativeSession,true);hideSpeechConsent();endJob();releaseURLs();drafts.replaceChildren();saved.replaceChildren();drafts.hidden=saved.hidden=true;detachRecording();legacyRow=null;recover.hidden=true;recover.style.display='none';recbar.hidden=true;mic.setAttribute('aria-pressed','false');syncSend()}
 function showRecording(){
  const row=recording;recbar.hidden=!row;
  if(!row)return;
@@ -88,5 +164,6 @@ async function decode(blob){const AC=window.AudioContext||window.webkitAudioCont
 async function transcribe(){if(job||!recording||!key)return;const ctx=key,n=++jobId,row=recording;job={id:n,ctx};convert.disabled=true;caption.textContent=t('准备本地语音模型…','Preparing local speech model…');try{const samples=await decode(row.blob);if(job?.id!==n||!owned(ctx))return;if(!worker)worker=new Worker(workerURL,{type:'module'});worker.onerror=()=>fail(n,ctx);worker.onmessage=({data})=>{if(data.id!==n||job?.id!==n||!owned(ctx))return;if(data.type==='download')caption.textContent=t('下载本地模型文件：','Downloading model file: ')+data.progress+'%';else if(data.type==='inference')caption.textContent=t('正在设备上转写…','Transcribing on this device…');else if(data.type==='error')fail(n,ctx);else if(data.type==='result'){job=null;convert.disabled=false;if(!data.text){caption.textContent=t('没有识别出文字，原录音仍保留。','No speech recognized; recording retained.');return}text.value+=(text.value?' ':'')+data.text;text.dispatchEvent(new Event('input',{bubbles:true}));caption.textContent=t('转写已填入；编辑后发送，原录音仍保留。','Transcript inserted; edit before sending. Recording retained.');syncSend()}};worker.postMessage({type:'transcribe',id:n,audio:samples},[samples.buffer])}catch{fail(n,ctx)}}
 function fail(n,ctx){if(job?.id!==n||!owned(ctx))return;endJob();convert.disabled=false;caption.textContent=t('本地转写未完成；可回放并重试。请检查模型下载或设备支持。','Local transcription incomplete. Replay or retry; check model download and device support.')}
 function canLeave(){if(nativeSession){say('请先结束语音输入。','Finish dictation before switching.');return false}return true}
-window.GoldyGemInput=Object.freeze({setContext,reset,renderCards,commitDraft,canLeave});window.addEventListener('pagehide',reset);syncMenu();syncSend();
+function canSubmit(){if(nativeSession){say('请先结束语音输入，检查文字后发送。','Finish dictating and review the text before sending.');return false}hideSpeechConsent();return true}
+window.GoldyGemInput=Object.freeze({setContext,reset,renderCards,commitDraft,canLeave,canSubmit});window.addEventListener('pagehide',reset);syncMenu();syncSend();
 })();
