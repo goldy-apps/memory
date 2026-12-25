@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Goldy Account 联合测试</title><style>body{font:16px/1.6 system-ui,sans-serif;margin:auto;padding:1rem;max-width:32rem;background:#f7f3ef;color:#40372e}section{background:white;padding:1rem;border-radius:12px;margin:1rem 0}button,a.action{font:inherit;padding:.7rem;display:block;text-align:center;width:100%;box-sizing:border-box;border:1px solid #d6c6ad;border-radius:10px;background:#fbf8f2;color:#473522;margin:.5rem 0;text-decoration:none}input{width:100%;font:inherit;padding:.6rem;box-sizing:border-box}p{overflow-wrap:anywhere}[hidden]{display:none!important}</style></head><body><h1>Goldy Account 联合测试</h1><p>仅限已确认的账号；不改正式应用、不读取个人文件、不上传原有记录。</p><section><h2>1. 统一登录</h2><p id="account">正在恢复登录…</p><button id="prepare" hidden>连接统一登录中心</button><a class="action" id="center" target="_blank" rel="noopener noreferrer" hidden>打开登录中心</a><button id="complete" hidden>返回后核对连接</button><p id="sso"></p></section><section id="drive" hidden><h2>2. 网盘长期授权</h2><button id="checkDrive">检查自动恢复</button><input id="driveMail" type="email" placeholder="原 Google Drive 邮箱" autocomplete="email"><button id="bindDrive">首次确认长期授权</button><a class="action" id="consent" target="_blank" rel="noopener noreferrer" hidden>打开 Google 授权</a><p id="driveStatus"></p></section><section id="backup" hidden><h2>3. 云端存储恢复</h2><button id="testBackup">写入并恢复一条虚拟测试记录</button><button id="checkBackup">重新读取测试记录</button><p id="backupStatus"></p></section>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Goldy Account 联合测试</title><style>body{font:16px/1.6 system-ui,sans-serif;margin:auto;padding:1rem;max-width:32rem;background:#f7f3ef;color:#40372e}section{background:white;padding:1rem;border-radius:12px;margin:1rem 0}button,a.action{font:inherit;padding:.7rem;display:block;text-align:center;width:100%;box-sizing:border-box;border:1px solid #d6c6ad;border-radius:10px;background:#fbf8f2;color:#473522;margin:.5rem 0;text-decoration:none}input{width:100%;font:inherit;padding:.6rem;box-sizing:border-box}p{overflow-wrap:anywhere}[hidden]{display:none!important}</style></head><body><h1>Goldy Account 联合测试</h1><p>仅限已确认的账号；不改正式应用、不读取个人文件、不上传原有记录。</p><section><h2>1. 统一登录</h2><p id="account">正在恢复登录…</p><button id="prepare" hidden>连接统一登录中心</button><a class="action" id="center" target="_blank" rel="noopener noreferrer" hidden>打开登录中心</a><button id="complete" hidden>返回后核对连接</button><p id="sso"></p><button id="isolated" hidden>测试独立 APP 恢复同一账号</button><p id="isolatedStatus"></p></section><section id="drive" hidden><h2>2. 网盘长期授权</h2><button id="checkDrive">检查自动恢复</button><input id="driveMail" type="email" placeholder="原 Google Drive 邮箱" autocomplete="email"><button id="bindDrive">首次确认长期授权</button><a class="action" id="consent" target="_blank" rel="noopener noreferrer" hidden>打开 Google 授权</a><p id="driveStatus"></p></section><section id="backup" hidden><h2>3. 云端存储恢复</h2><button id="testBackup">写入并恢复一条虚拟测试记录</button><button id="checkBackup">重新读取测试记录</button><p id="backupStatus"></p></section>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,indexedDBLocalPersistence,browserLocalPersistence,setPersistence,signInWithCustomToken,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -17,7 +17,7 @@ async function req(origin,path,data,authenticated=true){
  if(authenticated&&auth.currentUser?.uid!==u.uid)throw Error('账号已变更');
  return {status:r.status,body:await r.json()};
 }
-function render(){const u=auth.currentUser,ready=!!u?.emailVerified;$('account').textContent=ready?'当前账号：'+u.email:'尚未连接 Goldy Account';$('prepare').hidden=ready;$('complete').hidden=ready||!sessionStorage.getItem(key);$('drive').hidden=!ready;$('backup').hidden=!ready;if(ready){$('center').hidden=true;$('sso').textContent='统一账号已登录。';}}
+function render(){const u=auth.currentUser,ready=!!u?.emailVerified;$('account').textContent=ready?'当前账号：'+u.email:'尚未连接 Goldy Account';$('prepare').hidden=ready;$('isolated').hidden=!ready;$('complete').hidden=ready||!sessionStorage.getItem(key);$('drive').hidden=!ready;$('backup').hidden=!ready;if(ready){$('center').hidden=true;$('sso').textContent='统一账号已登录。';}}
 await auth.authStateReady();
 try{await setPersistence(auth,indexedDBLocalPersistence)}catch{await setPersistence(auth,browserLocalPersistence)}
 $('prepare').onclick=async()=>{const ticket=rand(),verifier=rand(),challenge=await digest(verifier);sessionStorage.setItem(key,JSON.stringify({ticket,verifier,created:Date.now()}));const url=new URL('/connect',H);url.hash=new URLSearchParams({ticket,challenge,app}).toString();$('center').href=url.href;$('center').hidden=false;$('complete').hidden=false;$('sso').textContent='点击打开登录中心，只登录一次。确认后返回本页。'};
@@ -29,5 +29,23 @@ const synthetic={schema:1,folders:[],places:[{id:'goldy-pilot-test',name:'Goldy 
 async function readBackup(){const r=await req(H,'/api/replica/read',{app:'world'});if(r.status!==200)throw Error('读取未完成');return r.body}
 $('testBackup').onclick=async()=>{const s=$('backupStatus');try{let old=await readBackup();if(old.rev===0){const r=await req(H,'/api/replica/save',{app:'world',baseRev:0,data:synthetic,consent:true});if(r.status!==200)throw Error('测试写入未完成');}else if(JSON.stringify(old.data)!==JSON.stringify(synthetic))throw Error('已有不同测试记录，保持不变');const d=await readBackup();if(JSON.stringify(d.data)!==JSON.stringify(synthetic))throw Error('恢复内容不一致');s.textContent='虚拟记录写入和恢复成功，云端版本 '+d.rev+'。'}catch(e){s.textContent=e.message}};
 $('checkBackup').onclick=async()=>{try{const d=await readBackup();$('backupStatus').textContent=JSON.stringify(d.data)===JSON.stringify(synthetic)?'重新读取成功，云端版本 '+d.rev:'暂无虚拟测试记录。'}catch(e){$('backupStatus').textContent=e.message}};
+$('isolated').onclick=async()=>{
+ const status=$('isolatedStatus'),b=$('isolated');b.disabled=true;
+ try{
+  const source=auth.currentUser;if(!source?.emailVerified)throw Error('需要原账号');
+  const other=getAuth(initializeApp(config,'goldy-isolated-handoff-test'));
+  await other.authStateReady();if(other.currentUser&&other.currentUser.uid!==source.uid)throw Error('测试命名空间账号不同，不改变它');
+  if(other.currentUser){if(other.currentUser.uid===source.uid){status.textContent='此前独立测试账号仍然保持登录。';return}}
+  await setPersistence(other,indexedDBLocalPersistence);
+  const ticket=rand(),verifier=rand(),challenge=await digest(verifier);
+  const approval=await req(H,'/api/handoff/approve',{app:'drive',ticket,challenge,confirmed:true});
+  if(approval.status!==200)throw Error('源账号确认失败（'+approval.status+'）');
+  const r=await req(H,'/api/handoff/redeem',{app:'drive',ticket,verifier},false);
+  if(r.status!==200||r.body.uid!==source.uid||!r.body.customToken||auth.currentUser?.uid!==source.uid)throw Error('独立账号恢复失败（'+r.status+'）');
+  const result=await signInWithCustomToken(other,r.body.customToken);
+  if(result.user.uid!==source.uid||!result.user.emailVerified)throw Error('独立账号身份验证失败');
+  status.textContent='独立测试空间登录成功，同一账号，无需再输入密码。';
+ }catch(e){status.textContent=e.message}finally{b.disabled=false}
+};
 render();void finish();
 </script></body></html>
