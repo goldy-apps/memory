@@ -711,3 +711,26 @@ html[data-memory-parent-canvas="true"] .gem-cloud-bg{visibility:hidden}
 
 /* Keep the composer translucent while allowing messages to remain visible behind it. */
 .gem-shell[data-app="memory-jm"] .gem-composer{backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important}
+
+/* Gem/Gemini: keep all six toolbar controls on one line. */
+.gem-shell[data-app="memory-jm"] .gem-top{grid-template-columns:minmax(0,1fr) minmax(0,clamp(88px,28vw,142px)) minmax(0,1fr);gap:3px}
+.gem-shell[data-app="memory-jm"] .gem-tools{box-sizing:border-box;width:100%;min-width:0;padding:0;gap:1px;border:0}
+.gem-shell[data-app="memory-jm"] .gem-tools .gem-btn{width:clamp(28px,8.8vw,38px);height:40px;min-width:0}
+.gem-shell[data-app="memory-jm"] .gem-identity{min-width:0;width:100%}
+.gem-shell[data-app="memory-jm"] .gem-egg{max-width:100%}
+.gem-shell[data-app="memory-jm"] .gem-work-status{box-sizing:border-box;text-align:center;white-space:normal;overflow-wrap:anywhere;padding-inline:5px}
+.gem-lang-btn span{font-weight:650;font-size:13px;line-height:1}
+/* Only the original sleeping angel is the translucent standby art. The intact original egg-holding angel is fully opaque for a short welcome/work acknowledgement. */
+.gem-shell[data-app="memory-jm"][data-angel-scene=standby] .gem-sleep-stage{opacity:.3!important;animation:sleep-float 6.4s ease-in-out infinite}
+.gem-shell[data-app="memory-jm"][data-angel-scene=standby] .gem-avatar-hold-egg{opacity:0!important;visibility:hidden!important;animation-play-state:paused!important}
+.gem-shell[data-app="memory-jm"][data-angel-scene=awake] .gem-sleep-stage{opacity:0!important;visibility:hidden!important}
+.gem-shell[data-app="memory-jm"][data-angel-scene=awake] .gem-avatar-hold-egg{opacity:1!important;visibility:visible!important;transform:none!important;animation:angel-float 5.2s ease-in-out infinite}
+.gem-shell[data-app="memory-jm"][data-angel-scene=awake] .gem-avatar-hold-egg .cg-hold-original{opacity:1!important;filter:none!important}
+.gem-shell[data-app="memory-jm"][data-angel-scene] .jm-flight{display:none!important}
+.gem-shell[data-app="memory-jm"][data-angel-scene] .gem-egg,.gem-shell[data-app="memory-jm"][data-angel-scene] .egg-hd-img{opacity:1!important;visibility:visible!important}
+@media(prefers-reduced-motion:reduce){.gem-shell[data-app="memory-jm"][data-angel-scene] :is(.gem-avatar-hold-egg,.gem-sleep-stage){animation:none!important;transition:none!important}}
+
+/* Composer quick-access row only: no fill, pill, or shadow; keep the actual history drawer untouched. */
+.gem-shell[data-app="memory-jm"] .gem-recent :is(.gem-history-item,.gem-history-item button,.gem-suggestion){background:transparent!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
+.gem-shell[data-app="memory-jm"] .gem-recent :is(.gem-history-item button,.gem-suggestion){color:#49320f}
+.gem-shell[data-app="memory-jm"] .gem-recent .gem-history-item button[aria-current=true]{font-weight:700;color:var(--jm-theme,#805216)}

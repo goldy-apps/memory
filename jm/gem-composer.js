@@ -21,21 +21,10 @@ const drafts=el('div',{className:'gem-input-drafts',hidden:true}),saved=el('div'
 const recbar=el('div',{className:'gem-recorder',hidden:true}),play=el('audio',{controls:true,preload:'metadata',hidden:true}),convert=btn('',()=>void recoverRecording()),discard=btn('',()=>void confirmRemove()),hideRecovery=btn('',()=>{endJob();detachRecording();showRecording()}),caption=el('p',{className:'gem-record-caption',textContent:''});caption.setAttribute('role','status');recbar.append(play,convert,discard,hideRecovery,caption);drafts.insertAdjacentElement('beforebegin',recbar);
 const MAX_FILES=8,MAX_FILE=20*1024*1024,MAX_TOTAL=60*1024*1024,DB='goldy.memory.gem-input.v1',STORE='items';
 let dbPromise,key=null,epoch=0,legacyRow=null,recording=null,recURL=null,worker=null,jobId=0,urls=[],renderSeq=0;
-let recordingSession=null,transcription=null,consentPending=false,consentAbort=null, micAcquire=null;
+let recordingSession=null,transcription=null,micAcquire=null;
 const status=(zh,en)=>window.GoldyGem?.setVoiceStatus?.(zh?t(zh,en):'');
 const tell=(zh,en)=>{if(window.GoldyGem?.notify)window.GoldyGem.notify(t(zh,en));else say(zh,en)};
 const busy=()=>!!recordingSession||!!transcription;
-const consentGranted=new Set();
-const consentKey=uid=>'goldy.memory.jm.record-transcribe-consent.v1:'+encodeURIComponent(uid);
-function permitted(ctx){try{return consentGranted.has(ctx[0])||localStorage.getItem(consentKey(ctx[0]))==='1'}catch{return false}}
-async function getConsent(ctx){
- if(permitted(ctx))return true;
- if(consentPending)return false;consentPending=true;
- const gate=new AbortController();consentAbort=gate;
- try{const ok=await window.GoldyGem?.ask?.(t('我会先录音，停止后释放麦克风，再在本机转写。首次需下载约41MB模型及运行库；录音不会上传。是否继续？','I’ll record, release the microphone, then transcribe locally. First use downloads a model (~41 MB) and runtime. Audio is not uploaded. Continue?'),[[t('开始录音','Start recording'),true],[t('取消','Cancel'),false]],gate.signal);
- if(ok&&owned(ctx)){consentGranted.add(ctx[0]);try{localStorage.setItem(consentKey(ctx[0]),'1')}catch{}return true}return false
- }finally{consentPending=false;if(consentAbort===gate)consentAbort=null}
-}
 function syncMic(){
  const phase=recordingSession?.phase||(transcription?'transcribing':'');
  mic.setAttribute('aria-pressed',String(!!recordingSession));mic.setAttribute('aria-label',recordingSession?t('结束录音并转文字','Stop and transcribe'):t('录音转文字','Record audio'));
@@ -46,18 +35,18 @@ function releaseStream(stream){for(const track of stream?.getTracks?.()||[])try{
 function cancelRecording(){
  const r=recordingSession;recordingSession=null;if(r){clearTimeout(r.timer);try{if(r.rec?.state!=='inactive')r.rec.stop()}catch{}releaseStream(r.stream);r.resolve?.(false)}
  if(transcription){clearTimeout(transcription.timer);transcription.resolve?.(false);transcription=null;endJob()}
- consentAbort?.abort();consentAbort=null;status('','');syncMic()
+ status('','');syncMic()
 }
 function appendTranscript(phrase){const previous=text.value;const join=previous&&!/\s$/.test(previous)&&(!/[\u3400-\u9fff]$/.test(previous)||!/[\u3400-\u9fff]/.test(phrase[0]))?' ':'';text.value=previous+join+phrase;text.dispatchEvent(new Event('input',{bubbles:true}))}
 async function startDictation(){
  if(!key||text.disabled){tell('请先打开可编辑的对话。','Open an editable conversation first.');return}
  if(recordingSession){if(recordingSession.phase==='recording')void finishRecording();return}
- if(transcription||consentPending||micAcquire||root.dataset.state==='thinking'||root.dataset.state==='work')return;
+ if(transcription||micAcquire||root.dataset.state==='thinking'||root.dataset.state==='work')return;
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){tell('当前设备不支持应用内录音，可使用手机键盘话筒。','Recording is unavailable. You can use your keyboard microphone.');return}
  const ctx=key,n=epoch;
  const r={ctx,n,phase:'starting',chunks:[],stream:null,rec:null};recordingSession=r;
  r.finished=new Promise(resolve=>r.resolve=resolve);syncMic();
- if(!await getConsent(ctx)||!owned(ctx)||n!==epoch||recordingSession!==r){if(recordingSession===r)cancelRecording();return}
+ if(!owned(ctx)||n!==epoch||recordingSession!==r){if(recordingSession===r)cancelRecording();return}
  if(recording){endJob();detachRecording();showRecording()}
  status('等待麦克风权限…','Waiting for microphone permission…');
  window.dispatchEvent(new Event('goldy:gem-recording-start'));
@@ -93,11 +82,11 @@ function transcribeBlob(blob,ctx,n){
  else if(owned(ctx)&&n===epoch){recording={id:id(),blob,volatile:true};showRecording();tell('转写未完成，录音暂时保留，可重试。','Transcription failed. Recording is retained temporarily for retry.')}
  syncMic();ticket.resolve(ok)};
  const watchdog=()=>{clearTimeout(ticket.timer);ticket.timer=setTimeout(()=>complete(false),300000)};watchdog();const j=++jobId;
- status('正在准备转写…','Preparing transcription…');
+ status('正在准备本机转写…','Preparing local transcription…');
  (async()=>{try{const samples=await decode(blob);if(transcription!==ticket||!owned(ctx)||n!==epoch)return;
  if(!worker)worker=new Worker(workerURL,{type:'module'});worker.onerror=()=>complete(false);
  worker.onmessage=({data})=>{if(transcription!==ticket||data.id!==j)return;
- if(data.type==='download'){watchdog();status('正在下载模型 '+data.progress+'%','Downloading model '+data.progress+'%')}
+ if(data.type==='download'){watchdog();status('首次本机模型下载约41MB '+data.progress+'%','Local model (~41 MB) '+data.progress+'%')}
  if(data.type==='inference'){watchdog();status('正在转文字…','Transcribing…')}
  if(data.type==='error')complete(false);
  if(data.type==='result')complete(!!String(data.text||'').trim(),String(data.text||'').trim())
@@ -105,7 +94,7 @@ function transcribeBlob(blob,ctx,n){
  }catch{complete(false)}})();
  return ticket.promise
 }
-async function recoverRecording(){const ctx=key,row=recording;if(!ctx||!row||busy()||!await getConsent(ctx)||!owned(ctx))return;detachRecording();showRecording();await transcribeBlob(row.blob,ctx,epoch)}
+async function recoverRecording(){const ctx=key,row=recording;if(!ctx||!row||busy()||!owned(ctx))return;detachRecording();showRecording();await transcribeBlob(row.blob,ctx,epoch)}
 async function confirmRemove(){if(!recording)return;if(recording.volatile){detachRecording();showRecording();return}const ctx=key,row=recording;const ok=await window.GoldyGem?.ask?.(t('删除这段已保存的旧录音？','Delete this saved recording?'),[[t('删除','Delete'),true],[t('取消','Cancel'),false]]);if(ok&&owned(ctx)&&recording===row)await removeRecording()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&recordingSession?.phase==='recording')void finishRecording()});
 const id=()=>crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
