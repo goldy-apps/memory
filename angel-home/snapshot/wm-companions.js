@@ -9,7 +9,8 @@ const KEY=window.GoldyHomeContext?.companionsKey||'wm-companions-v39',catalog=[
 const scenes=[['forest-stairs','Forest Steps 森林阶梯'],['coast-stairs','Ocean Steps 海边阶梯'],['city-stairs','City Steps 城市阶梯'],['forest','Forest 森林'],['coast','Ocean 海边'],['city','City 城市']];
 function sceneFile(scene,thumbnail=false){
  const id=scenes.some(([key])=>key===scene)?scene:'forest-stairs';
- return 'v39-scene-'+id+(thumbnail?'-thumb':'')+'.webp';
+ // The old Forest Steps thumbnail showed the retired scene. Both logical views use the verified current image.
+ return 'v39-scene-'+id+(thumbnail&&id!=='forest-stairs'?'-thumb':'')+'.webp';
 }
 const LEGACY_ANGEL={'blond_angel':1,'brown_angel':1,'purple_angel':1,'school_girl':1,'school_boy':1};
 function read(){let s={};try{s=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}let raw=Array.isArray(s.slots)?s.slots.map(id=>LEGACY_ANGEL[id]?'jack_angel':id):[];const slots=[...new Set(raw)].filter(id=>catalog.some(c=>c.id===id)).slice(0,2);if(!slots.some(id=>catalog.find(c=>c.id===id).kind==='baby'))slots.unshift('jack_angel');return{scene:scenes.some(x=>x[0]===s.scene)?s.scene:'forest-stairs',slots:slots.slice(0,2)}}
