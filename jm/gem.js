@@ -3,6 +3,7 @@
 const root=document.querySelector('.gem-shell');if(!root)return;
 const preview=root.dataset.preview==='true';
 const q=s=>root.querySelector(s), chat=q('.gem-chat'), input=q('textarea'), send=q('.gem-send'), panel=q('.gem-panel'), notice=q('.gem-notice');
+const topBar=q('.gem-top');const measureGemHeader=()=>{if(topBar)root.style.setProperty('--gem-header-bottom',Math.ceil(topBar.getBoundingClientRect().bottom-root.getBoundingClientRect().top)+'px')};if(topBar&&typeof ResizeObserver==='function')new ResizeObserver(measureGemHeader).observe(topBar);window.addEventListener('resize',measureGemHeader);measureGemHeader();
 const isZh=()=>(document.documentElement.lang||'').startsWith('zh');
 const t=(a,b)=>isZh()?a:b;
 const stateNames={chat:t('陪伴','Chat'),thinking:t('思考','Thinking'),work:t('工作','Working'),reminder:t('提醒','Reminder'),sleep:t('待机','Resting')};
@@ -87,6 +88,7 @@ function resetIdleSleep(){safeClear(idleTimer);safeClear(idleMotionTimer);if(cur
 function syncFlight(name){const active=['thinking','work','reminder'].includes(name)&&!!controller;if(active&&flightRequest!==generation){flightRequest=generation;root.dataset.flight='true';safeClear(flightTimer);flightTimer=safeDelay(()=>delete root.dataset.flight,4600)}if(!active){safeClear(flightTimer);delete root.dataset.flight;flightRequest=null}}
 function engineLabel(){return engineMode==='gemini-collab'?'Gemini':'Gem'}
 function syncEngine(){
+ const placeholder=engineMode==='gemini-collab'?t('给 Gemini 发消息…','Message Gemini…'):t('给 Gem 发消息…','Message Gem…');input.placeholder=placeholder;input.setAttribute('aria-label',placeholder);
  const label=q('[data-engine-status]');if(label)label.textContent=current==='thinking'?t('正在思考…','Thinking…'):['work','reminder'].includes(current)?t('正在工作…','Working…'):engineLabel();
  q('.gem-identity')?.setAttribute('aria-label',engineLabel()+' · '+stateNames[current]);const select=q('#jm-engine');if(select){select.value=engineMode;select.disabled=!!controller}
  root.querySelectorAll('[data-engine-mode]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.engineMode===engineMode));b.disabled=!!controller})
@@ -179,7 +181,7 @@ function resize(){input.style.height='42px';input.style.height=Math.min(128,Math
 function update(){input.disabled=!preview&&!verifiedCaps.has('text');send.disabled=!input.value.trim()||(!preview&&!verifiedCaps.has('text'))||!!controller||storeInvalid;syncEngine()}
 function abort(){generation++;delete root.dataset.finished;safeClear(idleTimer);safeClear(wakeTimer);safeClear(eggTimer);safeClear(autoSleepTimer);safeClear(seqTimer1);safeClear(seqTimer2);safeClear(idleMotionTimer);safeClear(flightTimer);delete root.dataset.flight;if(controller)controller.abort();controller=null;update()}
 function syncOnboardCard(){const ready=verifiedCaps.has('text');root.dataset.bound=String(ready);const oc=q('[data-onboard-card]');if(oc)oc.hidden=preview||!session||readStored(session.uid,'goldy.memory.jm.onboard.v1:'+session.uid,'')==='1'||!!activeThread()?.messages?.length}
-function clear(){abort();stopSpeech();chat.querySelectorAll('.gem-msg,.gem-msg-wrap').forEach(x=>{if(!x.querySelector?.('[data-greeting]'))x.remove()});syncOnboardCard();state('chat');notice.textContent=''}
+function clear(){abort();stopSpeech();chat.querySelectorAll('.gem-msg,.gem-msg-wrap').forEach(x=>{if(!x.querySelector?.('[data-greeting]'))x.remove()});syncOnboardCard();state('chat');chat.scrollTop=0;notice.textContent=''}
 function ensureThread(){let row=activeThread();if(row)return row;row={id:newId(),title:t('新对话','New chat'),messages:[],created:Date.now(),updated:Date.now()};threads.push(row);conversationId=row.id;if(session?.uid&&!storeInvalid)journalWrite(session.uid,{kind:'create',threadId:row.id,title:row.title,created:row.created,ts:row.created});return row}
 function switchThread(id,{create=false}={}){
  if(!session||controller||(create&&storeInvalid)||window.GoldyGemInput?.canLeave?.()===false)return false;
@@ -187,7 +189,7 @@ function switchThread(id,{create=false}={}){
  if(conversationId)saveDraft(session.uid,input.value);window.GoldyGemInput?.reset?.();
  if(create){conversationId=null;ensureThread()}else{conversationId=id}
  clear();const row=activeThread();(row?.messages||[]).forEach(m=>{if(typeof m.text==='string')append(m.text,m.kind==='user'?'user':'',true)});
- input.value=loadDraft(session.uid);resize();persistThreads();window.GoldyGemInput?.setContext?.(session.uid,conversationId);window.GoldyGemInput?.renderCards?.();syncOnboardCard();renderThreads();update();return true
+ input.value=loadDraft(session.uid);resize();chat.scrollTop=0;persistThreads();window.GoldyGemInput?.setContext?.(session.uid,conversationId);window.GoldyGemInput?.renderCards?.();syncOnboardCard();renderThreads();update();return true
 }
 function deleteThread(id){if(!session||controller||storeInvalid||window.GoldyGemInput?.canLeave?.()===false)return;const row=threads.find(x=>x.id===id&&!x.deleted);if(!row)return;row.deleted=Date.now();if(!journalWrite(session.uid,{kind:'delete',threadId:id,ts:row.deleted})){delete row.deleted;renderThreads();return}persistThreads();if(id===conversationId){const next=threads.find(x=>!x.deleted);switchThread(next?.id,{create:!next})}else{persistThreads();renderThreads()}}
 function renderThreads(){
@@ -268,7 +270,7 @@ window.GoldyGem=Object.freeze({
     if(capabilities.includes('text'))verifiedCaps.add('text');
     const saved=loadThreads(session.uid);threads=saved.threads;conversationId=saved.active;storeInvalid=!!saved.invalid;ensureThread();persistThreads();
     applyEngine(window.parent.GoldyMemoryJMHost?.getMode?.(window)||'autonomous');autoSpeak=readStored(session.uid,voiceKey(session.uid),'0')==='1'&&!!window.GoldyPrivateVoice?.hasConsent?.(window.GoldyAccount.state()?.uid);syncAutoSpeak();
-    input.value=loadDraft(session.uid);resize();activeThread()?.messages.forEach(m=>{if(m&&typeof m.text==='string')append(m.text,m.kind==='user'?'user':'',true)});window.GoldyGemInput?.setContext?.(session.uid,conversationId);window.GoldyGemInput?.renderCards?.();renderThreads();
+    input.value=loadDraft(session.uid);resize();activeThread()?.messages.forEach(m=>{if(m&&typeof m.text==='string')append(m.text,m.kind==='user'?'user':'',true)});chat.scrollTop=0;window.GoldyGemInput?.setContext?.(session.uid,conversationId);window.GoldyGemInput?.renderCards?.();renderThreads();
     notice.textContent=storeInvalid?t('历史数据格式待核对，未覆盖原件。','Saved history needs verification; originals not overwritten.'):verifiedCaps.has('text')?'':t('记忆接口尚未就绪','Memory interface not ready');
     syncOnboardCard();syncAuthStatus();update();
   },
@@ -300,7 +302,7 @@ function applyLanguage(value){
  Object.assign(stateNames,{chat:t('陪伴','Chat'),thinking:t('思考','Thinking'),work:t('工作','Working'),reminder:t('提醒','Reminder'),sleep:t('待机','Resting')});
  const labels=[['[data-greeting]','你好呀！我是 Gem。',"Hi, I’m Gem."],['[data-onboard-text]','如果需要更自由的写作与对话，可使用你已有的 Gemini 密钥。无需绑定也可以先使用 Gem 本地记忆功能。','Use your existing Gemini key for flexible writing and chat, or start with local Gem memory without linking.'],['[data-onboard-next]','下一步','Next'],['[data-onboard-skip]','暂不绑定','Not now'],['[data-onboard-auth]','打开密钥设置','Open key settings'],['[data-drawer-new]','新建','New'],['[data-history-search]','搜索对话','Search chats']];
  for(const [sel,zh,english] of labels){const el=q(sel);if(!el)continue;if(el.tagName==='INPUT')el.placeholder=t(zh,english);else el.textContent=t(zh,english)}
- input.placeholder=t('给 Gem 发消息…','Message Gem…');for(const [page,zh,english] of [['notes','记事','Notes'],['important','记忆','Memory'],['jm','Gem','Gem'],['home','我的','Me']]){const el=q('.gem-bottom-nav [data-memory-nav="'+page+'"] span');if(el)el.textContent=t(zh,english)}
+ for(const [page,zh,english] of [['notes','记事','Notes'],['important','记忆','Memory'],['jm','Gem','Gem'],['home','我的','Me']]){const el=q('.gem-bottom-nav [data-memory-nav="'+page+'"] span');if(el)el.textContent=t(zh,english)}
  syncEngine();renderThreads();syncOnboardCard();
 }
 q('[data-lang]')?.addEventListener('click',()=>applyLanguage(isZh()?'en':'zh'));

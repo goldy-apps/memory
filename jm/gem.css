@@ -699,3 +699,24 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 .gem-shell[data-app="memory-jm"] .gem-panel .gem-btn-gold{background:var(--jm-theme,#805216);color:#fff;border-color:var(--jm-edge,#d8c08a)}
 .gem-shell[data-app="memory-jm"] .gem-panel button[aria-pressed=true]{background:var(--jm-soft,#fff7df);color:var(--jm-theme,#805216)}
 .gem-shell[data-app="memory-jm"] .gem-composer .gem-btn:not(.gem-send):not(.gem-plus):not([aria-pressed=true]){color:var(--jm-theme,#805216)}
+
+/* Original approved full-size sky and exact winged egg artwork (no added glow or hue change). */
+.gem-shell[data-app="memory-jm"] .gem-cloud-bg{object-fit:fill;object-position:center top;inset:0;width:100%;height:100%}
+.gem-shell[data-app="memory-jm"] .gem-egg{width:min(136px,32vw);aspect-ratio:280/175;height:auto;max-height:none}
+.gem-shell[data-app="memory-jm"] .egg-hd-img,.gem-shell[data-app="memory-jm"] .jm-flight-egg{filter:none!important;box-shadow:none!important;object-fit:contain}
+.gem-shell[data-flight=true] .egg-hd-img{visibility:hidden}
+.gem-egg[data-motion=spin] .egg-hd-img{animation:gem0958-spin 1.15s ease-in-out}
+.gem-egg[data-motion=float] .egg-hd-img{animation:gem0958-float 1.8s ease-in-out 2}
+.gem-egg[data-motion=flap] .egg-hd-img{animation:gem-original-bitmap-flap .72s ease-in-out 3}
+.gem-egg[data-motion=fold] .egg-hd-img{animation:gem-original-bitmap-fold 2.4s ease-in-out}
+@keyframes gem-original-bitmap-flap{50%{transform:scaleX(.91) translateY(-2px)}}
+@keyframes gem-original-bitmap-fold{45%,55%{transform:scaleX(.76)}}
+.gem-shell[data-app="memory-jm"] .gem-top{flex:none;position:relative;background:transparent!important;padding-top:calc(10px + max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px)))}
+.gem-shell[data-app="memory-jm"] .gem-body{position:relative;min-height:0;flex:1 1 0;overflow:hidden}
+.gem-shell[data-app="memory-jm"] .gem-chat{position:relative;min-height:0;flex:1 1 0;padding-top:12px;scroll-padding-top:12px}
+.gem-shell[data-app="memory-jm"] .gem-bottom-nav{padding-bottom:max(7px,env(safe-area-inset-bottom,0px),var(--jm-parent-safe-bottom,0px))}
+@media(max-height:350px){.gem-shell[data-app="memory-jm"] .gem-top{padding-top:calc(4px + max(env(safe-area-inset-top,0px),var(--jm-parent-safe-top,0px)))}.gem-shell[data-app="memory-jm"] .gem-egg{width:min(76px,23vw)}.gem-shell[data-app="memory-jm"] .gem-chat{padding-top:6px}}
+@media(prefers-reduced-motion:reduce){.egg-hd-img{animation:none!important}}
+
+/* The dropdown starts after the real header (including a physical safe inset), not a hard-coded Y offset. */
+.gem-shell[data-app="memory-jm"] .gem-panel{top:calc(var(--gem-header-bottom,120px) + 4px);max-height:calc(100% - var(--gem-header-bottom,120px) - 12px)}
