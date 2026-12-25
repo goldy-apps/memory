@@ -498,35 +498,11 @@ body{
   pointer-events:none;user-select:none;
 }
 
-/* Hold-egg angel: independent gentle wing flutter + natural soft eyelid blink (face & egg stay crisp) */
+/* Exact intact original composite: separated right wing included detached face/hand pixels. */
 .gem-hold-layered{
   position:relative;aspect-ratio:3 / 4;
   width:min(90%,380px);height:auto;max-height:86%;
 }
-.cg-hold-wing-l{transform-origin:38% 24%;animation:hold-wing-flap-l 3.6s ease-in-out infinite}
-.cg-hold-wing-r{transform-origin:60% 24%;animation:hold-wing-flap-r 3.6s ease-in-out infinite}
-@keyframes hold-wing-flap-l{
-  0%,100%{transform:rotate(0deg) scaleX(1)}
-  50%{transform:rotate(-3.2deg) scaleX(.97)}
-}
-@keyframes hold-wing-flap-r{
-  0%,100%{transform:rotate(0deg) scaleX(1)}
-  50%{transform:rotate(3.2deg) scaleX(.97)}
-}
-.hold-blink{
-  position:absolute;width:4.0%;height:1.8%;border-radius:50%;
-  transform:translate(-50%,-50%) scaleY(0);
-  pointer-events:none;opacity:0;
-  transform-origin:center 22%;
-  box-shadow:inset 0 -1.3px 0 rgba(92,62,56,0.72);
-  animation:cg-eye-blink 4.6s ease-in-out infinite;
-}
-.hold-blink-l{left:47.0%;top:15.8%;background:rgb(236,198,178)}
-.hold-blink-r{left:53.6%;top:15.2%;background:rgb(232,194,174)}
-@media(prefers-reduced-motion:reduce){
-  .cg-hold-wing-l,.cg-hold-wing-r,.hold-blink{animation:none!important}
-}
-
 /* 200% enlarged HD egg in top bar & always-visible bottom menu bar */
 .gem-top{grid-template-columns:1fr minmax(92px,136px) 1fr}
 .gem-egg{width:min(136px,32vw);aspect-ratio:280/175}
@@ -563,7 +539,8 @@ body{
 .gem-shell[data-state=sleep] .nav-egg-hd{--egg-hue:300deg}
 .gem-shell[data-state=chat] .nav-egg-hd{--egg-hue:0deg}
 
-html,body{background:#7da6e8}
+html:root{background:url("./assets/cloud-bg.webp?v=20261224-2027") center top/100% 100% no-repeat fixed}
+body{background:transparent}
 .gem-shell{width:100%;height:100dvh;max-height:none;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
 .gem-cloud-bg{opacity:1!important;animation:none;z-index:0}
 .gem-top,.gem-bottom-nav,.gem-composer{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:0!important;box-shadow:none!important}
