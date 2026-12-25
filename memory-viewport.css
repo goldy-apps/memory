@@ -53,3 +53,20 @@ html:root[data-memory-gem-open="true"][data-memory-keyboard] body>.memory-jm-fra
   height:var(--memory-vv-height)!important;width:var(--memory-vv-width)!important;
 }
 html:root[data-memory-gem-open="true"] body>.memory-jm-frame[hidden]{display:none!important}
+
+/* My's root is the stationary scene canvas; only its content body scrolls, like English's inner scroller. */
+html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]),
+html:root[data-memory-gem-open="true"]{overflow:hidden;overscroll-behavior:none}
+html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]) body{
+ height:100%!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
+}
+html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]) body>header{
+ padding-top:max(env(safe-area-inset-top,0px),var(--memory-safe-top,0px));
+}
+/* The one host sky must not expose foreground contents of the page underneath Gem.
+   Keep its DOM, geometry, session and drafts intact; hiding the whole foreground
+   composition also prevents escaped child/iframe visibility and pointer hits. */
+html:root[data-memory-gem-open="true"] body[data-memory-page][data-goldy-common-shell]>:is(header,main,nav){
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+}

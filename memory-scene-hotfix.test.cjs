@@ -62,3 +62,14 @@ test('original hold angel whole artwork replaces broken right-wing fragments; no
 });
 
 test('Gem header measures border-box including inherited safe-area padding changes',()=>{assert.match(gem,/headerObserver\.observe\(topBar,\{box:'border-box'\}\)/);assert.match(gem,/MutationObserver\(measureGemHeader\)\.observe\(document\.documentElement/);assert.match(gcss,/padding-top:calc\(var\(--gem-header-bottom,120px\) \+ 12px\)/);assert.match(gcss,/\.gem-avatar-layer\{top:var\(--gem-header-bottom,120px\)/);});
+
+test('My background is locked to the root and only its body scrolls; hosted Gem uses one unobscured parent canvas',()=>{
+ const css=read('memory-viewport.css');
+ assert.match(css,/html:root\[data-memory-page="home"\]:not\(\[data-memory-gem-open="true"\]\),\s*html:root\[data-memory-gem-open="true"\]\{overflow:hidden/);
+ assert.match(css,/height:100%!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important/);
+ assert.match(css,/data-memory-gem-open="true"\] body\[data-memory-page\]\[data-goldy-common-shell\]>:is\(header,main,nav\)\{\s*opacity:0!important;visibility:hidden!important;pointer-events:none!important/);
+ assert.match(viewport,/setAttribute\('data-memory-parent-canvas','true'\)/);
+ assert.match(gcss,/html\[data-memory-parent-canvas="true"\] \.gem-shell\{background:transparent!important\}/);
+ assert.match(gcss,/html\[data-memory-parent-canvas="true"\] \.gem-cloud-bg\{visibility:hidden\}/);
+ assert.match(root,/document\.body\.scrollTop=0;window\.scrollTo\(0,0\)/);
+});
