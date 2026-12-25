@@ -19,22 +19,39 @@ html:root:is([data-memory-page="home"],[data-memory-gem-open="true"]) body{
   html:root:is([data-memory-page="home"],[data-memory-gem-open="true"]){position:static!important;color-scheme:light}
 }
 html:root:is([data-memory-page="home"],[data-memory-gem-open="true"]) body > #goldy-status-tint-source{display:none!important}
-html:root[data-memory-gem-open="true"] body{height:100vh!important;height:100dvh!important;overflow:hidden!important;overscroll-behavior:none}
+/* Gem reuses the same body-level GA-NAV as My. The top document, not
+   the iframe, owns the large standalone canvas and the tappable fixed nav. */
+html:root[data-memory-gem-open="true"]{
+ position:static!important;height:100%;min-height:100vh!important;min-height:100dvh!important;
+ overflow-x:clip!important;overflow-y:auto!important;overscroll-behavior:none;
+}
+html:root[data-memory-gem-open="true"] body{
+ display:block;position:relative!important;height:auto!important;
+ min-height:100vh!important;min-height:100dvh!important;overflow:visible!important;
+}
+html:root[data-memory-gem-open="true"][data-memory-standalone]:not([data-memory-keyboard]),
+html:root[data-memory-gem-open="true"][data-memory-standalone]:not([data-memory-keyboard]) body{min-height:100lvh!important}
+html:root[data-memory-gem-open="true"][data-memory-standalone]:not([data-memory-keyboard]) body::after{
+ content:"";position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);
+ pointer-events:none;z-index:0;background-image:url('/memory/jm/assets/goldy-background-500.webp?v=20261226-0720');
+ background-size:100vw auto;background-position:center bottom;background-repeat:no-repeat;
+ background-color:var(--memory-safari-tint,#FFF0CC);
+}
 html:root[data-memory-gem-open="true"] body>.memory-jm-frame{
-  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
-  max-width:none!important;max-height:none!important;background:transparent!important;display:block;
+ position:absolute!important;inset:0 0 auto!important;width:100%!important;height:100vh!important;height:100dvh!important;
+ max-width:none!important;max-height:none!important;background:transparent!important;display:block;z-index:499!important;
 }
 html:root[data-memory-gem-open="true"][data-memory-keyboard] body>.memory-jm-frame{
-  position:fixed!important;inset:auto!important;top:var(--memory-vv-top)!important;left:var(--memory-vv-left)!important;
-  height:var(--memory-vv-height)!important;width:var(--memory-vv-width)!important;
+ position:absolute!important;inset:auto!important;top:var(--memory-vv-top)!important;left:var(--memory-vv-left)!important;
+ height:var(--memory-vv-height)!important;width:var(--memory-vv-width)!important;
 }
+html:root[data-memory-gem-open="true"][data-memory-keyboard] body[data-goldy-chrome-follow]>#memory-nav[data-goldy-main-nav]{display:none!important}
 html:root[data-memory-gem-open="true"] body>.memory-jm-frame[hidden]{display:none!important}
 
 /* Like the verified English Me page: header and content are in the same
    foreground flow. Root owns the stationary background, body scrolls.
    There is no clipping boundary at the transparent header's bottom. */
-html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]),
-html:root[data-memory-gem-open="true"]{overflow:hidden;overscroll-behavior:none}
+html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]){overflow:hidden;overscroll-behavior:none}
 html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]) body{
  height:100%!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;
  overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
@@ -48,9 +65,8 @@ html:root[data-memory-page="home"]:not([data-memory-gem-open="true"]) body>heade
  position:relative;z-index:40;pointer-events:auto!important;
  padding-top:max(env(safe-area-inset-top,0px),var(--memory-safe-top,0px));
 }
-/* The one host sky must not expose foreground contents of the page underneath Gem.
-   Keep its DOM, geometry, session and drafts intact; hiding the whole foreground
-   composition also prevents escaped child/iframe visibility and pointer hits. */
-html:root[data-memory-gem-open="true"] body[data-memory-page][data-goldy-common-shell]>:is(header,main,nav){
- opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+/* Preserve the hidden page DOM/session/drafts without contributing foreground
+   flow height. The canonical nav is deliberately NOT hidden with that page. */
+html:root[data-memory-gem-open="true"] body[data-memory-page][data-goldy-common-shell]>:is(header,main){
+ display:none!important;pointer-events:none!important;
 }

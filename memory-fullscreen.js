@@ -3,6 +3,8 @@
  'use strict';
  function install(win){
   const doc=win.document,html=doc.documentElement,vv=win.visualViewport;
+  const syncMode=()=>html.toggleAttribute?.('data-memory-standalone',win.navigator?.standalone===true||win.matchMedia?.('(display-mode: standalone)')?.matches===true);
+  syncMode();win.addEventListener('pageshow',syncMode);
     // Same palette fallback as English Safari chrome; the image remains the actual canvas.
     const tints={classic:'#FFFFFF',gold:'#FFF0CC',pink:'#F8DEEA',purple:'#EDE2FA',blue:'#DCEBFC',green:'#E0F1E5',sapphire:'#D7E6FC'};
     let priorTint=null,lastTint=null;
