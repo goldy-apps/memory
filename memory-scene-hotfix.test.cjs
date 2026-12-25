@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
 const read=f=>fs.readFileSync(path.join(__dirname,f),'utf8'),hash=f=>crypto.createHash('sha256').update(fs.readFileSync(path.join(__dirname,f))).digest('hex');
-const root=read('index.html'),gem=read('jm/gem.js'),gemHtml=read('jm/index.html'),gcss=read('jm/gem.css'),mcss=read('memory-comprehensive.css'),home=read('memory-home.css'),shared=read('angel-home/shared-home.js'),media=read('angel-home/snapshot/wm-media.js'),dress=read('angel-home/snapshot/goldy-cal-dress.js'),sw=read('launch-sw.js'),viewport=read('memory-viewport.js');
+const root=read('index.html'),gem=read('jm/gem.js'),gemHtml=read('jm/index.html'),gcss=read('jm/gem.css'),mcss=read('memory-comprehensive.css'),home=read('memory-home.css'),fullscreen=read('memory-fullscreen.css'),fullscreenJS=read('memory-fullscreen.js'),shared=read('angel-home/shared-home.js'),media=read('angel-home/snapshot/wm-media.js'),dress=read('angel-home/snapshot/goldy-cal-dress.js'),sw=read('launch-sw.js'),viewport=read('memory-viewport.js');
 test('official English updated forest image exact SHA; stale Memory-only legacy no longer exists or referenced',()=>{
  assert.equal(hash('angel-home/assets/v39-scene-forest-stairs.webp'),'983e4c4348e10f52d011cfe51e024ca23009036351190e7ccddf742e889dd505');
  assert.equal(fs.existsSync(path.join(__dirname,'angel-home/assets/v39-scene-forest-stairs-legacy.webp')),false);
@@ -14,7 +14,7 @@ test('six scene thumbnails retain original filled square panels and forest previ
 });
 test('native PWA status metadata and actual artwork safe-area CSS are scoped to My/Gem',()=>{
  assert.match(root,/viewport-fit=cover/);assert.match(root,/apple-mobile-web-app-status-bar-style" content="black-translucent"/);
- assert.match(home,/html\[data-memory-page="home"\].*background-image:var\(--memory-scene-image/);
+ assert.match(fullscreen,/background-image:var\(--memory-scene-image/);assert.doesNotMatch(home,/background-image:var\(--memory-scene-image/);
  assert.match(mcss,/body\[data-memory-page="home"\].*#goldy-onboarding\.goldy-header-controls/);
  assert.match(viewport,/--jm-parent-safe-top/);assert.match(gcss,/max\(env\(safe-area-inset-top,0px\),var\(--jm-parent-safe-top,0px\)\)/);assert.match(root,/dataset\.memoryGemOpen='true'/);
 });
@@ -63,13 +63,13 @@ test('original hold angel whole artwork replaces broken right-wing fragments; no
 
 test('Gem header measures border-box including inherited safe-area padding changes',()=>{assert.match(gem,/headerObserver\.observe\(topBar,\{box:'border-box'\}\)/);assert.match(gem,/MutationObserver\(measureGemHeader\)\.observe\(document\.documentElement/);assert.match(gcss,/padding-top:calc\(var\(--gem-header-bottom,120px\) \+ 12px\)/);assert.match(gcss,/\.gem-avatar-layer\{top:var\(--gem-header-bottom,120px\)/);});
 
-test('My background is locked to the root and only its body scrolls; hosted Gem uses one unobscured parent canvas',()=>{
- const css=read('memory-viewport.css');
+test('My root and body are locked, only dedicated main scrolls; hosted Gem uses one unobscured parent canvas',()=>{
+ const css=fullscreen;
  assert.match(css,/html:root\[data-memory-page="home"\]:not\(\[data-memory-gem-open="true"\]\),\s*html:root\[data-memory-gem-open="true"\]\{overflow:hidden/);
- assert.match(css,/height:100%!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important/);
+ assert.match(css,/height:100%!important;min-height:0!important;overflow-x:hidden!important;overflow-y:hidden!important/);assert.match(css,/body>main\[data-memory-fullscreen-scroll\]\{[\s\S]*?overflow-x:hidden!important;overflow-y:auto!important/);
  assert.match(css,/data-memory-gem-open="true"\] body\[data-memory-page\]\[data-goldy-common-shell\]>:is\(header,main,nav\)\{\s*opacity:0!important;visibility:hidden!important;pointer-events:none!important/);
  assert.match(viewport,/setAttribute\('data-memory-parent-canvas','true'\)/);
  assert.match(gcss,/html\[data-memory-parent-canvas="true"\] \.gem-shell\{background:transparent!important\}/);
  assert.match(gcss,/html\[data-memory-parent-canvas="true"\] \.gem-cloud-bg\{visibility:hidden\}/);
- assert.match(root,/document\.body\.scrollTop=0;window\.scrollTo\(0,0\)/);
+ assert.match(root,/GoldyMemoryFullscreenResetScroll/);assert.match(fullscreenJS,/main\.scrollTop=0/);assert.match(fullscreenJS,/observer\.observe\(header,\{box:'border-box'\}\)/);
 });
