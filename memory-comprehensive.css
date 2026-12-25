@@ -47,6 +47,9 @@ body[data-memory-page=home] #memoryAngelContent{padding-bottom:calc(var(--goldy-
 .memory-theme-label{font-size:12px;text-align:center;font-weight:600}
 .memory-binding-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch}
 .memory-binding-actions button{min-width:0;white-space:normal;margin:0!important}
+/* About: three equal-width controls, one row, including diagnostic toggle. */
+.memory-binding-actions.memory-about-actions{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.memory-about-actions>button{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:8px 4px;line-height:1.25;overflow-wrap:anywhere}
 .memory-gemini-binding [hidden]{display:none!important}
 #memoryAngelContent .memory-privacy-content .gp-title .gp-back{display:none}
 

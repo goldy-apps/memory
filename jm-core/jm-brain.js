@@ -75,8 +75,8 @@
           reply.model = status.model;
           reply.isLLM = status.llmAvailable;
           reply.text = zh
-            ? '我是杰米。'
-            : 'I’m Jamie.';
+            ? '我是 Gem。'
+            : 'I’m Gem.';
           return finalize(reply, text, startedAt);
         }
 
