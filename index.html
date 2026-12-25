@@ -9,9 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="Goldy AI Memory">
 <meta name="application-name" content="Goldy AI Memory">
 <title>Goldy AI Memory</title><meta property="og:title" content="Goldy AI Memory">
-<link rel="icon" type="image/png" href="icons/memory-brand-20261220-1006-192.png?v=20261220-1502">
-<link rel="manifest" href="manifest.webmanifest?v=20261225-1328">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/memory-brand-20261220-1006-180.png?v=20261220-1502">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/memory-ai-20261225-1355-192.png">
+<meta property="og:image" content="https://goldy-apps.github.io/memory/icons/memory-ai-20261225-1355-512.png">
+<link rel="manifest" href="manifest.webmanifest?v=20261225-1355">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/memory-ai-20261225-1355-180.png">
 <link rel="stylesheet" href="memory.css?v=20261220-1502">
 <link rel="stylesheet" href="/english/shared/onboarding/20261215-1324/goldy-header.css">
 <link rel="stylesheet" href="/english/shared/onboarding/20261215-1324/goldy-first-guide.css">
@@ -22,9 +23,9 @@
 <link rel="stylesheet" href="/english/shared/onboarding/20261215-1324/goldy-account.css">
 <script defer src="./memory-account.js?v=20261224-2327"></script>
 <script defer src="/common-code/ai/current/goldy-gemini-auth.js?v=20261225-0031"></script>
-<script defer src="/english/shared/chrome/current/goldy-brand-registry.js?v=20261225-1328"></script><script defer src="/english/shared/chrome/current/goldy-header.js?goldy-rev=20261225-1328" data-website-home="1" data-version="20261225-1328" data-app="memory" data-inline-profile="1" data-app-launch="1"
-  data-brand="Goldy AI Memory" data-logo="icons/memory-brand-20261220-1006-180.png?v=20261220-1502" data-theme="gold" data-default-theme="gold" data-theme-key="goldy.memory.theme" data-guide-done-key="goldy.memory.first-guide"
-  data-language-key="goldy.notepad.lang" data-content-root="main" data-modal-targets="header,main,#memory-nav" data-local-notice-zh="登录使用统一 Goldy Account；备忘优先保存在本设备。" data-local-notice-en="Sign in with Goldy Account; notes remain on this device." data-install-name-zh="AI记忆" data-install-name-en="Goldy AI Memory" data-manifest-zh="/memory/manifest-zh.webmanifest?v=20261225-1328" data-manifest-en="/memory/manifest.webmanifest?v=20261225-1328"></script>
+<script defer src="/english/shared/chrome/current/goldy-brand-registry.js?v=20261225-1328"></script><script defer src="/english/shared/chrome/current/goldy-header.js?goldy-rev=20261225-1328" data-website-home="1" data-version="20261225-1355" data-app="memory" data-inline-profile="1" data-app-launch="1"
+  data-brand="Goldy AI Memory" data-logo="icons/memory-ai-20261225-1355-180.png" data-theme="gold" data-default-theme="gold" data-theme-key="goldy.memory.theme" data-guide-done-key="goldy.memory.first-guide"
+  data-language-key="goldy.notepad.lang" data-content-root="main" data-modal-targets="header,main,#memory-nav" data-local-notice-zh="登录使用统一 Goldy Account；备忘优先保存在本设备。" data-local-notice-en="Sign in with Goldy Account; notes remain on this device." data-install-name-zh="AI记忆" data-install-name-en="Goldy AI Memory" data-manifest-zh="/memory/manifest-zh.webmanifest?v=20261225-1355" data-manifest-en="/memory/manifest.webmanifest?v=20261225-1355"></script>
 <script>
 /* Memory-only presentation adapter for the shared header: verified-account title, no auth changes. */
 document.addEventListener('DOMContentLoaded',()=>{
@@ -158,7 +159,7 @@ body:not([data-goldy-active-theme=pink]) #memoryTimeTabs .mt-tab:not([aria-press
 #editorPanel .mt-feedback[data-error=true]{color:#aa424d}
 #editorPanel .mt-feedback:not(:empty){animation:mt-feedback-pop .2s ease-out}
 @keyframes mt-feedback-pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
-</style><link rel="stylesheet" href="memory-recall.css?v=20261224-2327"><script>if('serviceWorker' in navigator){let memorySW,lastSWCheck=0;const checkMemorySW=()=>{if(document.hidden||Date.now()-lastSWCheck<60000)return;lastSWCheck=Date.now();if(memorySW)void memorySW.update().catch(()=>{});else navigator.serviceWorker.register('./launch-sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{memorySW=r}).catch(()=>{})};window.addEventListener('load',checkMemorySW);window.addEventListener('pageshow',checkMemorySW);document.addEventListener('visibilitychange',checkMemorySW)}</script><style>.memory-recall-attachments{display:flex;flex:none;gap:4px;overflow-x:auto;max-width:100%;white-space:nowrap;touch-action:pan-x}.memory-recall-attachments button{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}.memory-editor-attachments,#memory-note-attachments{overflow-wrap:anywhere}</style><style>.memory-filter-tabs{display:flex;gap:4px;margin-top:4px;width:100%}.memory-filter-tabs button{flex:1;min-width:0;height:27px;min-height:27px;padding:0 2px;line-height:1.2;border-radius:6px;font-size:12px}.memory-filter-tabs button[aria-pressed=true]{background:var(--ga-selected,var(--gh-selected,#f2d5e4));font-weight:600}.memory-doc-actions button{flex:1;max-width:72px;min-height:27px}.memory-jm-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483001;background:#7da6e8}.memory-jm-frame[hidden]{display:none}</style><link rel="stylesheet" href="memory-viewport.css?v=20261225-1328"><link rel="stylesheet" href="memory-fullscreen.css?v=20261225-1328"><script defer src="memory-viewport.js?v=20261225-1300"></script><script defer src="memory-fullscreen.js?v=20261225-1300"></script><link rel="stylesheet" href="./memory-comprehensive.css?v=20261225-1328"></head>
+</style><link rel="stylesheet" href="memory-recall.css?v=20261224-2327"><script>if('serviceWorker' in navigator){let memorySW,lastSWCheck=0;const checkMemorySW=()=>{if(document.hidden||Date.now()-lastSWCheck<60000)return;lastSWCheck=Date.now();if(memorySW)void memorySW.update().catch(()=>{});else navigator.serviceWorker.register('./launch-sw.js',{scope:'./',updateViaCache:'none'}).then(r=>{memorySW=r}).catch(()=>{})};window.addEventListener('load',checkMemorySW);window.addEventListener('pageshow',checkMemorySW);document.addEventListener('visibilitychange',checkMemorySW)}</script><style>.memory-recall-attachments{display:flex;flex:none;gap:4px;overflow-x:auto;max-width:100%;white-space:nowrap;touch-action:pan-x}.memory-recall-attachments button{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}.memory-editor-attachments,#memory-note-attachments{overflow-wrap:anywhere}</style><style>.memory-filter-tabs{display:flex;gap:4px;margin-top:4px;width:100%}.memory-filter-tabs button{flex:1;min-width:0;height:27px;min-height:27px;padding:0 2px;line-height:1.2;border-radius:6px;font-size:12px}.memory-filter-tabs button[aria-pressed=true]{background:var(--ga-selected,var(--gh-selected,#f2d5e4));font-weight:600}.memory-doc-actions button{flex:1;max-width:72px;min-height:27px}.memory-jm-frame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483001;background:#7da6e8}.memory-jm-frame[hidden]{display:none}</style><link rel="stylesheet" href="memory-viewport.css?v=20261225-1328"><link rel="stylesheet" href="memory-fullscreen.css?v=20261225-1355"><script defer src="memory-viewport.js?v=20261225-1300"></script><script defer src="memory-fullscreen.js?v=20261225-1355"></script><link rel="stylesheet" href="./memory-comprehensive.css?v=20261225-1328"></head>
 <body data-goldy-chrome-follow data-goldy-common-shell data-memory-page="present" data-goldy-active-theme="gold" data-title-zh="AI记忆" data-title-en="Goldy AI Memory">
 <header><div data-goldy-header-anchor></div></header>
 <main data-memory-fullscreen-scroll>
@@ -408,12 +409,12 @@ function abortSession(){if(replicaBusy)replicaBusy.controller.abort();if(session
 async function persistReplica(next,ctx=session,cursor=undefined,run=null,extraSignal=null){assertSession(ctx,false);if(run)assertBackupRun(run);const previous=localRevision;const result=await GoldyMemoryStore.commit(ctx.owner,previous,next,cursor,run?AbortSignal.any([ctx.signal,run.controller.signal]):extraSignal?AbortSignal.any([ctx.signal,extraSignal]):ctx.signal);assertSession(ctx,false);localRevision=result.rev;notes=result.notes}
 async function reloadOwner(ctx){try{assertSession(ctx,false);const result=await GoldyMemoryStore.openOwner(ctx.owner,()=>readLegacy(ctx.owner),ctx.signal);assertSession(ctx,false);if(result.rev>=localRevision){localRevision=result.rev;notes=result.notes;refresh()}}catch{}}
 function draftKey(owner){return 'goldy.memory.unsaved.v1.'+encodeURIComponent(owner||'guest')}
-function captureDraft(owner){if(owner===undefined||draftHydrating||!session?.ready||session.owner!==owner||session.signal.aborted)return;
+function captureDraft(owner){if(owner===undefined||draftHydrating||!session?.ready||session.owner!==owner||session.signal.aborted)return false;
  const ed=docScreen?.querySelector('.memory-doc-editor');const d={text:$('noteInput').value,editingId,draftRemark,draftReminder,draftCat,due:due.value,dueTime:dueTime.value,identity:cloudDraftIdentity,inCloud:typeof memorySource!=='undefined'&&memorySource==='Cloud',attachments:noteAttachments,document:ed?{title:docScreen.querySelector('.memory-doc-title')?.value,html:ed.innerHTML,identity:docDraft?.identity,existingId:docDraft?.existingId||null,attachments:docDraft?.attachments||[],inCloud:docDraft?.inCloud===true}:null};
- drafts.set(owner,d);try{if(d.text||d.document||d.draftReminder||d.draftRemark||d.attachments?.length)localStorage.setItem(draftKey(owner),JSON.stringify(d));else localStorage.removeItem(draftKey(owner))}catch{say('草稿无法持久保存，请先保存记录。','Draft storage unavailable; save your note first.')}
+ drafts.set(owner,d);try{if(d.text||d.document||d.draftReminder||d.draftRemark||d.attachments?.length)localStorage.setItem(draftKey(owner),JSON.stringify(d));else localStorage.removeItem(draftKey(owner));return true}catch{say('草稿无法持久保存，请先保存记录。','Draft storage unavailable; save your note first.');return false}
 }
 function restoreDraft(owner){let d=drafts.get(owner);if(!d)try{d=JSON.parse(localStorage.getItem(draftKey(owner))||'null')}catch{}if(!d)return;drafts.set(owner,d);$('noteInput').value=d.text||'';editingId=d.editingId||null;draftRemark=d.draftRemark||'';draftReminder=d.draftReminder||null;draftCat=d.draftCat||null;due.value=d.due||'';dueTime.value=d.dueTime||'';cloudDraftIdentity=d.identity||null;noteAttachments=d.attachments||[];if(typeof memorySource!=='undefined'&&(d.text||d.document))memorySource=d.inCloud||d.document?.inCloud?'Cloud':'Local';syncEditor()}
-function saveDraftNow(){if(!draftHydrating&&session?.ready&&!session.signal.aborted&&session.owner===storeOwner)captureDraft(storeOwner)}
+function saveDraftNow(){if(!draftHydrating&&session?.ready&&!session.signal.aborted&&session.owner===storeOwner)return captureDraft(storeOwner);return false}
 function restoreDocumentDraft(owner){const d=drafts.get(owner)?.document;if(!d)return;const existing=d.existingId?notes.find(n=>n.id===d.existingId&&!n._deleted):notes.find(n=>n.id===d.identity?.id&&!n._deleted);if(d.existingId&&!existing){say('原文档已变更，恢复为新草稿。','Original document no longer available; recovered as new draft.')}openMemoryDocument(existing||undefined,d)}
 async function switchOwner(){const o=currentMemoryOwner(),ready=window.GoldyAccount?.diagnostics?.().ready===true;
  if(!o&&!ready)return; // auth restoration/network error is NOT sign-out
@@ -583,7 +584,7 @@ function closeJM(){window.GoldyMemoryViewportFocus?.(false);jmController?.abort(
 function openJM(){
  if(jmFrame)return;
  try{assertSession(session,false)}catch{alert(L('账号或本地记忆正在恢复，请稍后再试。','Account or local memory is restoring. Try again.'));return}
- saveDraftNow();window.GoldyMemoryFullscreenResetScroll?.();jmSession=session;jmController=new AbortController();const frame=node('iframe','memory-jm-frame');frame.title='Gem';frame.allow='microphone; camera';frame.src='./jm/index.html?v=20261225-1328';jmFrame=frame;document.documentElement.dataset.memoryGemOpen='true';document.body.append(frame);
+ saveDraftNow();window.GoldyMemoryFullscreenResetScroll?.();jmSession=session;jmController=new AbortController();const frame=node('iframe','memory-jm-frame');frame.title='Gem';frame.allow='microphone; camera';frame.src='./jm/index.html?v=20261225-1355';jmFrame=frame;document.documentElement.dataset.memoryGemOpen='true';document.body.append(frame);
  frame.onload=()=>{if(jmFrame!==frame||jmSession!==session)return;try{syncJMTheme();window.GoldyMemoryViewportFocus?.(false);frame.contentWindow.GoldyGem.setLanguage?.(lang);frame.contentWindow.GoldyGem.bindProvider({send:jmSend},{uid:session.owner||'guest',version:session.version},['text'])}catch{closeJM();alert(L('Gem 未加载，请刷新后重试。','Gem not loaded. Refresh and try again.'))}};
 }
 window.GoldyMemoryJMHost=Object.freeze({
@@ -752,7 +753,7 @@ function renderJMModeChoice(host){
  choice.onchange=()=>{if(!setJMMode(choice.value))choice.value=getJMMode()};
  host.append(node('p','mt-meta',L('仅在您主动选择 Gemini 时使用已绑定密钥和 Google 项目额度。切回 Gem 不需要解绑。','Only your explicit Gemini choice uses the bound key and Google project quota. Switching back to Gem does not unbind the key.')));
 }
-const MEMORY_RELEASE='20261225-1328';
+const MEMORY_RELEASE='20261225-1355';
 const APPLE_SHARE_PATH='<path d="M12 15V3m-4 4 4-4 4 4M8 10H5v11h14V10h-3"/>';
 function memoryShareIcon(b){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.innerHTML=APPLE_SHARE_PATH;b.prepend(svg);return b}
 /* Manual installation is the already integrated, canonical Goldy onboarding wizard. */
@@ -782,7 +783,29 @@ function renderFullscreenDiagnostics(host){
  btn(controls,L('重新读取','Refresh readings'),refresh);btn(controls,L('复制诊断','Copy diagnostics'),async()=>{try{await navigator.clipboard.writeText(report.textContent);status.textContent=L('诊断已复制','Diagnostics copied')}catch{try{const range=document.createRange();range.selectNodeContents(report);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range)}catch{}status.textContent=L('请手动长按复制上方文字','Please copy the text above manually')}});
  panel.append(note,report,controls,status);host.append(panel)
 }
-function renderAboutLocal(host){host.append(node('strong','',L('AI记忆','Goldy AI Memory')),node('p','',L('记录生活、整理记忆、待办和提醒。','Capture notes, memories, tasks and reminders.')),node('p','mt-meta',L('当前版本：','Current version: ')+MEMORY_RELEASE));const status=settingStatus(host),actions=node('div','memory-binding-actions');host.append(actions);const update=btn(actions,L('立即更新','Update now'),()=>{saveDraftNow();location.reload()});update.disabled=true;btn(actions,L('检查更新','Check updates'),async()=>{update.disabled=true;status.textContent=L('正在检查…','Checking…');try{const res=await fetch(new URL('index.html?release-check='+Date.now(),location.href),{cache:'no-store'});if(!res.ok)throw Error('unavailable');const doc=new DOMParser().parseFromString(await res.text(),'text/html'),version=doc.querySelector('script[data-app="memory"][data-version]')?.dataset.version;if(!/^\d{8}-\d{4}$/.test(version||''))throw Error('missing version');status.textContent=L('线上版本：','Online version: ')+version+(version===MEMORY_RELEASE?L('（已是最新）',' (up to date)'):version>MEMORY_RELEASE?L('（有新版本）',' (update available)'):L('（线上版本较旧）',' (online version is older)'));update.disabled=version<=MEMORY_RELEASE}catch{status.textContent=L('无法确认线上版本，请稍后重试。','Could not verify online version. Try again.')}});renderFullscreenDiagnostics(host)}
+function memoryFreshUpdateUrl(base,now){const u=new URL('index.html',base);u.searchParams.set('release-check',String(now));return u}
+function memoryCanApplyUpdate(){return !cloudMemorySaving&&!replicaBusy&&!cloudPending.size&&!docScreen&&session?.ready&&!session.signal.aborted&&session.owner===storeOwner}
+function renderAboutLocal(host){
+ host.append(node('strong','',L('AI记忆','Goldy AI Memory')),node('p','',L('记录生活、整理记忆、待办和提醒。','Capture notes, memories, tasks and reminders.')),node('p','mt-meta',L('当前版本：','Current version: ')+MEMORY_RELEASE));
+ const status=settingStatus(host),actions=node('div','memory-binding-actions');host.append(actions);let onlineVersion=null,checking=false;
+ const update=btn(actions,L('立即更新','Update now'),()=>{
+  if(!onlineVersion||onlineVersion<=MEMORY_RELEASE)return;
+  if(!memoryCanApplyUpdate()||!saveDraftNow()){status.textContent=L('请先完成正在进行的编辑或同步并确认草稿已保存，再更新。','Finish editing or syncing and confirm the draft is saved before updating.');return}
+  // This is an explicit user action. The unique query bypasses every released Memory SW navigation allowlist.
+  location.replace(memoryFreshUpdateUrl(location.href,Date.now()).href)
+ });
+ update.disabled=true;
+ async function checkUpdate(){
+  if(checking)return;checking=true;onlineVersion=null;update.disabled=true;status.textContent=L('正在检查…','Checking…');
+  try{const res=await fetch(memoryFreshUpdateUrl(location.href,Date.now()),{cache:'no-store'});if(!res.ok)throw Error('unavailable');
+   const doc=new DOMParser().parseFromString(await res.text(),'text/html'),version=doc.querySelector('script[data-app="memory"][data-version]')?.dataset.version;
+   if(!/^\d{8}-\d{4}$/.test(version||''))throw Error('missing version');onlineVersion=version;
+   status.textContent=L('线上版本：','Online version: ')+version+(version===MEMORY_RELEASE?L('（已是最新）',' (up to date)'):version>MEMORY_RELEASE?L('（有新版本）',' (update available)'):L('（线上版本较旧）',' (online version is older)'));update.disabled=version<=MEMORY_RELEASE;
+  }catch{status.textContent=L('无法确认线上版本，请稍后重试。','Could not verify online version. Try again.')}finally{checking=false}
+ }
+ btn(actions,L('检查更新','Check updates'),checkUpdate);
+ renderFullscreenDiagnostics(host)
+}
 function renderContactLocal(host){const email='goldyyangapps@gmail.com';host.append(node('p','',L('意见建议及问题反馈','Suggestions and issue feedback')),node('p','',email));const msg=settingStatus(host);btn(host,L('复制联系邮箱','Copy email address'),async()=>{try{await navigator.clipboard.writeText(email);msg.textContent=L('已复制邮箱','Email copied')}catch{msg.textContent=email}})}
 function renderRightsLocal(host){host.append(node('strong','',L('AI记忆 · 知识产权','Goldy AI Memory · Intellectual property')),node('p','',L('请尊重他人的版权和隐私，仅上传您有权使用的内容。','Respect copyright and privacy. Upload only content you have permission to use.')),node('p','mt-meta',L('完整版权声明和第三方许可清单待官方核对后在此显示。','Full copyright notice and third-party licenses will appear here after official verification.')));renderContactLocal(host)}
 function pairSettingsButtons(host,pairs){for(const pair of pairs){const buttons=pair.map(labels=>Array.from(host.children).find(b=>b.tagName==='BUTTON'&&labels.includes(b.textContent)));if(buttons.some(b=>!b))continue;const row=node('div','memory-binding-actions');host.insertBefore(row,buttons[0]);row.append(...buttons)}}
