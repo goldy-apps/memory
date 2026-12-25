@@ -300,7 +300,7 @@ q('[data-auto-speak]')?.addEventListener('click',()=>{if(autoSpeak){autoSpeak=fa
 function applyLanguage(value){
  const en=value==='en'||String(value).startsWith('en-');document.documentElement.lang=en?'en':'zh-CN';
  Object.assign(stateNames,{chat:t('陪伴','Chat'),thinking:t('思考','Thinking'),work:t('工作','Working'),reminder:t('提醒','Reminder'),sleep:t('待机','Resting')});
- const labels=[['[data-greeting]','你好呀！我是 Gem。',"Hi, I’m Gem."],['[data-onboard-text]','如果需要更自由的写作与对话，可使用你已有的 Gemini 密钥。无需绑定也可以先使用 Gem 本地记忆功能。','Use your existing Gemini key for flexible writing and chat, or start with local Gem memory without linking.'],['[data-onboard-next]','下一步','Next'],['[data-onboard-skip]','暂不绑定','Not now'],['[data-onboard-auth]','打开密钥设置','Open key settings'],['[data-drawer-new]','新建','New'],['[data-history-search]','搜索对话','Search chats']];
+ const labels=[['[data-greeting]','你好呀！今天想聊些什么？',"Hi! What would you like to talk about?"],['[data-onboard-text]','如果需要更自由的写作与对话，可使用你已有的 Gemini 密钥。无需绑定也可以先使用 Gem 本地记忆功能。','Use your existing Gemini key for flexible writing and chat, or start with local Gem memory without linking.'],['[data-onboard-next]','下一步','Next'],['[data-onboard-skip]','暂不绑定','Not now'],['[data-onboard-auth]','打开密钥设置','Open key settings'],['[data-drawer-new]','新建','New'],['[data-history-search]','搜索对话','Search chats']];
  for(const [sel,zh,english] of labels){const el=q(sel);if(!el)continue;if(el.tagName==='INPUT')el.placeholder=t(zh,english);else el.textContent=t(zh,english)}
  for(const [page,zh,english] of [['notes','记事','Notes'],['important','记忆','Memory'],['jm','Gem','Gem'],['home','我的','Me']]){const el=q('.gem-bottom-nav [data-memory-nav="'+page+'"] span');if(el)el.textContent=t(zh,english)}
  syncEngine();renderThreads();syncOnboardCard();
