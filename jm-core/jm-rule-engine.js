@@ -143,6 +143,7 @@
     if (/^(?:请)?(?:帮我|替我)?\s*(?:检查错误|校验|check error|validate|review)/i.test(s)) return result('check_errors',.84);
     if (/^(?:请)?(?:帮我|替我)?\s*(?:查找|查询|搜索|找一下|看看我之前|历史记忆|有什么记事|search|find note|query memory|show my notes|what did i save)/i.test(s)) return result('query_history');
     if (/(你是谁|什么模型|哪个ai|用的什么引擎|who are you|what model|which engine)/i.test(s)) return result('identity',.95);
+    if (/^(?:(?:你好(?:呀|啊)?|hi|hello)[，, ]+)?(?:你叫什么(?:名字)?|你的名字是什么|你是\s*Gem\s*还是\s*Gemini|你是\s*Gemini\s*还是\s*Gem|are you gem or gemini|are you gemini or gem|what(?:'|’)?s your name|what is your name|what should (?:i|we) call you)[。！？!?.,，\s]*$/i.test(s)) return result('identity',.95);
     if (/^(?:你好|嗨|哈喽|早上好|下午好|晚上好|hello\b|hi\b|hey\b|good morning|good evening)/i.test(s)) return result('greeting',.95);
     return result('general_qa',.45);
   }
