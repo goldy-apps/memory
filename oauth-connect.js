@@ -13,7 +13,7 @@
  function confirm(){
   const user=window.GoldyAccount.state();
   if(!user?.emailVerified){show('account');return}
-  box.replaceChildren(node('p','','允许 ChatGPT 通过 Goldy Apps 访问您的魔法记忆便签、文档及提醒记录。授权不等于访问您的全部 Google Drive。'));
+  box.replaceChildren(node('p','','允许 ChatGPT 通过 Goldy Apps 访问您的 AI记忆便签、文档及提醒记录。授权不等于访问您的全部 Google Drive。'));
   let sending=false;
   const approve=link('确认授权',async()=>{
    if(sending)return;sending=true;approve.disabled=true;

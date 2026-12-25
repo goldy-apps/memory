@@ -5,7 +5,7 @@
   --memory-safe-top:env(safe-area-inset-top,0px);--memory-safe-bottom:env(safe-area-inset-bottom,0px);
 }
 @supports(height:100dvh){:root{--memory-vv-height:100dvh;--memory-guide-inset:clamp(12px,8dvh,64px)}}
-body[data-goldy-header-app="memory"][data-goldy-guide-owner="english"] #goldy-coachmark:is([data-stage="language"][data-mkt-visual="first"],[data-stage="guide"][data-step="1"]):not([data-inline-profile]){
+body[data-goldy-header-app="memory"][data-goldy-guide-owner="english"] #goldy-coachmark:is([data-stage="language"][data-mkt-visual="first"]):not([data-inline-profile]){
   --memory-guide-top:max(var(--memory-guide-inset),calc(env(safe-area-inset-top,0px) + 8px));
   position:fixed!important;
   top:calc(var(--memory-vv-top) + var(--memory-guide-top))!important;
