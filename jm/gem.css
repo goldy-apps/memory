@@ -710,3 +710,9 @@ html[data-gem-keyboard] .gem-shell[data-app="memory-jm"] .gem-composer{margin-bo
 .gem-shell[data-app="memory-jm"] .gem-top,
 .gem-shell[data-app="memory-jm"] .gem-top :is(.gem-tools,.gem-btn,.gem-identity){background:transparent!important;background-image:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important}
 .gem-shell[data-app="memory-jm"] .gem-top::before,.gem-shell[data-app="memory-jm"] .gem-top::after,.gem-shell[data-app="memory-jm"] .gem-tools::before,.gem-shell[data-app="memory-jm"] .gem-tools::after{content:none!important;display:none!important}
+
+/* Hosted Memory Gem uses the host's single stationary original-sky canvas.
+   Direct standalone Gem retains its own original sky and all foreground art. */
+html[data-memory-parent-canvas="true"],html[data-memory-parent-canvas="true"] body,
+html[data-memory-parent-canvas="true"] .gem-shell{background:transparent!important}
+html[data-memory-parent-canvas="true"] .gem-cloud-bg{visibility:hidden}
