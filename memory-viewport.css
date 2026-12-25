@@ -33,3 +33,11 @@ body>.memory-jm-frame[hidden]{display:none}
 html[data-memory-gem-open="true"]{background: url('/memory/jm/assets/cloud-bg.webp?v=20261224-2027') center top/100% 100% no-repeat fixed!important;}
 html[data-memory-gem-open="true"] body{background:transparent!important;}
 body>.memory-jm-frame{background:transparent!important}
+
+/* Keep the actual artwork on the entire layout viewport, not the smaller visual viewport.
+   Safe-area insets affect controls, never the background. Only keyboard resizes the frame. */
+html[data-memory-page="home"],html[data-memory-gem-open="true"]{min-height:100%;background-attachment:fixed!important;background-size:100% 100%!important}
+html:not([data-memory-keyboard]) body>.memory-jm-frame{position:fixed!important;inset:0!important;width:100%!important;height:100vh!important;height:100dvh!important}
+html[data-memory-keyboard] body>.memory-jm-frame{position:fixed!important}
+html[data-memory-gem-open="true"]{background-image:url('/memory/jm/assets/cloud-bg.webp?v=20261224-2027')!important}
+html[data-memory-page="home"]:not([data-memory-gem-open]) body{background:transparent!important}
