@@ -1,0 +1,69 @@
+/* Compact Memory account/settings based on approved AI English layout. Existing Memory functions and theme remain unchanged. */
+
+#memory-preferences{--mp-ink:var(--ga-ink,var(--gh-ink,#805b21));--mp-soft:var(--ga-soft,var(--gh-soft,#fff7df));--mp-edge:var(--ga-edge,var(--gh-border,#d8c08a));--mp-selected:var(--ga-selected,var(--gh-selected,#ecd29a));--mp-page:var(--goldy-page-bg,#fffdf8);position:fixed!important;inset:0!important;margin:0 auto!important;width:100%!important;max-width:520px!important;height:100dvh!important;max-height:100dvh!important;padding:0!important;border:0!important;border-radius:0!important;overflow:auto!important;overscroll-behavior:contain;transform:none!important;background:var(--mp-page)!important;color:var(--mp-ink)!important;text-align:left}
+#memory-preferences *{box-sizing:border-box}
+#memory-preferences::backdrop{background:color-mix(in srgb,var(--mp-ink) 30%,transparent);backdrop-filter:blur(6px)}
+#memory-preferences .mp-view{min-height:100%;padding:calc(14px + env(safe-area-inset-top)) 15px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(150deg,var(--mp-soft),var(--mp-page) 38%,var(--mp-page));font:16px/1.45 -apple-system,"PingFang SC",sans-serif;color:var(--mp-ink);overflow-wrap:anywhere}
+#memory-preferences .mp-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 3px 4px;min-height:52px}
+#memory-preferences .mp-header small{font-size:11px;font-weight:600;letter-spacing:2px;color:var(--mp-ink)}
+#memory-preferences h1,#memory-preferences h2,#memory-preferences h3,#memory-preferences p{margin:0;color:inherit}
+#memory-preferences h1{font-size:26px;line-height:1.32;margin:0}
+#memory-preferences h2,#memory-preferences h3{font-size:17px;line-height:1.3}
+#memory-preferences button,#memory-preferences input,#memory-preferences select{font:inherit;color:inherit;min-width:0;accent-color:var(--mp-ink)}
+#memory-preferences button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--mp-edge);border-radius:12px;background:var(--mp-page);color:var(--mp-ink);padding:8px 10px;font-size:14px;line-height:1.3;cursor:pointer}
+#memory-preferences button[aria-pressed=true]{background:var(--mp-selected);border-color:var(--mp-ink);font-weight:600}
+#memory-preferences button:disabled{opacity:.6;cursor:default}
+#memory-preferences .mp-close{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--mp-page);font-size:22px;line-height:1;padding:0}
+#memory-preferences .mp-panel{display:block;margin-top:11px;padding:13px 14px;border-radius:20px;background:color-mix(in srgb,var(--mp-page) 35%,white);box-shadow:0 4px 16px color-mix(in srgb,var(--mp-ink) 5%,transparent);border:1px solid color-mix(in srgb,var(--mp-edge) 40%,white)}
+#memory-preferences .mp-profile{display:flex;align-items:center;gap:12px;min-height:106px;padding:13px 15px;position:relative;overflow:hidden;background:linear-gradient(130deg,var(--mp-page),var(--mp-soft),color-mix(in srgb,var(--mp-selected) 62%,var(--mp-page)))}
+#memory-preferences .mp-profile:after{content:"✦";position:absolute;right:9px;top:-30px;font-size:112px;color:color-mix(in srgb,var(--mp-page) 45%,transparent);pointer-events:none}
+#memory-preferences .mp-avatar{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:linear-gradient(150deg,var(--mp-ink),color-mix(in srgb,var(--mp-ink) 82%,var(--mp-soft)));border:3px solid white;box-shadow:0 3px 8px color-mix(in srgb,var(--mp-ink) 20%,transparent);font:italic 28px Georgia;color:white;flex:none;position:relative;z-index:1}
+#memory-preferences .mp-person{flex:1;min-width:0;position:relative;z-index:1}
+#memory-preferences .mp-person h2{font-size:20px;line-height:1.22}
+#memory-preferences .mp-note{font-size:12px;line-height:1.45;color:var(--mp-ink);margin:4px 0}
+#memory-preferences .mp-verified{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;line-height:1.2;color:var(--mp-ink);background:var(--mp-soft);border-radius:20px;padding:4px 8px}
+#memory-preferences .mp-icon{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#memory-preferences .mp-verified .mp-icon{width:13px;height:13px}
+#memory-preferences .mp-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+#memory-preferences .mp-heading h2{display:flex;align-items:center;gap:7px;font-size:17px}
+#memory-preferences .mp-item{display:flex;align-items:center;gap:10px;padding:9px 0;min-height:60px}
+#memory-preferences .mp-symbol{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--mp-soft);color:var(--mp-ink);flex:none}
+#memory-preferences .mp-info{flex:1;min-width:0}
+#memory-preferences .mp-info h3{font-size:14.5px;line-height:1.35;font-weight:600}
+#memory-preferences .mp-sub{font-size:12px;line-height:1.4;color:var(--mp-ink);margin-top:3px}
+#memory-preferences .mp-status{font-size:12px;color:var(--mp-ink);font-weight:600;text-align:right;max-width:40%;overflow-wrap:anywhere}
+#memory-preferences .mp-manage{flex:none;max-width:40%;background:var(--mp-soft);font-size:12px;font-weight:600;min-height:44px}
+#memory-preferences .mp-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:stretch;margin-top:11px}
+#memory-preferences .mp-primary{background:var(--mp-ink);color:white;border-color:var(--mp-ink);font-size:13px;font-weight:600}
+#memory-preferences .mp-download{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;width:100%;padding:8px 5px;margin:0;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+#memory-preferences .mp-download .mp-icon{width:18px;height:18px}
+#memory-preferences .mp-logout{padding:0;margin:0;border:0;background:none;box-shadow:none;min-height:0}
+#memory-preferences .mp-logout>h3,#memory-preferences .mp-logout>p.mkt-description{display:none!important}
+#memory-preferences .mp-logout .mkt-secondary{display:block;width:100%;min-height:44px;margin:0;padding:10px;background:var(--mp-page);border:1px solid var(--mp-edge);border-radius:12px;font-size:14px;font-weight:600;color:var(--mp-ink)}
+#memory-preferences .mp-logout .mkt-status-msg:empty,#memory-preferences .mp-key-host:empty,#memory-preferences .mp-result:empty{display:none}
+#memory-preferences .mp-key-host iframe{width:100%;box-sizing:border-box;height:540px;border:0;background:var(--mp-page);border-radius:12px}
+#memory-preferences .mp-signin{display:block;margin-top:11px;padding:18px 14px;border:1px solid var(--mp-edge);border-radius:20px;background:var(--mp-page)}
+#memory-preferences .mp-signin label{display:block;margin:5px 0}
+#memory-preferences .mp-signin input:not([type=checkbox]){display:block;width:100%;min-height:44px;padding:10px;border:1px solid var(--mp-edge);border-radius:9px;background:var(--mp-page)}
+#memory-preferences .mp-signin .mkt-primary{width:100%;background:var(--mp-ink);color:white;margin-top:8px}
+#memory-preferences .mp-signin .mkt-links{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:9px}
+#memory-preferences .mp-themes{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px;margin-top:7px}
+#memory-preferences .mp-swatch{width:44px;min-height:44px;height:44px;border-radius:50%;border:3px solid white;padding:0;font-size:15px;color:white}
+#memory-preferences .mp-swatch[aria-pressed=true]{outline:2px solid var(--mp-ink);border-color:white}
+#memory-preferences .mp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:7px}
+#memory-preferences .mp-links{display:flex;flex-direction:column}
+#memory-preferences .mp-route{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:6px 0;color:var(--mp-ink);border:0;border-bottom:1px solid color-mix(in srgb,var(--mp-edge) 40%,white);border-radius:0;background:transparent;text-align:left;width:100%}
+#memory-preferences .mp-route:last-child{border:0}
+#memory-preferences .mp-route .mp-icon{width:18px;height:18px;margin-right:8px}
+#memory-preferences .mp-route .mp-route-title{display:flex;align-items:center}
+#memory-preferences [hidden]{display:none!important}
+@media(max-width:355px){#memory-preferences .mp-view{padding-inline:10px}#memory-preferences .mp-panel{padding:11px 10px}#memory-preferences .mp-item{gap:8px}#memory-preferences .mp-symbol{width:34px;height:34px}#memory-preferences .mp-icon{width:19px;height:19px}#memory-preferences .mp-info h3{font-size:14px}#memory-preferences .mp-manage{padding-inline:8px}}
+
+#memory-preferences .mp-voice-selected{font-size:12px;color:var(--mp-ink);background:var(--mp-soft);border-radius:20px;padding:4px 8px;white-space:nowrap}
+
+#memory-preferences .mp-actions{grid-template-columns:1fr} #memory-preferences .mp-detail:empty{display:none} #memory-preferences .mp-detail{border-top:1px solid var(--mp-edge);padding-top:8px;margin-top:4px} #memory-preferences .mp-detail p{font-size:13px;margin:5px 0} #memory-preferences .mp-detail button{margin:4px 0;max-width:100%;white-space:normal} #memory-preferences .mp-detail input:not([type=checkbox]){max-width:100%;min-height:44px} #memory-preferences .memory-binding-actions{display:flex;flex-wrap:wrap;gap:6px} #memory-preferences .memory-binding-actions>button{flex:1 1 40%} #memory-preferences .mp-detail label{font-size:14px} #memory-preferences .mp-detail:focus-within{scroll-margin-top:8px}
+#memory-preferences .mp-logout :is(.memory-account-avatar,.memory-account-name,.memory-account-email,.memory-account-verified){display:none!important}
+#memory-preferences .mp-detail.memory-inline-setting{border:0;border-top:1px solid var(--mp-edge);border-radius:0;box-shadow:none;background:transparent;padding:8px 0 0;margin:4px 0 0;min-width:0} #memory-preferences .mp-detail .memory-target{display:flex;align-items:center;gap:8px;min-height:44px} #memory-preferences .mp-detail button{min-height:44px}
+
+/* Confine this new modal to the actually visible viewport even when existing English text makes the page wider. Never change the application's main or nav layout. */
+#memory-preferences{inset:auto!important;left:calc(var(--mp-viewport-left,0px) + max(0px,(var(--mp-viewport-width,100vw) - 520px)/2))!important;top:var(--mp-viewport-top,0px)!important;margin:0!important;width:min(520px,var(--mp-viewport-width,100vw))!important;height:var(--mp-viewport-height,100dvh)!important;max-height:var(--mp-viewport-height,100dvh)!important;max-width:100vw!important}
